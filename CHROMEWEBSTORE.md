@@ -132,7 +132,7 @@ The repository privacy policy now includes persistent preferences. The public we
 
 ## Version History
 
-### 0.5.7 — 2026-12-03 (test build; not published)
+### 0.5.7 — 2026-12-03 (tested; GitHub Release approved, published by the maintainer; not submitted to the store)
 
 - Shortened the final PDF page on pages with a solid coloured background (such as Wikipedia) and with side columns stretched to the page height; gradient backgrounds are still left unchanged
 
