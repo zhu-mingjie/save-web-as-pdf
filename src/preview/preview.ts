@@ -13,6 +13,7 @@ const preview = document.querySelector<HTMLEmbedElement>("#preview")!;
 const status = document.querySelector<HTMLParagraphElement>("#status")!;
 const source = document.querySelector<HTMLParagraphElement>("#source")!;
 let objectUrl: string | null = null;
+let pdfBlob: Blob | null = null;
 const controller = new AbortController();
 const cancelButton = document.querySelector<HTMLButtonElement>("#cancel-processing")!;
 cancelButton.addEventListener("click", () => controller.abort());
@@ -35,7 +36,8 @@ async function load(): Promise<void> {
     originalLastPageHeight: result.originalLastPageHeight,
     optimizedLastPageHeight: result.optimizedLastPageHeight
   });
-  objectUrl = URL.createObjectURL(new Blob([result.pdf.slice().buffer], { type: "application/pdf" }));
+  pdfBlob = new Blob([result.pdf.slice().buffer], { type: "application/pdf" });
+  objectUrl = URL.createObjectURL(pdfBlob);
   preview.src = objectUrl;
   preview.style.display = "block";
   status.hidden = true;
@@ -47,15 +49,52 @@ async function load(): Promise<void> {
   }
 }
 
-downloadButton.addEventListener("click", async () => {
-  if (!objectUrl) return;
-  downloadButton.disabled = true;
+// Chrome drops the filename passed to chrome.downloads.download() whenever another
+// extension (typically a download manager) listens to downloads.onDeterminingFilename;
+// the most recently installed listener wins, so the Save As dialog then shows the blob
+// URL's UUID. The native save dialog takes the suggested name directly and is not
+// routed through extension filename hooks, so it is the primary save path.
+type SaveFilePicker = (options: {
+  suggestedName: string;
+  id?: string;
+  startIn?: string;
+  types?: Array<{ description: string; accept: Record<string, string[]> }>;
+}) => Promise<FileSystemFileHandle>;
+
+async function saveWithFilePicker(blob: Blob, filename: string): Promise<"saved" | "canceled" | "unavailable"> {
+  const picker = (window as unknown as { showSaveFilePicker?: SaveFilePicker }).showSaveFilePicker;
+  if (typeof picker !== "function") return "unavailable";
+  let handle: FileSystemFileHandle;
   try {
-    await chrome.downloads.download({
-      url: objectUrl,
-      filename: createPdfDownloadFilename(filenameInput.value),
-      saveAs: true
+    handle = await picker.call(window, {
+      suggestedName: filename,
+      id: "save-web-as-pdf",
+      startIn: "downloads",
+      types: [{ description: "PDF", accept: { "application/pdf": [".pdf"] } }]
     });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return "canceled";
+    console.warn("Native save dialog unavailable; using Chrome downloads.", error);
+    return "unavailable";
+  }
+  const writable = await handle.createWritable();
+  try {
+    await writable.write(blob);
+    await writable.close();
+  } catch (error) {
+    await writable.abort().catch(() => undefined);
+    throw error;
+  }
+  return "saved";
+}
+
+downloadButton.addEventListener("click", async () => {
+  if (!objectUrl || !pdfBlob) return;
+  downloadButton.disabled = true;
+  const filename = createPdfDownloadFilename(filenameInput.value);
+  try {
+    const result = await saveWithFilePicker(pdfBlob, filename);
+    if (result === "unavailable") await chrome.downloads.download({ url: objectUrl, filename, saveAs: true });
   } catch (error) {
     status.hidden = false;
     status.textContent = visibleError(error, "errorDownloadFailed");

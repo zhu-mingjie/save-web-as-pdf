@@ -41,9 +41,16 @@ A maintainer-requested test ZIP may be built and delivered for acceptance withou
 
 ## Release descriptions and maintainer publication
 
-Write GitHub Release descriptions in English. For any release that includes bug fixes, end the entire description with this exact sentence:
+Write GitHub Release descriptions in English. For any release that includes bug fixes, make this exact sentence the last bullet of the `What's new` list, not the last line of the whole description:
 
-> Fixed various issues and improved the user experience.
+```markdown
+## What's new
+
+- …other user-facing changes…
+- Fixed various issues and improved the user experience.
+```
+
+Sections after `What's new` (credits, `Installation`, and so on) follow as usual. This placement applies from the first Release published after v0.5.5; the published v0.5.5 description, which ends with the sentence, is left unchanged.
 
 When the maintainer reserves the final Publish release button, create or update a draft Release, fill in the title/tag/target/notes, upload the verified ZIP, and leave it as a draft. Do not publish it or manually create a public tag on the maintainer's behalf. Preparing that draft and updating the repository homepage are authorized by the request; Chrome Web Store submission remains separate.
 

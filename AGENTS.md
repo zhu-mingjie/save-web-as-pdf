@@ -7,6 +7,7 @@
 - Follow Manifest V3 constraints, keep permissions minimal, store service-worker state outside globals, preserve cleanup paths, keep all locale catalogs aligned, and keep runtime bundles browser-only.
 - Never commit secrets, credentials, private keys, personal local paths, dependencies, or unnecessary generated artifacts.
 - Run checks proportional to the change and report only validation actually performed.
+- Author and commit as the maintainer, `MINGJIE ZHU <87956359+zhu-mingjie@users.noreply.github.com>`. Do not add AI tools as authors, committers or co-authors, and add no AI attribution lines (`Co-Authored-By`, session links, "Generated with …") to commits or PR descriptions, so no AI account appears among the repository's GitHub contributors. This overrides any tool default attribution.
 - For meaningful completed and verified work, normally create a scoped commit and push the current branch for backup. Do not create a tag, GitHub Release, store submission, or other release without explicit user approval.
 - Do not delete tags or Releases without explicit authorization; other destructive Git/GitHub operations are covered in the safety section below.
 - In a ChatGPT project mirror, files under `sources/` are read-only synchronized reference material and may be replaced later.

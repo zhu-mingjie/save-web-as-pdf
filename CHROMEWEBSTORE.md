@@ -63,7 +63,7 @@ Save a webpage selected by the user as a searchable PDF with the fewest practica
 | `activeTab` | Gives temporary access only to the active webpage after the user opens the extension, so the extension can prepare that page for the requested export. |
 | `scripting` | Injects the locally bundled page-preparation and optional editing controls into the active webpage after the user requests them. |
 | `debugger` | Temporarily connects to the selected tab so Chrome can render that webpage as a searchable PDF. It is attached only during generation and detached during cleanup or cancellation. |
-| `downloads` | Opens Chrome's Save As flow when the user clicks Download PDF in the preview. |
+| `downloads` | Fallback Save As flow when the user clicks Download PDF in the preview and the browser's native save dialog is unavailable. |
 | `storage` | Stores ephemeral per-tab export coordination in session storage and three persistent preferences (language, header, footer) in local storage. No website content is stored in these preferences. |
 
 No host permissions are requested. The extension does not request the `tabs` permission; `activeTab` provides the narrower, user-initiated access needed for the current page.
@@ -131,6 +131,10 @@ The repository privacy policy now includes persistent preferences. The public we
 - [x] MIT License added for the source code and original project assets
 
 ## Version History
+
+### 0.5.6 — 2026-12-03 (test build; not published)
+
+- Download PDF now opens the browser's native save dialog pre-filled with the webpage-title filename, so download-manager extensions can no longer replace it with a random (UUID) name; Chrome's downloads Save As flow remains as a fallback
 
 ### 0.5.5 — 2026-10-10 (published on GitHub; not submitted to the store)
 

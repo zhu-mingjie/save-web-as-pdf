@@ -48,7 +48,13 @@ const previewHtml = await readFile("src/preview/preview.html", "utf8");
 const previewSource = await readFile("src/preview/preview.ts", "utf8");
 assert.match(previewHtml, /<input id="filename" type="text" autocomplete="off" \/>/);
 assert.doesNotMatch(previewHtml, /id="filename"[^>]*\breadonly\b/);
-assert.match(previewSource, /filename:\s*createPdfDownloadFilename\(filenameInput\.value\)/);
+assert.match(previewSource, /const filename = createPdfDownloadFilename\(filenameInput\.value\);/);
+// The native save dialog is the primary path because Chrome drops downloads.download()
+// filenames when another extension listens to onDeterminingFilename; the downloads
+// fallback must keep the same sanitized name.
+assert.match(previewSource, /suggestedName:\s*filename\b/);
+assert.match(previewSource, /saveWithFilePicker\(pdfBlob, filename\)/);
+assert.match(previewSource, /chrome\.downloads\.download\(\{ url: objectUrl, filename, saveAs: true \}\)/);
 assert.doesNotMatch(previewSource, /let downloadFilename\s*=/);
 
 const longFilename = createPdfFilename("🚀".repeat(200));
