@@ -56,6 +56,18 @@
       } else if (ending === "light" || ending === "shadow") {
         finalMarker.classList.add(ending);
       }
+      if (parameters.get("background") === "solid" || parameters.get("background") === "columns") {
+        // Wikipedia (Vector 2022): transparent html, light-grey body background painted
+        // over the whole printed page, html/body height:100%, white content column.
+        document.documentElement.style.cssText += "height:100%;background:transparent";
+        document.body.style.cssText += "height:100%;background:#f8f9fa";
+        document.querySelector("#content").style.width = "640px";
+      }
+      if (parameters.get("background") === "columns") {
+        // A column sized from the page (here bottom:0 against the initial containing
+        // block) is stretched to the printed sheet height in print.
+        document.body.insertAdjacentHTML("afterbegin", "<div id='side-column' style='position:absolute;top:0;bottom:0;left:0;width:120px;background:#eaecf0'></div>");
+      }
       if (parameters.get("background") === "page") {
         document.documentElement.style.background = "linear-gradient(#ffffff, #f1f5fb)";
         document.body.style.background = "linear-gradient(#ffffff, #f1f5fb)";

@@ -132,6 +132,10 @@ The repository privacy policy now includes persistent preferences. The public we
 
 ## Version History
 
+### 0.5.7 — 2026-12-03 (test build; not published)
+
+- Shortened the final PDF page on pages with a solid coloured background (such as Wikipedia) and with side columns stretched to the page height; gradient backgrounds are still left unchanged
+
 ### 0.5.6 — 2026-12-03 (test build; not published)
 
 - Download PDF now opens the browser's native save dialog pre-filled with the webpage-title filename, so download-manager extensions can no longer replace it with a random (UUID) name; Chrome's downloads Save As flow remains as a fallback

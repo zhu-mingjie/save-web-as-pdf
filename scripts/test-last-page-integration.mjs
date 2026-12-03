@@ -214,13 +214,20 @@ const harnessBuild = await build({
               break;
             }
           }
+          // Independent oracle: each column's colour on the bottom row is its background
+          // (solid page colours and sheet-stretched columns included); composite over white.
+          const composite = (offset, channel) => pixels[offset + 3] <= 8 ? 255 : Math.round(pixels[offset + channel] * pixels[offset + 3] / 255 + 255 * (1 - pixels[offset + 3] / 255));
+          // The last raster row is the partly covered sheet edge; use the row above it.
+          const lastRow = (canvas.height - 2) * canvas.width * 4;
           let contentBottom = 0;
-          outer: for (let row = canvas.height - 1; row >= 0; row -= 1) {
-            for (let alpha = row * canvas.width * 4 + 3; alpha < (row + 1) * canvas.width * 4; alpha += 4) {
-              const whiteBackgroundPixel = whitePageBackground && pixels[alpha] > 8 && pixels[alpha - 3] >= 252 && pixels[alpha - 2] >= 252 && pixels[alpha - 1] >= 252;
-              if (pixels[alpha] > 8 && !whiteBackgroundPixel) {
-                contentBottom = row + 1;
-                break outer;
+          outer: for (let row = canvas.height - 2; row >= 0; row -= 1) {
+            for (let column = 0; column < canvas.width; column += 1) {
+              const offset = (row * canvas.width + column) * 4;
+              for (let channel = 0; channel < 3; channel += 1) {
+                if (Math.abs(composite(offset, channel) - composite(lastRow + column * 4, channel)) > 3) {
+                  contentBottom = row + 1;
+                  break outer;
+                }
               }
             }
           }
@@ -359,6 +366,9 @@ try {
     { name: "two-page-light", height: 19_500, ending: "light", expected: "optimized" },
     { name: "two-page-shadow", height: 19_500, ending: "shadow", expected: "optimized" },
     { name: "two-page-background", height: 19_500, ending: "text", background: "page", expected: "unchanged" },
+    { name: "two-page-solid-background", height: 19_500, ending: "link", background: "solid", expected: "optimized" },
+    { name: "fallback-single-page-solid-background", height: 12_000, ending: "text", background: "solid", allowSinglePage: true, expected: "optimized" },
+    { name: "fallback-single-page-stretched-column", height: 12_000, ending: "image", background: "columns", allowSinglePage: true, expected: "optimized" },
     { name: "two-page-nearly-full", height: 38_390, ending: "text", expected: "unchanged" },
     { name: "single-page", height: 12_000, ending: "text", paperHeight: 125.01, expected: "unchanged" },
     { name: "fallback-single-page", height: 12_000, ending: "link", allowSinglePage: true, expected: "optimized" }

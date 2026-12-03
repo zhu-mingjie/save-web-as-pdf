@@ -14,8 +14,10 @@ const TARGET_CANVAS_WIDTH = 768;
 const RENDER_TIMEOUT_MS = 12_000;
 const OPTIMIZATION_DEADLINE_MS = 20_000;
 const PIXEL_ALPHA_THRESHOLD = 8;
-const WHITE_BACKGROUND_MIN_CHANNEL = 248;
-const WHITE_BACKGROUND_TOLERANCE = 3;
+const BACKGROUND_STRIP_ROWS = 4;
+const BACKGROUND_TOLERANCE = 3;
+const BACKGROUND_FLAT_TOLERANCE = 1;
+const BACKGROUND_EDGE_ROWS = 3;
 const BOX_TOLERANCE_POINTS = 0.02;
 const RENDER_DIFF_TOLERANCE = 8;
 const RENDER_DIFFERING_PIXEL_RATIO = 0.003;
@@ -187,49 +189,78 @@ async function yieldToBrowser(): Promise<void> {
   await new Promise<void>((resolve) => globalThis.setTimeout(resolve, 0));
 }
 
+// In print, everything sized from the page box (html/body height:100%, vh units,
+// bottom:0 against the initial containing block) is stretched to the full sheet
+// height, and the root background (for example Wikipedia's #f8f9fa body colour) is
+// painted across the whole sheet. So "empty" is not "white": each pixel column's
+// own colour near the bottom edge is that column's background. Rows above that match
+// their columns' background are empty; the first row that does not is content.
+function compositeOverWhite(pixels: Uint8ClampedArray, offset: number, target: Uint8ClampedArray, targetOffset: number): void {
+  const alpha = pixels[offset + 3]!;
+  if (alpha <= PIXEL_ALPHA_THRESHOLD) {
+    target[targetOffset] = target[targetOffset + 1] = target[targetOffset + 2] = 255;
+    return;
+  }
+  const opacity = alpha / 255;
+  for (let channel = 0; channel < 3; channel += 1) {
+    target[targetOffset + channel] = Math.round(pixels[offset + channel]! * opacity + 255 * (1 - opacity));
+  }
+}
+
+function rowDeviation(
+  pixels: Uint8ClampedArray, rowOffset: number, width: number, reference: Uint8ClampedArray, scratch: Uint8ClampedArray
+): number {
+  let deviation = 0;
+  for (let column = 0; column < width; column += 1) {
+    compositeOverWhite(pixels, rowOffset + column * 4, scratch, 0);
+    for (let channel = 0; channel < 3; channel += 1) {
+      deviation = Math.max(deviation, Math.abs(scratch[channel]! - reference[column * 3 + channel]!));
+    }
+    if (deviation > BACKGROUND_TOLERANCE) return deviation;
+  }
+  return deviation;
+}
+
 async function findPaintedContentBottom(canvas: OffscreenCanvas): Promise<number> {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("last-page-canvas-unavailable");
-  const bottomStripHeight = Math.min(4, canvas.height);
-  const bottomStrip = context.getImageData(0, canvas.height - bottomStripHeight, canvas.width, bottomStripHeight).data;
-  let whitePageBackground = true;
-  for (let offset = 0; offset < bottomStrip.length; offset += 4) {
-    if (
-      bottomStrip[offset]! < WHITE_BACKGROUND_MIN_CHANNEL ||
-      bottomStrip[offset + 1]! < WHITE_BACKGROUND_MIN_CHANNEL ||
-      bottomStrip[offset + 2]! < WHITE_BACKGROUND_MIN_CHANNEL ||
-      bottomStrip[offset + 3]! <= PIXEL_ALPHA_THRESHOLD
-    ) {
-      whitePageBackground = false;
-      break;
-    }
+  const { width, height } = canvas;
+  // The sheet edge rarely falls on a pixel boundary: the last raster row is only
+  // partly covered, which is invisible on white but lighter on a coloured page.
+  // Take each column's background from the last fully covered row instead.
+  const edgeRows = height > BACKGROUND_STRIP_ROWS ? 1 : 0;
+  const stripRows = Math.min(BACKGROUND_STRIP_ROWS, height - edgeRows);
+  const stripTop = height - edgeRows - stripRows;
+  const strip = context.getImageData(0, stripTop, width, stripRows).data;
+  const reference = new Uint8ClampedArray(width * 3);
+  const scratch = new Uint8ClampedArray(3);
+  const lastRowOffset = (stripRows - 1) * width * 4;
+  for (let column = 0; column < width; column += 1) compositeOverWhite(strip, lastRowOffset + column * 4, reference, column * 3);
+  // Content (text, an image, a gradient) already reaching the sheet bottom leaves nothing to trim.
+  for (let row = 0; row < stripRows; row += 1) {
+    if (rowDeviation(strip, row * width * 4, width, reference, scratch) > BACKGROUND_TOLERANCE) return height;
   }
+
   const rowsPerChunk = 256;
-  for (let chunkBottom = canvas.height; chunkBottom > 0; chunkBottom -= rowsPerChunk) {
+  let contentBottom = 0;
+  scan: for (let chunkBottom = stripTop; chunkBottom > 0; chunkBottom -= rowsPerChunk) {
     const top = Math.max(0, chunkBottom - rowsPerChunk);
-    const height = chunkBottom - top;
-    const pixels = context.getImageData(0, top, canvas.width, height).data;
-    for (let row = height - 1; row >= 0; row -= 1) {
-      const start = row * canvas.width * 4 + 3;
-      const end = start + canvas.width * 4;
-      for (let alpha = start; alpha < end; alpha += 4) {
-        const opacity = pixels[alpha]!;
-        if (opacity <= PIXEL_ALPHA_THRESHOLD) continue;
-        if (
-          whitePageBackground &&
-          opacity > PIXEL_ALPHA_THRESHOLD &&
-          pixels[alpha - 3]! >= 255 - WHITE_BACKGROUND_TOLERANCE &&
-          pixels[alpha - 2]! >= 255 - WHITE_BACKGROUND_TOLERANCE &&
-          pixels[alpha - 1]! >= 255 - WHITE_BACKGROUND_TOLERANCE
-        ) {
-          continue;
-        }
-        return top + row + 1;
+    const pixels = context.getImageData(0, top, width, chunkBottom - top).data;
+    for (let row = chunkBottom - top - 1; row >= 0; row -= 1) {
+      if (rowDeviation(pixels, row * width * 4, width, reference, scratch) > BACKGROUND_TOLERANCE) {
+        contentBottom = top + row + 1;
+        break scan;
       }
     }
     await yieldToBrowser();
   }
-  return 0;
+
+  // The region to be trimmed must be flat background. A gradient drifts by about
+  // the tolerance between its bottom row and the detected edge; keep such pages.
+  const flatRow = Math.min(height - 1 - edgeRows, contentBottom + BACKGROUND_EDGE_ROWS);
+  const flat = context.getImageData(0, flatRow, width, 1).data;
+  if (rowDeviation(flat, 0, width, reference, scratch) > BACKGROUND_FLAT_TOLERANCE) return height;
+  return contentBottom;
 }
 
 function includeImageBottom(page: PDFPageProxy, canvas: OffscreenCanvas, paintedBottom: number): number {
