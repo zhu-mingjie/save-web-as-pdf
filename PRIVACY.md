@@ -1,53 +1,49 @@
 # Privacy Policy for Save Web as PDF
 
-Last updated: October 9, 2026
+Last updated December 7, 2026
 
-Canonical public URL: [https://miengieh.com/save-web-as-pdf/privacy/](https://miengieh.com/save-web-as-pdf/privacy/)
+Save Web as PDF lets you edit the current webpage, preview it as a PDF, and save a copy. The extension does this on your device. The developer does not receive your webpages, PDFs, filenames, or export logs. No account is required.
 
-Save Web as PDF converts a webpage selected by the user into a PDF. The extension is designed to perform this work locally in Chrome and does not operate a developer-controlled server.
+## What the extension accesses
 
-## Data the extension handles
+When you choose **Save Full Page** or **Edit Before Saving**, the extension reads the selected tab’s title, address, content, and layout. It uses them to prepare the page for printing, suggest a filename, and show the source in the preview. In edit mode, it temporarily keeps track of the elements you remove so you can undo, redo, or restore them. It does not monitor other tabs or collect your browsing history.
 
-When the user explicitly starts an export, the extension handles:
+Chrome prints what the selected page renders, which can include text, images, links, and private information from a signed-in page. While preparing the page, the extension may scroll it to load additional content. This can cause the page to request resources from the sites it normally contacts.
 
-- the visible content and layout of the active webpage, including content that Chrome renders into the PDF;
-- the webpage title and a source URL with query parameters and fragments removed;
-- the generated PDF file; and
-- an ephemeral export status associated with the active browser tab; and
-- locally selected interface language, header/footer preferences, and an export-start timestamp when metadata is enabled.
+You can add the source address, the local export start time with its time-zone offset, or both to the first-page header or last-page footer. Both are off by default. For the source address shown in the preview or added to a header or footer, the extension removes the query string (after `?`) and fragment (after `#`). The domain and path remain visible and may identify the page or an account. Text and links printed from the webpage can still contain full addresses or other personal details.
 
-The generated PDF may contain personal or sensitive information if that information is visible on the webpage selected by the user. The extension does not intentionally inspect passwords, authentication cookies, browser history, or webpages that the user has not selected for export.
+## What stays on your device
 
-## How data is used
+| Data | How long it is kept and why |
+| --- | --- |
+| PDF and preview details | The extension temporarily stores the PDF, page title, source address, suggested filename, creation time, and technical print details in its local IndexedDB database. Opening the preview reads and deletes this record. If an export is interrupted before that happens, records older than 24 hours are removed the next time cleanup runs. |
+| Open preview | The preview holds the PDF in memory so you can review it, adjust the filename, and save it. It also checks locally whether it can trim blank space from the last page. Closing the preview releases its copy. |
+| Export status | Chrome session storage holds an operation ID, start time, and status for the selected tab so the extension can coordinate or cancel the export. The extension clears the entry during cleanup. Chrome also clears session storage when the browser session ends. |
+| Preferences | Your language, header, and footer choices remain in extension-local storage between browser sessions. You can change them in Settings. The extension does not sync them to an account. |
+| Saved PDFs | When you choose **Download PDF**, the extension offers a filename you can edit and saves to the location you select. Saved files remain there until you delete them. Removing the extension clears its own browser storage and leaves your saved PDFs in place. |
 
-The data is used only to prepare the selected webpage, generate one PDF, show its preview, allow the user to download it, and safely coordinate or cancel that export.
+## Why Chrome asks for permissions
 
-## Storage and retention
+| Permission | What the extension uses it for |
+| --- | --- |
+| `activeTab` | Access the tab you select from the toolbar. The extension requests no standing access to all websites. |
+| `scripting` | Run the editor and print preparation in that tab, then restore the page after use. |
+| `debugger` | Measure the page and ask Chrome to print it to PDF. The extension attaches to the selected tab during export and detaches during cleanup. |
+| `storage` | Remember your settings and keep track of an export in progress. |
+| `downloads` | Save the PDF through Chrome’s download dialog if the system file picker is unavailable. |
 
-All processing and temporary storage occur locally in the user's Chrome profile.
+## Sharing and external services
 
-- The generated PDF and its sanitized source metadata are placed temporarily in the extension's local IndexedDB database. The record is deleted as soon as the preview reads it.
-- If Chrome closes or an operation is interrupted before the preview opens, abandoned PDF records are eligible for deletion after 24 hours and are removed during a later cleanup opportunity.
-- Export coordination state is kept in Chrome session storage and is cleared when the browser session ends. It does not contain webpage content or the generated PDF.
-- Language and header/footer choices are stored in extension-local storage across browser restarts until changed or the extension is removed. Optional metadata is part of the locally generated PDF; it uses the sanitized source URL and one export-start timestamp.
-- Downloaded PDF files remain wherever the user chooses to save them and are controlled by the user.
+The extension does not send page content, URLs, PDFs, settings, or diagnostics to a conversion service, the developer, or any other third party. It does not sell user data or use it for advertising, analytics, or tracking.
 
-Removing the extension deletes its extension-owned browser storage. Users can also remove locally downloaded PDFs through their operating system.
+If you follow a link to the project website, GitHub repository, or Stripe donation page, your browser connects to that destination under its own privacy policy. The extension does not attach your source page, PDF, or filename to those links. Stripe handles any payment details you choose to enter on its page.
 
-## Network transmission and third parties
+## Chrome Web Store Limited Use
 
-The extension does not upload or transmit webpage content, URLs, generated PDFs, or export status to the developer or to third parties. It does not use analytics, advertising, tracking, accounts, subscriptions, remote APIs, or remotely hosted executable code.
+Save Web as PDF uses information obtained through Chrome APIs only to let you edit, preview, and save the webpage you select. Its use of that information complies with the Chrome Web Store User Data Policy, including the [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use).
 
-No user data is sold or shared. The extension's use of information is limited to its disclosed, user-facing purpose and complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.
+## Changes and contact
 
-## Security
+If our data practices change, we will update this policy and the Chrome Web Store disclosures before publishing the affected version. The current policy is available on the [project website](https://miengieh.com/save-web-as-pdf/privacy/).
 
-The extension activates only after a user opens it and chooses an export action. It requests only permissions needed to prepare the active webpage, ask Chrome to create the PDF, manage temporary export state, and save the completed file. Powerful browser access is used only during an active export and is released during cleanup.
-
-## Changes to this policy
-
-If the extension's data practices change, this policy and the Chrome Web Store disclosures will be updated before the changed version is published.
-
-## Contact
-
-For privacy questions or support, contact [support@miengieh.com](mailto:support@miengieh.com). Sending an email is a separate action initiated by the user; the extension does not automatically send support messages or their contents.
+For privacy questions, email [support@miengieh.com](mailto:support@miengieh.com). The developer receives what you choose to send. The extension does not automatically attach a webpage, PDF, or diagnostic log.
