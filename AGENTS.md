@@ -7,48 +7,49 @@
 - Follow Manifest V3 constraints, keep permissions minimal, store service-worker state outside globals, preserve cleanup paths, keep all locale catalogs aligned, and keep runtime bundles browser-only.
 - Never commit secrets, credentials, private keys, personal local paths, dependencies, or unnecessary generated artifacts.
 - Run checks proportional to the change and report only validation actually performed.
-- Standing maintainer rule: no change or update may ever make Claude (or any other AI tool or bot account) appear among the repository's GitHub contributors. Author and commit as the maintainer, `MINGJIE ZHU <87956359+zhu-mingjie@users.noreply.github.com>`, and set this identity in the clone before the first commit. Do not add AI tools as authors, committers or co-authors, and add no AI attribution lines (`Co-Authored-By`, session links, "Generated with …") to commits, tags, Releases or PR descriptions. Deliver changes only as plain `git` pushes of such commits; do not create commits, merges or PRs through the GitHub API or web actions from an AI tool's account, because GitHub would attribute them to that account. Before every push, check every commit being pushed (`git log <remote-branch>..HEAD --format='%an <%ae> | %cn <%ce>%n%(trailers)'`) and do not push if any shows an AI name or email or an AI attribution trailer. This overrides any tool default attribution.
-- For meaningful completed and verified work, normally create a scoped commit and push the current branch for backup. Do not create a tag, GitHub Release, store submission, or other release without explicit user approval.
+- Standing maintainer rule: no change or update may ever make Claude (or any other AI tool or bot account) appear among the repository's GitHub contributors. Commit and publish in the maintainer's name through the maintainer's connected GitHub account (`zhu-mingjie`), even when an AI tool does the work: use that account's own commit identity, currently its display name and GitHub noreply address `MZ <87956359+zhu-mingjie@users.noreply.github.com>`, and set it in the clone before the first commit. This is not a fixed personal name; if the account's display name or noreply address changes, follow the account. Do not add AI tools as authors, committers or co-authors, and add no AI attribution lines (`Co-Authored-By`, session links, "Generated with …") to commits, tags, Releases or PR descriptions. Do not create commits, merges, tags, Releases or PRs through an AI tool's own GitHub account or app identity, because GitHub would attribute them to it. Before every push, check every commit being pushed (`git log <remote-branch>..HEAD --format='%an <%ae> | %cn <%ce>%n%(trailers)'`) and do not push if any shows an AI name or email or an AI attribution trailer. This overrides any tool default attribution.
+- Write everything in the GitHub repository in English: files and documentation, code comments, commit messages, tags, Release notes and PR text. Non-English text is allowed only where the product or its tests need it (locale catalogs, language names, test data for non-Latin text). Conversation with the maintainer outside the repository may use the maintainer's language.
+- For meaningful completed and verified work, normally create a scoped commit and push `main` for backup. Do not create a tag, GitHub Release, store submission, or other release without explicit user approval.
 - Do not delete tags or Releases without explicit authorization; other destructive Git/GitHub operations are covered in the safety section below.
 - In a ChatGPT project mirror, files under `sources/` are read-only synchronized reference material and may be replaced later.
 
 If repository evidence conflicts with this file, do not guess: record the conflict in `PROJECT_CONTEXT.md` and ask when the choice would materially affect the result.
 
-## GitHub 操作与安全规范
+## GitHub Operations and Safety
 
-本项目使用 GitHub 进行代码托管和版本管理。在执行开发任务时，请遵守以下原则：
+This project uses GitHub for code hosting and version management. Follow these principles during development tasks:
 
-1. **正常开发不受限制**
+1. **Normal development is not restricted**
 
-   - 可以正常进行代码编辑、测试、Git 状态检查、差异比较，以及任务所需的 Commit、Push、Pull Request 等操作。
-   - 不需要为了减少 GitHub API 调用而牺牲正常开发效率。
+   - Code editing, testing, Git status checks, diffs, and the commits, pushes and pull requests a task needs may proceed normally.
+   - Do not sacrifice normal development efficiency just to reduce GitHub API calls.
 
-2. **避免不必要的 GitHub API 请求**
+2. **Avoid unnecessary GitHub API requests**
 
-   - 优先使用本地 Git 信息完成能够在本地完成的任务。
-   - 不要反复轮询 GitHub API 获取相同信息。
-   - 避免不必要的并发请求、重复查询和批量操作。
-   - 如果需要执行大量 GitHub API 修改请求，应采用串行方式，并在连续修改请求之间至少间隔 1 秒。
+   - Prefer local Git information for anything that can be done locally.
+   - Do not repeatedly poll the GitHub API for the same information.
+   - Avoid unnecessary concurrent requests, repeated queries and bulk operations.
+   - When many GitHub API write requests are needed, send them one at a time, at least 1 second apart.
 
-3. **遵守 GitHub 官方限制**
+3. **Follow GitHub's official limits**
 
-   - 遵守 GitHub API Rate Limits、Acceptable Use Policies 及相关使用规范。
-   - 如果遇到 API 限流（例如 403、429，且确认与 Rate Limit 有关），应遵循 GitHub 返回的 Retry-After 或重置时间，避免连续重试。
-   - 不得通过切换账号、Token 或其他方式绕过 GitHub 的速率限制。
-   - 不得执行与当前开发任务无关的大规模自动化 GitHub 操作。
+   - Follow GitHub API rate limits, the Acceptable Use Policies and related terms.
+   - If an API rate limit is hit (for example 403 or 429, confirmed to be rate-limit related), wait for the Retry-After or reset time GitHub returns; do not retry in a loop.
+   - Do not bypass GitHub rate limits by switching accounts or tokens, or by any other means.
+   - Do not run large-scale automated GitHub operations unrelated to the current development task.
 
-4. **保护仓库安全**
+4. **Protect the repository**
 
-   - 未经我明确授权，不得删除仓库、删除远程分支、强制推送、重写远程提交历史或修改仓库权限及安全设置。
-   - 只使用 `main` 分支开发和推送；遇到特殊情况需要其他分支时，先告知我原因，经我确认后再操作。
-   - 避免执行可能破坏现有代码或版本历史的 Git 操作。
-   - 如果操作具有明显的破坏性或不可逆性，应先征得我的同意。
+   - Without the maintainer's explicit authorization, do not delete the repository, delete remote branches, force-push, rewrite remote commit history, or change repository permissions or security settings.
+   - Develop on and push to `main` only. If a special situation needs another branch, first tell the maintainer why and wait for their confirmation.
+   - Avoid Git operations that could damage existing code or version history.
+   - Get the maintainer's consent before any clearly destructive or irreversible operation.
 
-5. **以完成开发任务为优先目标**
+5. **Completing development tasks comes first**
 
-   - 这些规则旨在防止异常自动化行为，而不是妨碍正常的软件开发。
-   - 对日常开发中合理、低频的 Git 和 GitHub 操作，无需增加不必要的审批或等待。
+   - These rules exist to prevent abnormal automated behavior, not to obstruct normal software development.
+   - Reasonable, low-frequency Git and GitHub operations in everyday development need no extra approval or waiting.
 
-以上规则适用于本项目的所有开发任务。
+These rules apply to all development tasks in this project.
 
-这些规范与上文及 `PROJECT_CONTEXT.md`、`RELEASING.md` 的既有规则共同适用：正常开发所需的 Commit、Push、Pull Request 无需额外审批；Tag、Release 和商店提交仍须遵守既有的明确授权要求。大量 GitHub API 修改请求之间的间隔不适用于日常本地编辑、测试或普通 Git 命令。
+They apply together with the rules above and those in `PROJECT_CONTEXT.md` and `RELEASING.md`: commits, pushes and pull requests needed for normal development need no extra approval; tags, Releases and store submissions still require explicit authorization as before. The spacing between bulk GitHub API write requests does not apply to everyday local editing, testing or ordinary Git commands.
