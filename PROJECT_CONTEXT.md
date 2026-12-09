@@ -291,6 +291,10 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 16. Handoff Log
 
+### 2026-12-09 — Claude (README features and installation)
+
+- The GitHub homepage text is `README.md`. Its Features and Install sections were replaced with the maintainer's wording: a feature summary plus how-to and local-processing paragraphs, and installation from the Chrome Web Store (`https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp`, listing confirmed) or from GitHub Releases. The outdated statement that the extension is not in the Chrome Web Store is gone; `CHROMEWEBSTORE.md`'s status line now records the 0.5.7 store publication. Other README sections are unchanged; the Use section now partly repeats the new Features how-to paragraph. `npm run check` passes.
+
 ### 2026-12-09 — Claude (Chrome Web Store review link; summary text pending)
 
 - The extension is published on the Chrome Web Store (ID `neaeibjfjpefgmibldnnalpnlhmbmamp`, listing confirmed as Save Web as PDF 0.5.7 by miengieh.com). `CHROME_WEB_STORE_REVIEW_URL` in `src/popup/links.ts` now points to `https://chromewebstore.google.com/detail/neaeibjfjpefgmibldnnalpnlhmbmamp/reviews/my-review`; the popup's Rate this extension link is enabled by the existing `https:`-only `safeExternalUrl` path and opens in a new tab with `noopener noreferrer`. `scripts/test-popup.mjs` asserts the URL. Validation: `npm run check`, `test:extension-runtime`, and a Chrome 158 popup probe (link enabled, correct href).

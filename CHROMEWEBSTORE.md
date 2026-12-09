@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Save Web as PDF
 
-> Last Updated: 2026-10-10 (0.5.5 published on GitHub; no store submission)
+> Last Updated: 2026-12-09 (0.5.7 published on the Chrome Web Store; 0.5.8 prepared)
 
 ## Store Listing
 

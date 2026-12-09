@@ -6,23 +6,35 @@ A free, open-source Chrome extension that saves web pages as searchable PDFs, pr
 
 ## Features
 
-- **Searchable text** — Select, copy, and search webpage text in the PDF.
-- **Long-page PDFs** — Keep shorter webpages on one continuous page, split longer ones automatically, and reduce trailing blank space when possible.
-- **Edit before saving** — Remove unwanted sections, with Undo, Redo, and Restore.
-- **Preview and rename** — Review the PDF before downloading, with an editable filename based on the page title.
-- **Optional source details** — Add the source URL, save time, or both at the beginning and/or end of the PDF.
-- **Multilingual interface** — Choose from 11 locales or follow your browser's language.
+Save the full webpage for offline reading, or remove the parts you don’t need before saving.
+
+- Search, select, and copy text in the PDF. Keep the page layout, images, colors, and links where supported.
+- Save shorter webpages as one continuous PDF page. Longer webpages split automatically when needed, and the extension trims blank space from the last page when possible.
+- Remove unwanted page elements before export. Undo or redo individual edits, or restore everything you removed.
+- Preview the PDF and choose where to save it. The suggested filename comes from the webpage title, and you can edit it before downloading.
+- Optionally add the source URL, save time, or both to the first-page header, the last-page footer, or both.
+- Use your browser’s language or choose from 11 interface locales.
+
+To save a webpage, open Save Web as PDF from the Chrome toolbar. Choose Save Full Page to export it immediately, or Edit Before Saving to clean it up first. In the preview, click Download PDF to save the file.
+
+The extension processes the webpage and generates the PDF locally in Chrome. Your webpage and PDF stay on your device. No account is required.
 
 ## Install
 
-Requires **desktop Google Chrome 120 or later**. The same extension package is used on Windows, macOS, and Linux.
+Save Web as PDF works with **desktop Google Chrome 120 or later** on Windows, macOS, and Linux.
 
-1. Open the [latest release](https://github.com/zhu-mingjie/save-web-as-pdf/releases/latest). Under **Assets**, download the extension ZIP whose name starts with `save-web-as-pdf-v`, rather than the **Source code** archive.
-2. Extract the ZIP into an empty folder.
-3. Open `chrome://extensions` and enable **Developer mode**.
+### From the Chrome Web Store
+
+Open [Save Web as PDF in the Chrome Web Store](https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp), click **Add to Chrome**, then confirm with **Add extension**.
+
+### From GitHub Releases
+
+1. Open the [latest release](https://github.com/zhu-mingjie/save-web-as-pdf/releases/latest). Under **Assets**, download the ZIP whose name starts with `save-web-as-pdf-v`.
+2. Extract the ZIP into a folder you can keep on your computer.
+3. Open `chrome://extensions` in Chrome and enable **Developer mode**.
 4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 
-No build tools are needed. The extension is not yet available in the Chrome Web Store.
+The release ZIP is ready to use and requires no build tools.
 
 ## Use
 
