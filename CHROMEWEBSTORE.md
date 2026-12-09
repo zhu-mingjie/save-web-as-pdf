@@ -10,7 +10,9 @@ Save Web as PDF
 
 **Short Description**
 
-Save the current webpage as a searchable PDF with the fewest practical pages, with an optional cleanup step before export.
+A free, open-source Chrome extension that saves web pages as searchable PDFs, preserving layout, images, and links where supported.
+
+This is the manifest `description` (`extensionDescription` in every `_locales/*/messages.json`); the store shows it as the listing summary. Chrome limits it to 132 characters, which `scripts/test-i18n.mjs` enforces for every locale.
 
 **Detailed Description**
 
@@ -131,6 +133,12 @@ The repository privacy policy now includes persistent preferences. The public we
 - [x] MIT License added for the source code and original project assets
 
 ## Version History
+
+### 0.5.8 — 2026-12-09 (prepared; GitHub Release and store update by the maintainer)
+
+- New extension summary in all 11 interface languages: "A free, open-source Chrome extension that saves web pages as searchable PDFs, preserving layout, images, and links where supported."
+- The popup's Rate this extension link now opens the extension's Chrome Web Store review page
+- No other functional changes
 
 ### 0.5.7 — 2026-12-03 (tested; GitHub Release approved, published by the maintainer; not submitted to the store)
 

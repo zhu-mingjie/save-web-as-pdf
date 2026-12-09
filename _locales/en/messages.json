@@ -1,6 +1,6 @@
 {
   "extensionName": { "message": "Save Web as PDF" },
-  "extensionDescription": { "message": "Save the current webpage as a searchable PDF using the longest practical pages." },
+  "extensionDescription": { "message": "A free, open-source Chrome extension that saves web pages as searchable PDFs, preserving layout, images, and links where supported." },
   "popupSubtitle": { "message": "Searchable PDF with the longest practical pages." },
   "popupPrompt": { "message": "Choose how to save this page" },
   "supportThisProject": { "message": "Support this project" },

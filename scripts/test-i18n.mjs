@@ -39,6 +39,10 @@ for (const [locale, catalog] of catalogs) {
       `${locale}.${key} placeholder definitions`
     );
   }
+  // Chrome and the Chrome Web Store accept at most 132 characters for the manifest description.
+  const description = catalog.extensionDescription.message;
+  assert.ok([...description].length <= 132, `${locale}.extensionDescription is ${[...description].length} characters; the limit is 132`);
+  assert.doesNotMatch(description, /<[^>]+>/, `${locale}.extensionDescription must be plain text`);
 }
 
 const sourceFiles = [

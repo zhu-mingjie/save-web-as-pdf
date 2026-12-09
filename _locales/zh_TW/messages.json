@@ -1,6 +1,6 @@
 {
   "extensionName":{"message":"Save Web as PDF"},
-  "extensionDescription":{"message":"將目前網頁儲存為可搜尋的 PDF，並盡可能使用最長頁面。"},
+  "extensionDescription":{"message":"一款免費、開源的 Chrome 擴充功能，可將網頁儲存為可搜尋的 PDF，並在支援的情況下保留版面、圖片和連結。"},
   "popupSubtitle":{"message":"可搜尋的 PDF，頁面盡可能長。"},
   "popupPrompt":{"message":"選擇如何儲存此頁面"},
   "supportThisProject":{"message":"支持這個專案"},
