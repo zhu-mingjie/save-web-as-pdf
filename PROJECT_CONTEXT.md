@@ -291,6 +291,11 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 16. Handoff Log
 
+### 2026-12-09 — Claude (Chrome Web Store review link; summary text pending)
+
+- The extension is published on the Chrome Web Store (ID `neaeibjfjpefgmibldnnalpnlhmbmamp`, listing confirmed as Save Web as PDF 0.5.7 by miengieh.com). `CHROME_WEB_STORE_REVIEW_URL` in `src/popup/links.ts` now points to `https://chromewebstore.google.com/detail/neaeibjfjpefgmibldnnalpnlhmbmamp/reviews/my-review`; the popup's Rate this extension link is enabled by the existing `https:`-only `safeExternalUrl` path and opens in a new tab with `noopener noreferrer`. `scripts/test-popup.mjs` asserts the URL. Validation: `npm run check`, `test:extension-runtime`, and a Chrome 158 popup probe (link enabled, correct href).
+- The maintainer's requested manifest summary ("A free, open-source Chrome extension that saves web pages as searchable PDFs, preserving their layout, images, and links where supported.") is 137 characters; Chrome limits `description` to 132. Not applied; the maintainer is shortening it. Once fixed, update `extensionDescription` in all 11 locale catalogs (each ≤132 characters), bump the version, and package.
+
 ### 2026-12-08 — Claude (stale Claude contributor, identity and language rules)
 
 - **Contributors evidence:** all 38 commits on `main` are authored and committed by the maintainer's account identities (`MZ` / `MINGJIE ZHU` with the `zhu-mingjie` noreply address, one early local-email commit, one GitHub web commit); no AI author, committer or trailer. The REST contributors API and `stats/contributors` list only `zhu-mingjie`. The logged-out repository homepage sidebar still lists `zhu-mingjie` and `claude` five days after the 2026-12-03 force push, even after the maintainer's 2026-12-07 push. The replaced commit `79c8236` (author `claude`) is unreachable from every ref but still served by GitHub.
