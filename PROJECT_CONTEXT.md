@@ -293,7 +293,7 @@ This section is the default authorization model for future AI-assisted work in t
 
 ### 2026-12-09 — Claude (README features and installation)
 
-- The GitHub homepage text is `README.md`. Its Features and Install sections were replaced with the maintainer's wording: a feature summary plus how-to and local-processing paragraphs, and installation from the Chrome Web Store (`https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp`, listing confirmed) or from GitHub Releases. The outdated statement that the extension is not in the Chrome Web Store is gone; `CHROMEWEBSTORE.md`'s status line now records the 0.5.7 store publication. Other README sections are unchanged; the Use section now partly repeats the new Features how-to paragraph. `npm run check` passes.
+- The GitHub homepage text is `README.md`. Its Features and Install sections were replaced with the maintainer's wording: a feature summary plus how-to and local-processing paragraphs, and installation from the Chrome Web Store (`https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp`, listing confirmed) or from GitHub Releases. The outdated statement that the extension is not in the Chrome Web Store is gone; `CHROMEWEBSTORE.md`'s status line now records the 0.5.7 store publication. At the maintainer's request the README Use section, which repeated the new Features how-to paragraph, was then removed (its gear-icon settings note went with it; the settings themselves are described in Features). `npm run check` passes.
 
 ### 2026-12-09 — Claude (Chrome Web Store review link; summary text pending)
 

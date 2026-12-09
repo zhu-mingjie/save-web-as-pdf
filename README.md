@@ -36,14 +36,6 @@ Open [Save Web as PDF in the Chrome Web Store](https://chromewebstore.google.com
 
 The release ZIP is ready to use and requires no build tools.
 
-## Use
-
-1. Open the webpage you want to save and let its content load.
-2. Click the extension icon, then choose **Save Full Page** or **Edit Before Saving**.
-3. Review the generated PDF, adjust its filename if needed, and click **Download PDF**.
-
-Use the gear icon to change the interface language or add a first-page header and last-page footer. Source details are off by default; each position can show the source URL, save time, or both, once per document.
-
 ## Privacy and permissions
 
 PDF generation and temporary storage happen locally in Chrome. The extension does not upload your webpages or PDFs and has no accounts, analytics, or backend service. See the [privacy policy](https://miengieh.com/save-web-as-pdf/privacy/) for details.
