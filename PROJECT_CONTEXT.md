@@ -281,6 +281,8 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 15. AI Agent Working Rules
 
+- **Public descriptions follow published releases (maintainer, 2026-12-10).** `README.md` (the GitHub homepage) and the listing text in `CHROMEWEBSTORE.md` describe the latest published GitHub Release, not unreleased work on `main`. Change them only after the maintainer confirms, normally when they publish the release that ships the change. The 52-language text for 0.5.9 waits for that confirmation.
+
 - Treat this file as the primary cross-session context. Read it before planning substantive work.
 - Verify statements against repository files and current Git state. Label unknowns; never invent infrastructure, commands, credentials, or historical rationale.
 - Follow `AGENTS.md`; Claude-based tools must also read `CLAUDE.md`.
