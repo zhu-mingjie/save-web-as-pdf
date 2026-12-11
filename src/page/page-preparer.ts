@@ -62,7 +62,12 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const plan = createCapturePlan(state);
     eagerLoadImages(state, plan.resourceRoots);
     const recorder = plan.mode === "full-page" ? new FeedRecorder() : null;
-    const scroll = await preScroll(signal, plan, startedAt, recorder);
+    let scroll;
+    try {
+      scroll = await preScroll(signal, plan, startedAt, recorder);
+    } finally {
+      recorder?.dispose();
+    }
     throwIfPreparationTimedOut(startedAt);
     const feed = recorder?.statistics();
     const feedAssembly = recorder?.assemble(

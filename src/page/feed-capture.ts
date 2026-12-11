@@ -79,6 +79,44 @@ function isListContainer(element: Element): boolean {
 
 export class FeedRecorder {
   private readonly records = new Map<HTMLElement, ContainerRecord>();
+  // Elements that can hold a list, found once and then kept current from DOM
+  // mutations, so a sample does not walk the whole page.
+  private candidates: Set<HTMLElement> | null = null;
+  private observer: MutationObserver | null = null;
+
+  private addCandidates(root: Element): void {
+    const candidates = this.candidates!;
+    if (isListContainer(root)) candidates.add(root as HTMLElement);
+    for (const element of Array.from(root.querySelectorAll("*"))) {
+      if (isListContainer(element)) candidates.add(element as HTMLElement);
+    }
+  }
+
+  private watchCandidates(): Set<HTMLElement> {
+    if (this.candidates) return this.candidates;
+    this.candidates = new Set();
+    this.addCandidates(document.body);
+    this.observer = new MutationObserver((mutations) => this.handleMutations(mutations));
+    this.observer.observe(document.body, { childList: true, subtree: true });
+    return this.candidates;
+  }
+
+  private handleMutations(mutations: MutationRecord[]): void {
+    if (!this.candidates) return;
+    for (const mutation of mutations) {
+      if (mutation.target instanceof Element && isListContainer(mutation.target)) this.candidates.add(mutation.target as HTMLElement);
+      for (const node of Array.from(mutation.addedNodes)) {
+        if (node instanceof Element) this.addCandidates(node);
+      }
+    }
+  }
+
+  // Stops watching the page; recorded items stay available for export.
+  dispose(): void {
+    this.observer?.disconnect();
+    this.observer = null;
+    this.candidates = null;
+  }
 
   // Records the list items near the viewport. Returns how many new items with
   // text or media appeared since the previous sample.
@@ -89,11 +127,19 @@ export class FeedRecorder {
 
     for (const record of this.records.values()) this.detectLostItems(record);
 
-    for (const element of Array.from(document.body.querySelectorAll("*"))) {
-      if (!isListContainer(element)) continue;
-      const container = element as HTMLElement;
+    const candidates = this.watchCandidates();
+    // Changes not yet delivered to the observer callback.
+    if (this.observer) this.handleMutations(this.observer.takeRecords());
+    for (const container of Array.from(candidates)) {
+      if (!container.isConnected) {
+        candidates.delete(container);
+        continue;
+      }
+      if (container.childElementCount < MIN_CONTAINER_ITEMS) continue;
       const containerRect = container.getBoundingClientRect();
       if (containerRect.width < MIN_ITEM_WIDTH_PX) continue;
+      // A list entirely outside the sampled band has no item to record.
+      if (containerRect.bottom < viewportTop || containerRect.top > viewportBottom) continue;
       const maxItemHeight = window.innerHeight * MAX_ITEM_HEIGHT_VIEWPORTS;
       const children = Array.from(container.children).filter((child) => {
         const rect = child.getBoundingClientRect();
