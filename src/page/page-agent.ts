@@ -1,6 +1,6 @@
 import type { RuntimeRequest } from "../shared/messages";
 import { initializeI18n, visibleError } from "../shared/i18n";
-import { cleanupPage, preparePage } from "./page-preparer";
+import { cleanupPage, freezeViewportSizes, preparePage } from "./page-preparer";
 
 declare global {
   interface Window {
@@ -33,6 +33,14 @@ if (!window.__swpPageAgentInstalled) {
           sendResponse({ ok: false, error: visibleError(error) })
         );
       return true;
+    }
+    if (message.type === "PIN_VIEWPORT_SIZES") {
+      try {
+        sendResponse({ ok: true, data: freezeViewportSizes() });
+      } catch (error) {
+        sendResponse({ ok: false, error: visibleError(error) });
+      }
+      return undefined;
     }
     if (message.type === "CLEANUP_PAGE") {
       preparationController?.abort();

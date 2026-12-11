@@ -137,40 +137,28 @@ function createPrintSizing({ width, height }: PageMetrics): PrintSizing | undefi
   };
 }
 
+// The captured range is split into the fewest pages that fit the paper limit,
+// all of equal height, so the last page ends where the captured range ends and
+// no page carries a blank remainder.
 export function createPrintPlan(metrics: PageMetrics): PrintPlan | undefined {
   const sizing = createPrintSizing(metrics);
   if (!sizing) return undefined;
 
   const { scale, paperWidth, scaledHeight } = sizing;
-  const maximumSinglePageContentHeight = MAX_PAPER_INCHES - MAX_ROUNDING_PADDING_INCHES;
-  const singlePage = scaledHeight <= maximumSinglePageContentHeight;
-  const paperHeights = singlePage
-    ? [0.01, 0.04, MAX_ROUNDING_PADDING_INCHES].map((padding) => scaledHeight + padding)
-    : [MAX_PAPER_INCHES];
-
+  const maximumContentHeight = MAX_PAPER_INCHES - MAX_ROUNDING_PADDING_INCHES;
+  const pageCount = Math.max(1, Math.ceil(scaledHeight / maximumContentHeight));
+  const pageHeight = scaledHeight / pageCount;
   return {
-    mode: singlePage ? "single-page" : "paginated",
+    mode: pageCount === 1 ? "single-page" : "paginated",
     scale,
     paperWidth,
-    paperHeights,
-    estimatedPageCount: singlePage ? 1 : Math.ceil(scaledHeight / MAX_PAPER_INCHES)
-  };
-}
-
-export function createMaximumHeightPrintPlan(metrics: PageMetrics): PrintPlan | undefined {
-  const sizing = createPrintSizing(metrics);
-  if (!sizing) return undefined;
-  return {
-    mode: "paginated",
-    scale: sizing.scale,
-    paperWidth: sizing.paperWidth,
-    paperHeights: [MAX_PAPER_INCHES],
-    estimatedPageCount: Math.max(1, Math.ceil(sizing.scaledHeight / MAX_PAPER_INCHES))
+    paperHeights: [0.01, 0.04, MAX_ROUNDING_PADDING_INCHES].map((padding) => pageHeight + padding / pageCount),
+    estimatedPageCount: pageCount
   };
 }
 
 export function isAcceptablePageCount(plan: PrintPlan, pageCount: number): boolean {
-  return pageCount >= 1 && (plan.mode === "paginated" || pageCount === 1);
+  return plan.mode === "paginated" ? pageCount >= plan.estimatedPageCount : pageCount === 1;
 }
 
 async function validatePreparedMetrics(tabId: number, printMetrics: PageMetrics, prepared: PrepareResult): Promise<void> {
@@ -193,16 +181,25 @@ async function validatePreparedMetrics(tabId: number, printMetrics: PageMetrics,
   }
 }
 
+export interface PrintHooks {
+  // Asks the page to pin lengths that moved away from their prepared screen
+  // values back to them; answers how many it pinned.
+  pinViewportSizes(): Promise<number>;
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function generatePdf(
   tabId: number,
-  prepared: PrepareResult
-): Promise<{ pdf: Uint8Array; metrics: PageMetrics; optimizeSinglePage: boolean; diagnostics: Record<string, unknown> }> {
+  prepared: PrepareResult,
+  hooks?: PrintHooks
+): Promise<{ pdf: Uint8Array; metrics: PageMetrics; optimizeSinglePage: boolean; optimizeLastPage: boolean; diagnostics: Record<string, unknown> }> {
   const session = new DebuggerSession(tabId);
   const attempts: Array<{
-    phase: "initial" | "maximum-height-fallback";
     scale: number;
     paperWidth: number;
     paperHeight: number;
+    pageRanges?: string;
     pageCount?: number;
     durationMs: number;
   }> = [];
@@ -212,94 +209,107 @@ export async function generatePdf(
     await session.send("Emulation.setEmulatedMedia", { media: "screen" });
     const metrics = normalizeMetrics(await session.send<LayoutMetricsResponse>("Page.getLayoutMetrics"));
     await validatePreparedMetrics(tabId, metrics, prepared);
-    const initialPlan = createPrintPlan(metrics);
-    if (!initialPlan) {
-      throw userError("errorWebpageTooLarge", [
-        String(Math.round(metrics.width)),
-        String(Math.round(metrics.height)),
-        String(MAX_PAPER_INCHES)
-      ]);
-    }
+    const tooLarge = () => userError("errorWebpageTooLarge", [
+      String(Math.round(metrics.width)),
+      String(Math.round(metrics.height)),
+      String(MAX_PAPER_INCHES)
+    ]);
+    const fullPlan = createPrintPlan(metrics);
+    if (!fullPlan) throw tooLarge();
 
-    const printWithPlan = async (
-      printPlan: PrintPlan,
-      phase: "initial" | "maximum-height-fallback"
-    ): Promise<Uint8Array | undefined> => {
-      const { scale, paperWidth } = printPlan;
-      for (const paperHeight of printPlan.paperHeights) {
-        const startedAt = performance.now();
-        const result = await session.send<PrintResponse>("Page.printToPDF", {
-          paperWidth,
-          paperHeight,
-          marginTop: 0,
-          marginBottom: 0,
-          marginLeft: 0,
-          marginRight: 0,
-          printBackground: true,
-          displayHeaderFooter: false,
-          preferCSSPageSize: false,
-          scale,
-          transferMode: "ReturnAsStream"
-        });
-        if (!result.stream) throw userError("errorMissingPdfStream");
-        const pdf = await readPdfStream(session, result.stream);
-        if (!isCompletePdfDocument(pdf)) throw userError("errorUnverifiedPageCount");
-        const pageCount = countPdfPages(pdf);
-        attempts.push({
-          phase,
-          scale,
-          paperWidth,
-          paperHeight,
-          pageCount,
-          durationMs: Math.round(performance.now() - startedAt)
-        });
-        if (pageCount === undefined) throw userError("errorUnverifiedPageCount");
-        if (isAcceptablePageCount(printPlan, pageCount)) return pdf;
-      }
-      return undefined;
-    };
+    // The captured range ends at the DOM-measured content end. CDP and DOM
+    // sizes can differ (zoomed roots), so apply it as a share of the height.
+    const exportRatio = prepared.exportHeight && prepared.height > 0
+      ? Math.min(1, prepared.exportHeight / prepared.height)
+      : 1;
+    const rangePlan = exportRatio < 1 ? createPrintPlan({ width: metrics.width, height: metrics.height * exportRatio }) : undefined;
+    // A shortened range is exported only on a single page: across page breaks
+    // the printed layout can move content, so there the whole document is kept.
+    const plan = rangePlan?.mode === "single-page" ? rangePlan : fullPlan;
+    const shortened = plan === rangePlan;
 
-    const initialPdf = await printWithPlan(initialPlan, "initial");
-    if (initialPdf) return {
-      pdf: initialPdf, metrics, optimizeSinglePage: initialPlan.mode === "paginated",
-      diagnostics: { initialPlan, metrics, attempts, fallback: false }
-    };
-
-    const refreshedMetrics = normalizeMetrics(await session.send<LayoutMetricsResponse>("Page.getLayoutMetrics"));
-    await validatePreparedMetrics(tabId, refreshedMetrics, prepared);
-    const fallbackPlan = createMaximumHeightPrintPlan(refreshedMetrics);
-    if (!fallbackPlan) {
-      throw userError("errorWebpageTooLarge", [
-        String(Math.round(refreshedMetrics.width)),
-        String(Math.round(refreshedMetrics.height)),
-        String(MAX_PAPER_INCHES)
-      ]);
-    }
-    const fallbackPdf = await printWithPlan(fallbackPlan, "maximum-height-fallback");
-    if (fallbackPdf) {
-      console.info("Save Web as PDF print attempts", {
-        initialPlan,
-        finalPlan: fallbackPlan,
-        fallbackReason: "single-page-plan-produced-multiple-pages",
-        captureMode: prepared.captureMode,
-        prepared: prepared.diagnostics.prepared,
-        initialMeasured: metrics,
-        refreshedMeasured: refreshedMetrics,
-        attempts
+    const print = async (paperHeight: number, pageRanges?: string) => {
+      const startedAt = performance.now();
+      const result = await session.send<PrintResponse>("Page.printToPDF", {
+        paperWidth: plan.paperWidth,
+        paperHeight,
+        marginTop: 0,
+        marginBottom: 0,
+        marginLeft: 0,
+        marginRight: 0,
+        printBackground: true,
+        displayHeaderFooter: false,
+        preferCSSPageSize: false,
+        scale: plan.scale,
+        ...(pageRanges ? { pageRanges } : {}),
+        transferMode: "ReturnAsStream"
       });
-      return { pdf: fallbackPdf, metrics: refreshedMetrics, optimizeSinglePage: true,
-        diagnostics: { initialPlan, finalPlan: fallbackPlan, refreshedMetrics, attempts, fallback: true } };
-    }
+      if (!result.stream) throw userError("errorMissingPdfStream");
+      const pdf = await readPdfStream(session, result.stream);
+      if (!isCompletePdfDocument(pdf)) throw userError("errorUnverifiedPageCount");
+      const pageCount = countPdfPages(pdf);
+      attempts.push({
+        scale: plan.scale, paperWidth: plan.paperWidth, paperHeight, pageRanges, pageCount,
+        durationMs: Math.round(performance.now() - startedAt)
+      });
+      if (pageCount === undefined) throw userError("errorUnverifiedPageCount");
+      return { pdf, pageCount };
+    };
 
-    console.info("Save Web as PDF print attempts", {
-      initialPlan,
-      finalPlan: fallbackPlan,
-      captureMode: prepared.captureMode,
-      prepared: prepared.diagnostics.prepared,
-      initialMeasured: metrics,
-      refreshedMeasured: refreshedMetrics,
-      attempts
-    });
+    let pinnedViewportSizes = 0;
+    const done = (pdf: Uint8Array, pageCount: number, clipped: boolean) => {
+      const diagnostics = { plan, metrics, exportRatio, shortened, clipped, pinnedViewportSizes, attempts };
+      if (clipped || pinnedViewportSizes > 0 || pageCount > plan.estimatedPageCount) console.info("Save Web as PDF print attempts", {
+        ...diagnostics, captureMode: prepared.captureMode, prepared: prepared.diagnostics.prepared
+      });
+      return {
+        pdf, metrics, optimizeSinglePage: false,
+        // Pages end exactly at the captured range unless printing moved content
+        // onto an extra page; only then is the last page's height still open.
+        optimizeLastPage: pageCount > plan.estimatedPageCount,
+        diagnostics
+      };
+    };
+
+    // The printed layout uses the paper as its viewport. Lengths that follow the
+    // viewport but could not be pinned from stylesheets make it longer than the
+    // screen layout; find them with a taller viewport, pin them, print again.
+    const pinViewportSizes = async (): Promise<boolean> => {
+      if (!hooks || pinnedViewportSizes > 0) return false;
+      const viewport = prepared.diagnostics.viewport;
+      await session.send("Emulation.setDeviceMetricsOverride", {
+        width: viewport.width, height: viewport.height + 600, deviceScaleFactor: 0, mobile: false
+      });
+      try {
+        await wait(250);
+        pinnedViewportSizes = await hooks.pinViewportSizes();
+      } finally {
+        await session.send("Emulation.clearDeviceMetricsOverride");
+        await wait(150);
+      }
+      if (pinnedViewportSizes === 0) return false;
+      await validatePreparedMetrics(tabId, metrics, prepared);
+      return true;
+    };
+
+    if (!shortened) {
+      let first = true;
+      for (const paperHeight of plan.paperHeights) {
+        let { pdf, pageCount } = await print(paperHeight);
+        if (pageCount > plan.estimatedPageCount && first && await pinViewportSizes()) {
+          ({ pdf, pageCount } = await print(paperHeight));
+        }
+        first = false;
+        if (isAcceptablePageCount(plan, pageCount)) return done(pdf, pageCount, false);
+      }
+    }
+    // Single page: the whole captured range is on the first page. Whatever the
+    // printed layout adds below it (print-only growth, or the blank tail left
+    // out of the range) is not exported.
+    if (plan.mode === "single-page") {
+      const { pdf, pageCount } = await print(plan.paperHeights[0]!, "1");
+      if (pageCount === 1) return done(pdf, pageCount, true);
+    }
     throw userError("errorUnverifiedPageCount");
   } finally {
     try {

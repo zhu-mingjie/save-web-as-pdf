@@ -36,7 +36,6 @@ for (const value of ["100vw", "900px", "var(--height)", "auto", "url(/image-vh.p
 const pdf = await loadSourceModule(`
   export {
     countPdfPages,
-    createMaximumHeightPrintPlan,
     createPrintPlan,
     isAcceptablePageCount,
     isCompletePdfDocument
@@ -58,28 +57,28 @@ assert.deepEqual(normalPlan.paperHeights, [125.01, 125.04, 125.1]);
 assert.equal(normalPlan.estimatedPageCount, 1);
 assert.equal(pdf.isAcceptablePageCount(normalPlan, 1), true);
 assert.equal(pdf.isAcceptablePageCount(normalPlan, 2), false);
-const normalFallbackPlan = pdf.createMaximumHeightPrintPlan({ width: 1440, height: 12000 });
-assert.equal(normalFallbackPlan.mode, "paginated");
-assert.deepEqual(normalFallbackPlan.paperHeights, [200]);
-assert.equal(pdf.isAcceptablePageCount(normalFallbackPlan, 2), true);
-
 const nearBoundaryPlan = pdf.createPrintPlan({ width: 1440, height: 19190 });
 assert.equal(nearBoundaryPlan.mode, "single-page");
 const aboveBoundaryPlan = pdf.createPrintPlan({ width: 1440, height: 19210 });
 assert.equal(aboveBoundaryPlan.mode, "paginated");
 
+// Long pages are split into the fewest equal pages, so the last page ends at
+// the captured range instead of carrying a blank remainder of a 200-inch sheet.
 const wikipediaPlan = pdf.createPrintPlan({ width: 2180, height: 31934 });
 assert.equal(wikipediaPlan.mode, "paginated");
 assert.equal(wikipediaPlan.scale, 1);
 assert.ok(wikipediaPlan.paperWidth > 22 && wikipediaPlan.paperWidth < 23);
-assert.deepEqual(wikipediaPlan.paperHeights, [200]);
 assert.equal(wikipediaPlan.estimatedPageCount, 2);
+assert.ok(Math.abs(wikipediaPlan.paperHeights[0] - (31934 / 96 / 2 + 0.005)) < 1e-9);
+assert.ok(wikipediaPlan.paperHeights.every((height) => height < 200));
+assert.equal(pdf.isAcceptablePageCount(wikipediaPlan, 1), false);
 assert.equal(pdf.isAcceptablePageCount(wikipediaPlan, 2), true);
 assert.equal(pdf.isAcceptablePageCount(wikipediaPlan, 3), true);
 
 const tallPlan = pdf.createPrintPlan({ width: 1440, height: 200000 });
 assert.equal(tallPlan.mode, "paginated");
 assert.equal(tallPlan.estimatedPageCount, 11);
+assert.ok(Math.abs(tallPlan.paperHeights[0] * 11 - (200000 / 96 + 0.01)) < 1e-6);
 
 const widePlan = pdf.createPrintPlan({ width: 30000, height: 12000 });
 assert.equal(widePlan.mode, "single-page");

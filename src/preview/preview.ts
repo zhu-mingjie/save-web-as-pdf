@@ -28,7 +28,9 @@ async function load(): Promise<void> {
   source.title = record.metadata.url;
   const originalPdf = new Uint8Array(await record.blob.arrayBuffer());
   console.info("PDF print diagnostics:", record.printDiagnostics);
-  const result = await optimizeLastPageHeight(originalPdf, { allowSinglePage: record.optimizeSinglePage, signal: controller.signal });
+  const result = record.optimizeLastPage === false
+    ? { pdf: originalPdf, status: "unchanged" as const, reason: "pages-end-at-captured-range" }
+    : await optimizeLastPageHeight(originalPdf, { allowSinglePage: record.optimizeSinglePage, signal: controller.signal });
   controller.signal.throwIfAborted();
   console.info("Last-page height optimization:", {
     status: result.status,

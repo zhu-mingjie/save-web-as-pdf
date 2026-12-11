@@ -10,6 +10,7 @@ export type RuntimeRequest =
   | { type: "PREPARE_PAGE"; decorations?: ExportDecorations }
   | { type: "CANCEL_PAGE_PREPARATION" }
   | { type: "CLEANUP_PAGE" }
+  | { type: "PIN_VIEWPORT_SIZES" }
   | { type: "EDITOR_START"; metadata: SourcePageMetadata }
   | { type: "EDITOR_HIDE_FOR_EXPORT" }
   | { type: "EDITOR_FINISH" }

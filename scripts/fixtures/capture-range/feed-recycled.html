@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Capture range fixture</title><style>
+body{margin:0;font:16px sans-serif} header{height:120px;background:#c33;color:#fff} footer{height:160px;background:#222;color:#fff}
+.item{box-sizing:border-box;border:1px solid #ccc;background:#fafafa;padding:8px;overflow:hidden}
+</style></head><body><header>HEADER_TOP</header><div id="list"></div><footer>FOOTER_END</footer><script>const H=i=>120+((i*37)%140);
+const N=400, list=document.getElementById('list'), ROW=200; list.style.cssText='position:relative;width:700px;margin:0 auto;height:'+(N*ROW)+'px';
+const pool=[]; for(let k=0;k<14;k++){const el=document.createElement('div');el.className='item';el.style.cssText='position:absolute;left:0;right:0;height:180px';list.append(el);pool.push(el);}
+function render(){ const r=list.getBoundingClientRect(); const first=Math.max(0,Math.floor((-r.top-innerHeight*0.5)/ROW));
+ pool.forEach((el,k)=>{ const i=first+((k-first)%14+14)%14; el.style.top=(i*ROW)+'px'; el.textContent='ITEM '+i+' recycled'; }); }
+addEventListener('scroll',render,{passive:true}); render();</script></body></html>

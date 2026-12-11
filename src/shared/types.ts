@@ -11,6 +11,9 @@ export interface PdfRecord {
   metadata: SourcePageMetadata;
   createdAt: number;
   optimizeSinglePage?: boolean;
+  // false when every page already ends at the captured range; absent in
+  // records written by older versions, which are optimized as before.
+  optimizeLastPage?: boolean;
   printDiagnostics?: Record<string, unknown>;
 }
 
@@ -32,7 +35,17 @@ export type PreparationStopReason =
   | "loaded-boundary"
   | "scroll-limit"
   | "height-limit"
-  | "time-limit";
+  | "time-limit"
+  | "no-new-content"
+  | "capture-limit";
+
+export interface FeedDiagnostics {
+  containers: number;
+  virtualizedContainers: number;
+  capturedItems: number;
+  lostItems: number;
+  assembledItems: number;
+}
 
 export interface PreparationDiagnostics {
   captureMode: CaptureMode;
@@ -47,11 +60,18 @@ export interface PreparationDiagnostics {
   inaccessibleStyleSheets: number;
   hiddenBranches: number;
   resourceWaitTimedOut: boolean;
+  scrollSteps?: number;
+  contentBottom?: number;
+  exportHeight?: number;
+  feed?: FeedDiagnostics;
 }
 
 export interface PrepareResult {
   width: number;
   height: number;
+  // Height of the captured range: the document height, or less when a long
+  // blank tail follows the last painted content.
+  exportHeight?: number;
   title: string;
   url: string;
   captureMode: CaptureMode;

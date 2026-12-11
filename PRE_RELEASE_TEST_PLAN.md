@@ -84,7 +84,7 @@ Record the actual result when the candidate is built:
 - [x] TypeScript typecheck
 - [x] Filename regression tests, including Unicode, illegal characters, reserved names, blank input, byte limits, and repeated `.pdf` suffixes
 - [x] Export-plan regression tests, including the single-page boundary, maximum-height fallback, long-page planning, page counts, and PDF header/EOF validation
-- [x] All 11 locale catalogs have matching keys and valid placeholders
+- [x] All 52 locale catalogs have matching keys and valid placeholders
 - [x] Popup/source checks
 - [x] Production build
 - [x] Release-package validation, archive-root manifest, and absence of source/development debris
@@ -125,7 +125,7 @@ Static source or accessibility-tree inspection may support these items but does 
 
 ## Deferred by maintainer
 
-- Manual end-to-end testing of every one of the 11 supported locales is postponed pending real-user feedback.
+- Manual end-to-end testing of every one of the 52 supported locales is postponed pending real-user feedback. Automated popup/editor rendering of all 52 (overflow, `lang`, `dir`) and the right-to-left flow for Arabic, Hebrew and Persian ran in Chrome 158 on 2026-12-10.
 - Continue automated catalog-key, placeholder, fallback, typecheck, build, and package checks.
 - The editor's pointer-based element selection remains a known accessibility limitation unless a separate keyboard selection workflow is implemented.
 

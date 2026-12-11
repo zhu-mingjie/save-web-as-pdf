@@ -10,6 +10,14 @@ export const LAYOUT_STABLE_SAMPLE_COUNT = 4;
 export const LAYOUT_STABILITY_TOLERANCE_PX = 2;
 export const MAX_CAPTURE_GROWTH_RATIO = 0.25;
 export const MAX_CAPTURE_GROWTH_VIEWPORTS = 2;
+// Feeds (pages that grow or drop items while scrolling) are captured within an
+// explicit range: at most this many viewports below the start, within this
+// scrolling time, and only while scrolling keeps adding content.
+export const FEED_MAX_CAPTURE_VIEWPORTS = 30;
+export const FEED_SCROLL_TIME_BUDGET_MS = 12_000;
+export const FEED_IDLE_SCROLL_STEPS = 5;
+// Blank space kept below the last painted content when a longer blank tail is cut.
+export const TRAILING_BLANK_KEPT_PX = 32;
 export const PDF_DB_NAME = "save-web-as-pdf";
 export const PDF_DB_VERSION = 1;
 export const PDF_STORE_NAME = "pdfs";

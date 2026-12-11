@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Capture range fixture</title><style>
+body{margin:0;font:16px sans-serif} header{height:120px;background:#c33;color:#fff} footer{height:160px;background:#222;color:#fff}
+.item{box-sizing:border-box;border:1px solid #ccc;background:#fafafa;padding:8px;overflow:hidden}
+</style></head><body><header>HEADER_TOP</header><div id="list"></div><footer>FOOTER_END</footer><script>const H=i=>120+((i*37)%140);
+const N=600, list=document.getElementById('list'); const cols=[0,0,0], pos=[];
+for(let i=0;i<N;i++){const c=cols.indexOf(Math.min(...cols)); pos.push({l:c*240,t:cols[c],h:H(i)}); cols[c]+=H(i)+10;}
+list.style.cssText='position:relative;width:720px;margin:0 auto;height:'+Math.max(...cols)+'px';
+const live=new Map();
+function render(){ const r=list.getBoundingClientRect(); const from=-r.top-innerHeight, to=-r.top+2*innerHeight;
+ for(const [i,el] of live) if(pos[i].t+pos[i].h<from||pos[i].t>to){el.remove();live.delete(i);}
+ for(let i=0;i<N;i++){ const p=pos[i]; if(p.t+p.h<from||p.t>to||live.has(i)) continue; const el=document.createElement('div'); el.className='item'; el.style.cssText='position:absolute;width:230px;left:'+p.l+'px;top:'+p.t+'px;height:'+p.h+'px'; el.textContent='ITEM '+i+' tile'; list.append(el); live.set(i,el);} }
+addEventListener('scroll',render,{passive:true}); render();</script></body></html>

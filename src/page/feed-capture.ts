@@ -1,0 +1,277 @@
+// Bounded capture of infinite-scroll and masonry feeds.
+//
+// Many feeds (X, Instagram, Weibo, Pinterest and similar) render only the items
+// near the viewport: while scrolling down they remove or recycle the items above
+// and keep an estimated total height. Printing such a page afterwards shows only
+// the last rendered window inside a long blank area. The recorder keeps a copy
+// of every item it sees near the viewport, with the item's position inside its
+// list container. If a container turns out to drop or recycle items it had
+// shown, export rebuilds that container from the recorded copies, so the PDF
+// contains exactly the captured range, in order, without duplicates or the
+// feed's estimated empty height.
+
+const MIN_ITEM_HEIGHT_PX = 24;
+const MIN_ITEM_WIDTH_PX = 40;
+const MIN_CONTAINER_ITEMS = 3;
+const MIN_LOST_ITEMS = 3;
+const POSITION_TOLERANCE_PX = 2;
+const ANCESTOR_SPACER_DEPTH = 3;
+// Feed items are about a screen tall; larger children are page sections.
+const MAX_ITEM_HEIGHT_VIEWPORTS = 3;
+// A gap between captured items larger than this is space the feed reserved for
+// items that were never captured; it is closed in the export.
+const MAX_GAP_VIEWPORTS = 0.5;
+
+interface RecordedItem {
+  clone: HTMLElement;
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  signature: string;
+  source: WeakRef<Element>;
+  lost: boolean;
+  effective: boolean;
+}
+
+interface ContainerRecord {
+  container: HTMLElement;
+  items: RecordedItem[];
+  byElement: WeakMap<Element, RecordedItem>;
+  lost: number;
+}
+
+export interface FeedAssembly {
+  replacements: HTMLElement[];
+  hidden: HTMLElement[];
+  capturedItems: number;
+}
+
+export interface FeedStatistics {
+  containers: number;
+  virtualizedContainers: number;
+  capturedItems: number;
+  lostItems: number;
+}
+
+function itemSignature(element: Element): { signature: string; effective: boolean } {
+  const text = (element.textContent ?? "").replace(/\s+/g, " ").trim();
+  const media = Array.from(element.querySelectorAll("img, video, source"))
+    .slice(0, 4)
+    .map((node) => (node as HTMLImageElement).currentSrc || node.getAttribute("src") || node.getAttribute("srcset") || node.getAttribute("poster") || "")
+    .join("|");
+  return { signature: `${text.length}:${text.slice(0, 160)}:${media}`, effective: text.length > 0 || media.length > 0 };
+}
+
+function cloneItem(element: Element): HTMLElement {
+  const clone = element.cloneNode(true) as HTMLElement;
+  // Copies are placed far below the viewport; load their images immediately.
+  for (const image of Array.from(clone.querySelectorAll("img"))) image.loading = "eager";
+  if (clone instanceof HTMLImageElement) clone.loading = "eager";
+  return clone;
+}
+
+function isListContainer(element: Element): boolean {
+  if (element.childElementCount < MIN_CONTAINER_ITEMS) return false;
+  if (!(element instanceof HTMLElement) || element.closest("[data-swp-extension-root]")) return false;
+  return true;
+}
+
+export class FeedRecorder {
+  private readonly records = new Map<HTMLElement, ContainerRecord>();
+
+  // Records the list items near the viewport. Returns how many new items with
+  // text or media appeared since the previous sample.
+  sample(): number {
+    const viewportTop = -window.innerHeight * 0.5;
+    const viewportBottom = window.innerHeight * 1.5;
+    let effectiveNewItems = 0;
+
+    for (const record of this.records.values()) this.detectLostItems(record);
+
+    for (const element of Array.from(document.body.querySelectorAll("*"))) {
+      if (!isListContainer(element)) continue;
+      const container = element as HTMLElement;
+      const containerRect = container.getBoundingClientRect();
+      if (containerRect.width < MIN_ITEM_WIDTH_PX) continue;
+      const maxItemHeight = window.innerHeight * MAX_ITEM_HEIGHT_VIEWPORTS;
+      const children = Array.from(container.children).filter((child) => {
+        const rect = child.getBoundingClientRect();
+        return rect.height >= MIN_ITEM_HEIGHT_PX && rect.width >= MIN_ITEM_WIDTH_PX && rect.height <= maxItemHeight;
+      });
+      if (children.length < MIN_CONTAINER_ITEMS) continue;
+
+      let record = this.records.get(container);
+      for (const child of children) {
+        const rect = child.getBoundingClientRect();
+        if (rect.bottom < viewportTop || rect.top > viewportBottom) continue;
+        if (!record) {
+          record = { container, items: [], byElement: new WeakMap(), lost: 0 };
+          this.records.set(container, record);
+        }
+        const position = {
+          top: rect.top - containerRect.top,
+          left: rect.left - containerRect.left,
+          width: rect.width,
+          height: rect.height
+        };
+        const { signature, effective } = itemSignature(child);
+        const known = record.byElement.get(child);
+        if (known && !known.lost) {
+          const moved = Math.abs(known.top - position.top) > POSITION_TOLERANCE_PX;
+          if (!moved) {
+            // Same item in place: keep the latest rendering (loaded images, expanded text).
+            if (known.signature !== signature) Object.assign(known, { clone: cloneItem(child), signature, effective, ...position });
+            continue;
+          }
+          if (known.signature === signature) {
+            Object.assign(known, position);
+            continue;
+          }
+          // The element was recycled for another item: the old item left the page.
+          known.lost = true;
+          record.lost += 1;
+        }
+        const samePlace = (item: RecordedItem) =>
+          Math.abs(item.top - position.top) <= POSITION_TOLERANCE_PX && Math.abs(item.left - position.left) <= POSITION_TOLERANCE_PX;
+        // A re-created element for an item already recorded: at the same place,
+        // or, for an item that left the page, anywhere (feeds re-measure heights).
+        const duplicate = record.items.find((item) => item.signature === signature && (samePlace(item) || (effective && item.lost)));
+        if (duplicate) {
+          duplicate.source = new WeakRef(child);
+          duplicate.clone = cloneItem(child);
+          Object.assign(duplicate, position, { effective });
+          if (duplicate.lost) { duplicate.lost = false; record.lost -= 1; }
+          record.byElement.set(child, duplicate);
+          continue;
+        }
+        const item: RecordedItem = { clone: cloneItem(child), signature, source: new WeakRef(child), lost: false, effective, ...position };
+        record.items.push(item);
+        record.byElement.set(child, item);
+        if (effective) effectiveNewItems += 1;
+      }
+    }
+    return effectiveNewItems;
+  }
+
+  private detectLostItems(record: ContainerRecord): void {
+    for (const item of record.items) {
+      if (item.lost) continue;
+      const source = item.source.deref();
+      if (!source || !source.isConnected || source.parentElement !== record.container) {
+        item.lost = true;
+        record.lost += 1;
+      }
+    }
+  }
+
+  // Items worth exporting: an item later covered by another recorded item in
+  // the same place (a placeholder replaced by real content) is dropped.
+  private exportableItems(record: ContainerRecord): RecordedItem[] {
+    const overlaps = (a: RecordedItem, b: RecordedItem) => {
+      const vertical = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
+      const horizontal = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left);
+      return vertical > Math.min(a.height, b.height) * 0.5 && horizontal > Math.min(a.width, b.width) * 0.5;
+    };
+    const items = record.items.filter((item, index) =>
+      !record.items.some((other, otherIndex) => otherIndex > index && overlaps(item, other))
+    );
+    // Placeholders after the last item with text or media are where the feed
+    // stopped delivering content; they are not part of the captured range.
+    const lastEffectiveTop = Math.max(...items.filter((item) => item.effective).map((item) => item.top));
+    return items.filter((item) => item.effective || item.top < lastEffectiveTop);
+  }
+
+  // Containers that removed or recycled items they had already shown, spread
+  // over more than one viewport (a carousel replacing slides in place is not a feed).
+  private virtualizedRecords(): ContainerRecord[] {
+    for (const record of this.records.values()) this.detectLostItems(record);
+    const candidates = Array.from(this.records.values()).filter((record) => {
+      if (!record.container.isConnected || record.lost < MIN_LOST_ITEMS || record.items.length < MIN_CONTAINER_ITEMS + 1) return false;
+      const items = this.exportableItems(record);
+      if (items.filter((item) => item.lost).length < MIN_LOST_ITEMS) return false;
+      const tops = items.map((item) => item.top);
+      return Math.max(...tops) - Math.min(...tops) >= window.innerHeight;
+    });
+    // Rebuild only the outermost list; nested lists are copied with their items.
+    return candidates.filter((record) => !candidates.some((other) => other !== record && other.container.contains(record.container)));
+  }
+
+  isVirtualizing(): boolean {
+    return this.virtualizedRecords().length > 0;
+  }
+
+  statistics(): FeedStatistics {
+    const virtualized = this.virtualizedRecords();
+    return {
+      containers: this.records.size,
+      virtualizedContainers: virtualized.length,
+      capturedItems: virtualized.reduce((sum, record) => sum + this.exportableItems(record).length, 0),
+      lostItems: virtualized.reduce((sum, record) => sum + this.exportableItems(record).filter((item) => item.lost).length, 0)
+    };
+  }
+
+  // Builds a static copy of each virtualized list from the recorded items and
+  // hides the original list. The caller owns undoing both through page state.
+  assemble(hide: (element: HTMLElement) => void, neutralizeSpacer: (element: HTMLElement) => void): FeedAssembly {
+    const assembly: FeedAssembly = { replacements: [], hidden: [], capturedItems: 0 };
+    for (const record of this.virtualizedRecords()) {
+      const items = this.exportableItems(record).sort((a, b) => a.top - b.top || a.left - b.left);
+      // Close gaps the feed reserved for items that were never captured, so the
+      // export has no blank blocks from estimated heights.
+      const maxGap = window.innerHeight * MAX_GAP_VIEWPORTS;
+      const gaps: number[] = [];
+      let bottom = Number.NEGATIVE_INFINITY;
+      for (const item of items) {
+        const gap = item.top - bottom;
+        if (gap >= 0 && gap <= maxGap) gaps.push(gap);
+        bottom = Math.max(bottom, item.top + item.height);
+      }
+      gaps.sort((a, b) => a - b);
+      const usualGap = gaps.length > 0 ? gaps[Math.floor(gaps.length / 2)]! : 0;
+      const placed = new Map<RecordedItem, number>();
+      let shift = Math.max(0, Math.min(...items.map((item) => item.top)));
+      let reachedBottom = shift;
+      for (const item of items) {
+        const gap = item.top - reachedBottom;
+        if (gap > maxGap) shift += gap - usualGap;
+        placed.set(item, item.top - shift);
+        reachedBottom = Math.max(reachedBottom, item.top + item.height);
+      }
+      const height = Math.max(...items.map((item) => placed.get(item)! + item.height));
+      const replacement = record.container.cloneNode(false) as HTMLElement;
+      replacement.removeAttribute("id");
+      replacement.dataset.swpFeedCapture = "true";
+      for (const [property, value] of [
+        ["position", "relative"], ["display", "block"], ["height", `${Math.ceil(height)}px`],
+        ["min-height", "0px"], ["max-height", "none"], ["padding-top", "0px"], ["padding-bottom", "0px"],
+        ["transform", "none"], ["overflow", "visible"], ["contain", "none"], ["content-visibility", "visible"]
+      ] as const) replacement.style.setProperty(property, value, "important");
+      for (const item of items) {
+        const clone = item.clone;
+        for (const [property, value] of [
+          ["position", "absolute"], ["top", `${placed.get(item)}px`], ["left", `${item.left}px`],
+          ["right", "auto"], ["bottom", "auto"], ["width", `${item.width}px`], ["height", `${item.height}px`],
+          ["margin", "0px"], ["transform", "none"], ["box-sizing", "border-box"], ["overflow", "hidden"]
+        ] as const) clone.style.setProperty(property, value, "important");
+        replacement.append(clone);
+      }
+      record.container.after(replacement);
+      hide(record.container);
+      // Estimated feed heights are often set inline on a wrapper around the list.
+      let ancestor = record.container.parentElement;
+      for (let depth = 0; ancestor && ancestor !== document.body && depth < ANCESTOR_SPACER_DEPTH; depth += 1) {
+        const declared = Math.max(
+          Number.parseFloat(ancestor.style.minHeight) || 0,
+          Number.parseFloat(ancestor.style.height) || 0
+        );
+        if (declared > height + window.innerHeight) neutralizeSpacer(ancestor);
+        ancestor = ancestor.parentElement;
+      }
+      assembly.replacements.push(replacement);
+      assembly.hidden.push(record.container);
+      assembly.capturedItems += items.length;
+    }
+    return assembly;
+  }
+}

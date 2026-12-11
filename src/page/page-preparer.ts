@@ -7,6 +7,10 @@ import {
   MAX_CAPTURE_GROWTH_VIEWPORTS,
   MAX_PAGE_HEIGHT_PX,
   MAX_SCROLL_ITERATIONS,
+  FEED_IDLE_SCROLL_STEPS,
+  FEED_MAX_CAPTURE_VIEWPORTS,
+  FEED_SCROLL_TIME_BUDGET_MS,
+  TRAILING_BLANK_KEPT_PX,
   PREPARATION_TIMEOUT_MS,
   RESOURCE_WAIT_TIMEOUT_MS
 } from "../shared/constants";
@@ -19,11 +23,13 @@ import type {
 } from "../shared/types";
 import type { PagePreparationState } from "./page-state";
 import { t, userError } from "../shared/i18n";
-import { hasPageState, setPageState, takePageState } from "./page-state";
+import { hasPageState, peekPageState, setPageState, takePageState } from "./page-state";
 import { defaultCaptureMode, extractZhihuAnswerId, hasViewportUnitToken } from "./capture-rules";
 import { addDecorations } from "./decorations";
 import type { ExportDecorations } from "../shared/settings";
 import { pageMetrics } from "../shared/page-metrics";
+import { paintedContentBottom } from "./content-bounds";
+import { FeedRecorder } from "./feed-capture";
 
 const VIEWPORT_LAYOUT_PROPERTIES = [
   "height",
@@ -59,6 +65,7 @@ interface CapturePlan {
 interface ScrollResult {
   stopReason: PreparationStopReason;
   observedGrowth: number;
+  scrollSteps: number;
 }
 
 interface StabilityResult {
@@ -414,7 +421,8 @@ function eagerLoadImages(state: PagePreparationState, roots: ParentNode[]): void
 async function preScroll(
   signal: AbortSignal,
   plan: CapturePlan,
-  startedAt: number
+  startedAt: number,
+  recorder: FeedRecorder | null
 ): Promise<ScrollResult> {
   throwIfCanceled(signal);
   const initial = pageMetrics();
@@ -425,22 +433,36 @@ async function preScroll(
   const genericBoundary = Math.min(MAX_PAGE_HEIGHT_PX, initial.height + growthBudget);
   let observedGrowth = 0;
   let lastHeight = initial.height;
-  let position = plan.scrollTarget ? Math.max(0, plan.scrollTarget.getBoundingClientRect().top + window.scrollY) : 0;
+  let idleSteps = 0;
+  const startPosition = plan.scrollTarget ? Math.max(0, plan.scrollTarget.getBoundingClientRect().top + window.scrollY) : 0;
+  let position = startPosition;
 
   window.scrollTo({ top: position, left: 0, behavior: "instant" });
   await sleep(80, signal);
 
   if (plan.mode === "loaded-snapshot") {
-    return { stopReason: "loaded-boundary", observedGrowth: 0 };
+    return { stopReason: "loaded-boundary", observedGrowth: 0, scrollSteps: 0 };
   }
+  recorder?.sample();
+
+  // Pages that grow while scrolling, or that drop items they already showed,
+  // are feeds: they get an explicit range and stop as soon as scrolling stops
+  // adding content with text or media. What was captured is then exported
+  // instead of failing on a limit.
+  const isFeed = () => observedGrowth > 0 || (recorder?.isVirtualizing() ?? false);
 
   for (let iteration = 0; iteration < MAX_SCROLL_ITERATIONS; iteration += 1) {
     throwIfCanceled(signal);
-    if (performance.now() - startedAt >= PREPARATION_TIMEOUT_MS) {
-      return { stopReason: "time-limit", observedGrowth };
+    const elapsed = performance.now() - startedAt;
+    if (isFeed() && (elapsed >= FEED_SCROLL_TIME_BUDGET_MS ||
+        position - startPosition >= window.innerHeight * FEED_MAX_CAPTURE_VIEWPORTS)) {
+      return { stopReason: "capture-limit", observedGrowth, scrollSteps: iteration };
+    }
+    if (elapsed >= PREPARATION_TIMEOUT_MS) {
+      return { stopReason: "time-limit", observedGrowth, scrollSteps: iteration };
     }
     const metrics = pageMetrics();
-    if (metrics.height > MAX_PAGE_HEIGHT_PX) return { stopReason: "height-limit", observedGrowth };
+    if (metrics.height > MAX_PAGE_HEIGHT_PX) return { stopReason: "height-limit", observedGrowth, scrollSteps: iteration };
 
     const targetBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(metrics.height, genericBoundary);
     position = Math.min(position + Math.max(480, window.innerHeight * 0.85), targetBottom);
@@ -450,10 +472,17 @@ async function preScroll(
     const nextHeight = pageMetrics().height;
     if (nextHeight > lastHeight + LAYOUT_STABILITY_TOLERANCE_PX) observedGrowth += 1;
     lastHeight = nextHeight;
+    if (recorder) {
+      idleSteps = recorder.sample() > 0 ? 0 : idleSteps + 1;
+      if (idleSteps >= FEED_IDLE_SCROLL_STEPS && isFeed()) {
+        return { stopReason: "no-new-content", observedGrowth, scrollSteps: iteration + 1 };
+      }
+    }
 
     const updatedBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(nextHeight, genericBoundary);
     if (position + window.innerHeight >= updatedBottom - LAYOUT_STABILITY_TOLERANCE_PX) {
       await sleep(180, signal);
+      recorder?.sample();
       const settledBottom = plan.scrollTarget
         ? elementDocumentBottom(plan.scrollTarget)
         : Math.min(pageMetrics().height, genericBoundary);
@@ -463,11 +492,11 @@ async function preScroll(
           : pageMetrics().height > genericBoundary
             ? "loaded-boundary"
             : "target-bottom";
-        return { stopReason, observedGrowth };
+        return { stopReason, observedGrowth, scrollSteps: iteration + 1 };
       }
     }
   }
-  return { stopReason: "scroll-limit", observedGrowth };
+  return { stopReason: isFeed() ? "capture-limit" : "scroll-limit", observedGrowth, scrollSteps: MAX_SCROLL_ITERATIONS };
 }
 
 async function waitForResources(roots: ParentNode[], signal: AbortSignal, timeoutMs: number): Promise<boolean> {
@@ -538,8 +567,18 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
   try {
     const plan = createCapturePlan(state);
     eagerLoadImages(state, plan.resourceRoots);
-    const scroll = await preScroll(signal, plan, startedAt);
+    const recorder = plan.mode === "full-page" ? new FeedRecorder() : null;
+    const scroll = await preScroll(signal, plan, startedAt, recorder);
     throwIfPreparationTimedOut(startedAt);
+    const feed = recorder?.statistics();
+    const feedAssembly = recorder?.assemble(
+      (element) => applyTemporaryStyle(state, element, "display", "none"),
+      (element) => {
+        applyTemporaryStyle(state, element, "min-height", "0px");
+        applyTemporaryStyle(state, element, "height", "auto");
+      }
+    );
+    if (feedAssembly) state.nodes.push(...feedAssembly.replacements);
     const resourceTimeout = Math.min(RESOURCE_WAIT_TIMEOUT_MS, remainingPreparationTime(startedAt));
     const resourceWaitTimedOut = await waitForResources(plan.resourceRoots, signal, resourceTimeout);
     throwIfPreparationTimedOut(startedAt);
@@ -563,8 +602,17 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     }
 
     const prepared = pageMetrics();
-    const captureMode: CaptureMode =
-      plan.mode === "full-page" && scroll.stopReason === "loaded-boundary" ? "loaded-snapshot" : plan.mode;
+    const partialCapture = scroll.stopReason === "loaded-boundary" || scroll.stopReason === "no-new-content" ||
+      scroll.stopReason === "capture-limit" || (feedAssembly?.replacements.length ?? 0) > 0;
+    const captureMode: CaptureMode = plan.mode === "full-page" && partialCapture ? "loaded-snapshot" : plan.mode;
+    // The export ends where painted content ends. Ordinary trailing space is
+    // kept; a blank tail longer than a viewport (an estimated feed height, a
+    // spacer, a stretched wrapper) is not part of the captured range.
+    const contentBottom = Math.min(prepared.height, Math.ceil(paintedContentBottom()));
+    const trailingBlank = Math.max(0, prepared.height - contentBottom);
+    const exportHeight = contentBottom > 0 && trailingBlank > window.innerHeight
+      ? Math.min(prepared.height, contentBottom + TRAILING_BLANK_KEPT_PX)
+      : prepared.height;
     const diagnostics: PreparationDiagnostics = {
       captureMode,
       stopReason: scroll.stopReason,
@@ -577,13 +625,19 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       forcedPageBreaksNeutralized: freeze.forcedPageBreaksNeutralized,
       inaccessibleStyleSheets: freeze.inaccessibleStyleSheets,
       hiddenBranches: plan.hiddenBranches,
-      resourceWaitTimedOut
+      resourceWaitTimedOut,
+      scrollSteps: scroll.scrollSteps,
+      contentBottom,
+      exportHeight,
+      feed: feed && feed.virtualizedContainers > 0 ? { ...feed, assembledItems: feedAssembly?.capturedItems ?? 0 } : undefined
     };
     console.info("Save Web as PDF preparation", diagnostics);
+    snapshotViewportSizes();
 
     return {
       width: prepared.width,
       height: prepared.height,
+      exportHeight,
       title: document.title,
       url: location.href,
       captureMode,
@@ -596,7 +650,51 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
   }
 }
 
+// Viewport-sized boxes that stylesheets cannot reveal (cross-origin sheets,
+// script-set sizes) still follow the viewport, and printing uses the paper as
+// the viewport. Preparation records the screen lengths; when a print comes out
+// longer than the page, the background lays the page out with a taller
+// viewport and every length that moved is pinned to its screen value.
+const VIEWPORT_SIZED_PROPERTIES = ["height", "padding-top", "padding-bottom", "margin-top", "margin-bottom"] as const;
+let viewportSizeSnapshot: WeakMap<Element, string[]> | null = null;
+
+function elementsForViewportSizes(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>("body, body *")).filter((element) => element instanceof HTMLElement);
+}
+
+function snapshotViewportSizes(): void {
+  const snapshot = new WeakMap<Element, string[]>();
+  for (const element of elementsForViewportSizes()) {
+    const style = getComputedStyle(element);
+    snapshot.set(element, VIEWPORT_SIZED_PROPERTIES.map((property) => style.getPropertyValue(property)));
+  }
+  viewportSizeSnapshot = snapshot;
+}
+
+export function freezeViewportSizes(): number {
+  const state = peekPageState();
+  const snapshot = viewportSizeSnapshot;
+  viewportSizeSnapshot = null;
+  if (!state || !snapshot) return 0;
+  const changes: Array<[HTMLElement, string, string]> = [];
+  for (const element of elementsForViewportSizes()) {
+    const before = snapshot.get(element);
+    if (!before) continue;
+    const style = getComputedStyle(element);
+    VIEWPORT_SIZED_PROPERTIES.forEach((property, index) => {
+      const value = before[index]!;
+      if (!/^-?(?:\d*\.)?\d+px$/.test(value) || style.getPropertyValue(property) === value) return;
+      changes.push([element, property, value]);
+      if (property === "height") changes.push([element, "min-height", value], [element, "max-height", value]);
+    });
+  }
+  // Measure everything first, then write, so pinning one box cannot hide another.
+  for (const [element, property, value] of changes) applyTemporaryStyle(state, element, property, value);
+  return changes.length;
+}
+
 export async function cleanupPage(): Promise<void> {
+  viewportSizeSnapshot = null;
   const state = takePageState();
   if (!state) return;
   for (const node of state.nodes) node.remove();

@@ -34,9 +34,10 @@ npm run test:popup
 npm run test:page-layout
 npm run test:pdf-integration
 npm run test:extension-runtime
+npm run test:capture-range
 ```
 
-The last three commands require a runnable local Chrome executable and local fixture/debugging access. `test:page-layout` exercises production preparation/printing and layout stability; `test:pdf-integration` covers controlled PDF, metadata, settings and worker lifecycle cases; `test:extension-runtime` uses current Chrome's Extensions debugging API for actual extension URLs/CSP and full-save/edit-save on local fixtures. They are separate from the fast checks. Browser selection, output options, historical results and outstanding manual acceptance are recorded in [PRE_RELEASE_TEST_PLAN.md](PRE_RELEASE_TEST_PLAN.md).
+The last four commands require a runnable local Chrome executable and local fixture/debugging access. `test:page-layout` exercises production preparation/printing and layout stability; `test:pdf-integration` covers controlled PDF, metadata, settings and worker lifecycle cases; `test:extension-runtime` uses current Chrome's Extensions debugging API for actual extension URLs/CSP and full-save/edit-save on local fixtures; `test:capture-range` exports the fixtures in `scripts/fixtures/capture-range/` (virtualized, recycled, masonry, append-only, stalled and skeleton feeds, a long blank tail, fixed overlays and cross-origin viewport-height boxes) and checks that each PDF covers exactly the captured range. They are separate from the fast checks. Browser selection, output options, historical results and outstanding manual acceptance are recorded in [PRE_RELEASE_TEST_PLAN.md](PRE_RELEASE_TEST_PLAN.md).
 
 ## Architecture and contribution constraints
 

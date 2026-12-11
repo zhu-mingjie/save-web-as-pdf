@@ -29,7 +29,7 @@ FEATURES
 • Undo, redo, or restore edits before export
 • Preview the generated PDF before downloading
 • Keep page processing and temporary PDF data on your device
-• Automatically match Chrome or choose one of 11 interface locales, with English fallback
+• Automatically match Chrome or choose one of 52 interface languages, with English fallback
 • Optionally add the source URL and export time once at the document start/end
 
 HOW TO USE

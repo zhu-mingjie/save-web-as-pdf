@@ -291,6 +291,9 @@ const english = JSON.parse(await readFile(path.join(root, '_locales/en/messages.
 const popupMock = `let saved=JSON.parse(localStorage.getItem('settings')||'null'), listeners=[];
   globalThis.testStorage={fail:false};
   globalThis.chrome={i18n:{getMessage:key=>(${JSON.stringify(english)})[key]?.message||'',getUILanguage:()=> 'en-US'},
+  // Served over http here, so catalogs arrive the way content scripts get them.
+  runtime:{getURL:path=>location.origin+'/'+path,sendMessage:async message=>message.type==='GET_CATALOG'
+    ?{ok:true,data:await (await fetch('/_locales/'+message.locale+'/messages.json')).json()}:{ok:false}},
   storage:{onChanged:{addListener:fn=>listeners.push(fn)},local:{get:async()=>({'settings-v1':saved}),set:async data=>{
     if(testStorage.fail)throw new Error('simulated storage failure');
     saved=data['settings-v1'];localStorage.setItem('settings',JSON.stringify(saved));listeners.forEach(fn=>fn({'settings-v1':{newValue:saved}},'local'));
@@ -312,10 +315,10 @@ const server = createServer(async (request, response) => {
 
   };
   let resource = resources[pathname];
-  if (!resource && (pathname.startsWith("/preview/") || pathname.startsWith("/vendor/") || pathname.startsWith("/popup/") || pathname.startsWith("/icons/"))) {
+  if (!resource && (pathname.startsWith("/preview/") || pathname.startsWith("/vendor/") || pathname.startsWith("/popup/") || pathname.startsWith("/icons/") || pathname.startsWith("/_locales/"))) {
     try {
       const data = await readFile(path.join(root, "dist", pathname.slice(1)));
-      resource = [pathname.endsWith(".js") ? "text/javascript" : pathname.endsWith(".css") ? "text/css" : pathname.endsWith(".svg") ? "image/svg+xml" : "application/octet-stream", data];
+      resource = [pathname.endsWith(".json") ? "application/json" : pathname.endsWith(".js") ? "text/javascript" : pathname.endsWith(".css") ? "text/css" : pathname.endsWith(".svg") ? "image/svg+xml" : "application/octet-stream", data];
     } catch {}
   }
   if (!resource) {
@@ -456,7 +459,9 @@ try {
     if(pages.length>1){
       if(header.includes('url'))assert.equal(pages[0].annotations.filter(a=>a.url===prepared.url).length,1);
       if(footer.includes('url'))assert.equal(pages.at(-1).annotations.filter(a=>a.url===prepared.url).length,1);
-      assert.ok(value.after.blankBottomPoints<=16,'metadata counted in tail bound');
+      // Equal-height pages end at the document end: what remains below the footer
+      // is the footer's own padding and line spacing, not a page remainder.
+      assert.ok(value.after.blankBottomPoints<=26,'metadata counted in tail bound');
     }
     metadataSummaries.push({height,header,footer,pages:pages.length});
   }

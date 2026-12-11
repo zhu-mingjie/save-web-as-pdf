@@ -13,7 +13,7 @@ Save the full webpage for offline reading, or remove the parts you don’t need 
 - Remove unwanted page elements before export. Undo or redo individual edits, or restore everything you removed.
 - Preview the PDF and choose where to save it. The suggested filename comes from the webpage title, and you can edit it before downloading.
 - Optionally add the source URL, save time, or both to the first-page header, the last-page footer, or both.
-- Use your browser’s language or choose from 11 interface locales.
+- Use your browser’s language or choose from 52 interface languages, with right-to-left layouts for Arabic, Hebrew and Persian.
 
 To save a webpage, open Save Web as PDF from the Chrome toolbar. Choose Save Full Page to export it immediately, or Edit Before Saving to clean it up first. In the preview, click Download PDF to save the file.
 

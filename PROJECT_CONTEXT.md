@@ -41,7 +41,7 @@ Node.js, npm, TypeScript, and esbuild are development/build tools only. A built 
 │   ├── popup/                    # Toolbar popup UI and operation controls
 │   ├── preview/                  # Local PDF preview and final download
 │   └── shared/                   # Messages, types, filename/i18n/storage helpers
-├── _locales/                     # Chrome i18n catalogs for 11 locales
+├── _locales/                     # Chrome i18n catalogs for 52 locales (list in src/shared/locales.ts)
 ├── icons/                        # Extension icon sizes referenced by the manifest
 ├── scripts/                      # Build, test, package, and release verification scripts
 ├── assets/ and store-assets/     # Project and Chrome Web Store assets
@@ -64,11 +64,11 @@ Generated or local-only directories include `node_modules/`, `dist/`, `release/`
 
 1. The popup sends a typed runtime message for the active-tab operation.
 2. The MV3 service worker validates the sender, maintains per-tab operation state in `chrome.storage.session`, and injects the required page code.
-3. The page agent/preparer loads lazy content, waits for page stability, applies capture-specific rules, freezes unstable viewport-height behavior, and returns measured content dimensions.
-4. The background debugger session attaches through the Chrome DevTools Protocol and calls `Page.printToPDF`, receiving the PDF through a protocol stream.
+3. The page agent/preparer loads lazy content within an explicit range (feeds stop at a viewport/time limit or when scrolling adds no new text or media), rebuilds lists that dropped or recycled items they had shown, waits for page stability, applies capture-specific rules, freezes unstable viewport-height behavior, and returns the measured document size plus the captured range (`exportHeight`: the DOM-measured end of painted content when more than one viewport of blank follows it).
+4. The background debugger session attaches through the Chrome DevTools Protocol and calls `Page.printToPDF` with the captured range split into the fewest equal-height pages (at most 200 inches each), receiving the PDF through a protocol stream. If a single-page print comes out longer than the screen layout, the page is laid out once with a taller viewport, lengths that moved are pinned to their screen values (`PIN_VIEWPORT_SIZES`), and it is printed again; any remaining print-only overflow below the captured range is left out with `pageRanges: "1"`.
 5. The PDF generator rechecks prepared/current dimensions using the identical injected DOM helper (CDP content dimensions separately size the paper), validates the resulting page count and restores page state and the debugger connection even on failure or cancellation.
 6. The completed PDF and safe filename are written to IndexedDB, and an extension preview tab is opened.
-7. The preview consumes the one-time local record. For multi-page PDFs within the resource budget, local PDF.js rendering finds the last page's painted, image, and annotation boundary. If the boundary and page boxes are safe, pdf-lib raises only the last page's lower page-box edge, retaining about 4 mm bottom padding.
+7. The preview consumes the one-time local record. Records marked `optimizeLastPage: false` (every page already ends at the captured range, the normal case since 0.5.9) are shown unchanged. Otherwise, for multi-page PDFs within the resource budget, local PDF.js rendering finds the last page's painted, image, and annotation boundary. If the boundary and page boxes are safe, pdf-lib raises only the last page's lower page-box edge, retaining about 4 mm bottom padding.
 8. The rewritten PDF must preserve page count, every earlier page box, final-page text and annotations, expected dimensions, the PDF envelope, and the white-composited rendered top region. Any ambiguity, timeout, limit, parse/write error, or validation mismatch keeps the original valid PDF.
 9. The preview embeds the selected original or verified optimized PDF. Download PDF opens the browser's native save dialog (`showSaveFilePicker`) with the sanitized current filename and writes that same PDF blob. Only if that dialog is unavailable does it fall back to `chrome.downloads.download({ saveAs: true })` with the same object URL and filename; a canceled dialog saves nothing and does not fall back.
 
@@ -80,7 +80,8 @@ The popup can enter an injected editor mode. The user selects page elements to r
 
 - `full-page`: general webpage preparation and export.
 - `zhihu-answer`: keeps the full question-header context and the target answer while suppressing unrelated page branches and fixed UI.
-- `loaded-snapshot`: preserves content already loaded in feed/infinite-scroll pages instead of forcing unbounded scrolling.
+- `loaded-snapshot`: preserves content already loaded in feed/infinite-scroll pages instead of forcing unbounded scrolling. Generic pages become loaded snapshots when scrolling stops at the growth boundary (initial height + max(2 viewports, 25%)), at the feed range (30 viewports or 12 s of scrolling), or after 5 scroll steps without new items that have text or media.
+- Feed segments (`src/page/feed-capture.ts`): while scrolling, items of repeated-child containers near the viewport are copied with their position in the container. A container that removed or recycled at least three items it had shown, spread over more than a viewport, is rebuilt for export: the original is hidden and a copy of it holds the recorded items at their positions (masonry columns kept), each item once (duplicates matched by content signature), placeholders superseded or after the last real item dropped, and reserved gaps over half a viewport closed. Lists that keep their items stay untouched.
 
 ### Data and trust boundaries
 
@@ -93,7 +94,7 @@ The popup can enter an injected editor mode. The user selects page elements to r
 ## 5. Key Technical Decisions
 
 - **Searchable print output, not screenshots.** Chrome's print pipeline preserves text selection, searchability, links, and vector content. No screenshot fallback is used.
-- **Adaptive page strategy.** Pages within Chrome's practical single-page limit are first exported as one continuous page with bounded rounding retries. If Chrome still returns multiple pages, the shared generator remeasures the stabilized layout and replans at the verified 200-inch maximum height; a complete valid multi-page result is accepted. This rule is shared by full-page, edited-page, focused-site, and snapshot capture modes.
+- **Captured-range page strategy (0.5.9).** The export covers the captured range only: the document height, or the DOM-measured end of painted in-flow content (fixed elements excluded) plus 32 px when more than a viewport of blank follows it; the shortened range is used only when it fits one page. The range is printed on the fewest equal-height pages up to 200 inches, so the last page ends at the range end without pixel trimming. A single-page print that overflows first gets viewport-dependent lengths pinned and is reprinted; remaining print-only overflow is cut at the range end. A multi-page print that gains an extra page from page breaks keeps every page and only then uses the preview's last-page optimization. Previously an overflowing single page fell back to 200-inch sheets whose blank remainder had to be trimmed by pixels; a fixed bottom overlay (cookie banner) drawn at the sheet bottom blocked that trim and left a large blank, the likely cause of the Michelin Guide Japan report.
 - **Narrow permissions.** The manifest declares `activeTab`, `scripting`, `debugger`, `downloads`, and `storage`, with no host permissions and no `tabs` permission. Do not broaden permissions without a concrete requirement and updated store justification.
 - **Explicit page preparation and restoration.** Dynamic/lazy content is prepared before printing, but all temporary styles and mutations must be recoverable after success, cancellation, or error.
 - **Site-specific handling only where justified.** Zhihu answer and feed behavior use targeted capture rules; general logic remains site-independent.
@@ -108,7 +109,7 @@ The popup can enter an injected editor mode. The user selects page elements to r
 
 ### Compatibility and settings reference retained from the former README
 
-Automatic language follows Chrome's display language (including the OS language when Chrome follows it), with Chrome's regional matching and English fallback. There is no webpage-language detection, location lookup or network translation. All 11 locale catalogs remain available: English, Simplified/Traditional Chinese, German, Italian, Spanish, Brazilian/European Portuguese, French, Japanese and Korean. Preferences save immediately; the settings view may widen for long labels/options and returning home restores the compact 320 px view.
+Automatic language follows Chrome's interface language (`chrome.i18n.getUILanguage()`): exact tag, then base language, then English (`resolveLocale` in `src/shared/locales.ts`). Every English variant uses `en`; `es-419` has its own catalog and other Spanish variants use `es`; `zh-HK`/`zh-MO`/`zh-Hant` use `zh_TW`; `pt` uses `pt_BR`; `nb`/`nn` use `no`, `iw` uses `he`, `tl` uses `fil`, `in` uses `id`. There is no webpage-language detection, location lookup or network translation. 52 catalogs ship. Only the active catalog and English are loaded at runtime: extension pages and the service worker fetch `_locales/<locale>/messages.json`; content scripts, which cannot fetch extension files without web-accessible resources, ask the service worker (`GET_CATALOG`, sender checked). Arabic, Hebrew and Persian set `dir="rtl"` on extension pages and on the editor toolbar's shadow host only; the saved webpage's own direction and `lang` are never changed. Popup controls use logical CSS properties, and the back arrow is mirrored in right-to-left layouts. Preferences save immediately; the settings view may widen for long labels/options and returning home restores the compact 320 px view.
 
 Disabled header/footer reserve no document space; long canonical URLs wrap. The detailed metadata/worker decisions above and dated [verification records](PRE_RELEASE_TEST_PLAN.md) retain the former README's technical claims and their evidence boundaries.
 
@@ -120,7 +121,7 @@ Chrome internal/store/protected pages cannot be accessed. Another debugger or De
 - Prefer `async`/`await` and explicit cleanup through `try`/`finally` for debugger, page-state, and temporary-style lifecycles.
 - Keep runtime message contracts and shared data shapes in `src/shared/`; narrow untrusted payloads before use.
 - Keep pure rules, such as filename sanitization and print planning, separable and testable.
-- Use Chrome i18n message keys for user-facing text and keep all 11 locale catalogs structurally consistent.
+- Use Chrome i18n message keys for user-facing text and keep all 52 locale catalogs structurally consistent (`npm run test:i18n`). A new user-facing string needs a translation in every catalog.
 - Keep extension HTML free of inline scripts and event handlers; bind behavior from bundled modules.
 - Preserve the existing compact visual language. Avoid unrelated UI or architecture refactors in targeted fixes.
 - Use two-space indentation and semicolons, matching the current TypeScript and JavaScript style.
@@ -238,7 +239,9 @@ npm run verify:release  # Validate an existing release artifact
 
 ## 13. Known Issues and Technical Debt
 
-- **Fixed elements anchored to the bottom are not trimmed:** in print, `position: fixed; bottom: 0` interface (cookie bars, chat buttons) is drawn at the bottom of each sheet, so the last page keeps its blank space. Only Zhihu answer capture hides fixed/sticky interface. A general fix (hiding such elements before printing) changes captured content and needs a maintainer decision.
+- **Fixed elements anchored to the bottom:** they still print at the bottom of each sheet (covering the end of a single-page export, as on screen). Since 0.5.9 they no longer cause a blank remainder, because pages end at the captured range. Hiding them remains a maintainer decision.
+- **Feed capture limits (0.5.9):** item copies are static (canvas pixels, video frames and script state are not copied); a feed whose list container itself is replaced while scrolling is captured only from the replacement on; skeleton boxes already present in an append-only list stay in the export. Real X, Instagram and Weibo pages were not tested (they need sign-in and are unreachable from the development container); only synthetic fixtures and a real non-feed page (Michelin Guide Japan, no false feed detection, content end equal to document height) were checked.
+- **Print-only overflow is cut at the range end:** if pinning finds nothing and a single-page print still overflows, content that printing alone pushes below the captured range is not exported. Earlier versions exported it on 200-inch sheets with a large blank instead.
 - **0.5.2 compatibility/deadline findings resolved in the 0.5.3 candidate:** the prior modern PDF.js build failed a missing-`Promise.withResolvers` probe and initialized outside the fallback `try`. Legacy initializes bundled core-js before PDF API use; actual Chrome 120 additionally reproduced `TypeError: ... is not async iterable`, resolved by a local feature-detected ReadableStream iterator in the optimization context. Actual Chrome 120 controlled PDF tests establish a narrower project baseline than upstream's advertised Chrome 125+ legacy support; they do not establish every site or OS. Dependency versions and manifest minimum are unchanged.
 - **Height regression evidence:** old preview logic unconditionally skipped single-page PDFs, including a maximum-height fallback whose final page count became one. The new print result explicitly carries fallback eligibility. A mock debugger reproduces three rejected adaptive two-page attempts followed by a valid maximum-height one-page result, and actual browser PDFs verify it shortens without losing text/links. This does not prove it is the sole cause on the user's Windows machine.
 - **Deadline scope:** the prior 20-second loop-boundary budget was cooperative only. The new client deadline starts before worker construction and terminates its complete parser/render/scan/rewrite/validation context; no nested parsing worker is created. Timeout keeps the original PDF with a visible notice; user cancellation creates no object URL. The budget is for optional optimization, not Chrome printing or webpage preparation.
@@ -290,6 +293,14 @@ This section is the default authorization model for future AI-assisted work in t
 - At handoff, summarize changed files, validation, Git status, remaining risks, and the safest next action. Update the handoff log below when the information will help the next session.
 
 ## 16. Handoff Log
+
+### 2026-12-10 — Claude (0.5.9: 52 interface languages, captured-range export, bounded feed capture)
+
+- **Languages:** 41 catalogs added (ru, uk, ar, he, hi, bn, id, ms, vi, th, tr, pl, nl, sv, da, no, fi, el, cs, hu, ro, bg, hr, sr [Cyrillic], sk, sl, et, lv, lt, ca, fil, sw, fa, am, mr, gu, ta, te, kn, ml, es-419); 52 total, 73 keys each, every description ≤132 characters. Matching, runtime catalog loading, `GET_CATALOG` and right-to-left rules are in section 5. Script bundles no longer embed every catalog (83–92 KB down to 11–26 KB). Machine-assisted translations have not been reviewed by native speakers.
+- **Bottom blank (Michelin Guide Japan report):** in the maintainer's browser the real page measured document height 9311 px with painted content ending at 9311 px after preparation; capture was correct. Printing could not be run on the real site from the coding session. Fixtures showed the mechanism: a print longer than the screen layout (cross-origin `100vh` box) fell back to 200-inch sheets with a blank remainder that pixel trimming cannot remove when a fixed bottom overlay is drawn there. Fix in section 5 (captured range, equal pages, viewport pinning). No site rule and no pixel cropping were added.
+- **Feeds:** bounded capture and segment preservation in section 4; stop reasons `no-new-content` and `capture-limit` added.
+- **Validation:** `npm run check`; `test:page-layout`, `test:pdf-integration` (popup catalog mock and tail bound updated for equal pages), `test:extension-runtime`, and the new `test:capture-range` (10 fixtures) pass in Chrome 158. Real-Chrome audit of all 52 popups (no overflow; `lang`/`dir`), automatic matching with `--lang` (en-GB→en, es-419→es-419, es→es, zh-TW, zh-CN, pt-PT, ar/he/fa→rtl, nb→no, fil, sr, ur→en), and the right-to-left editor flow (toolbar host `dir=rtl`; page keeps no `dir`, computed ltr, own `lang`).
+- **Not tested:** real X, Instagram and Weibo feeds; a real Michelin print; Windows/macOS installed runs.
 
 ### 2026-12-09 — Claude (README features and installation)
 

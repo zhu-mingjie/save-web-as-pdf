@@ -1,6 +1,6 @@
 {
   "name": "save-web-as-pdf",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "private": true,
   "license": "MIT",
   "description": "A local-first Chrome extension that saves the current webpage as a searchable PDF using the longest practical pages.",
@@ -21,7 +21,8 @@
     "verify:release": "node scripts/verify-release.mjs",
     "package": "node scripts/package.mjs",
     "check": "node scripts/check.mjs",
-    "test:page-layout": "node scripts/test-page-layout-integration.mjs"
+    "test:page-layout": "node scripts/test-page-layout-integration.mjs",
+    "test:capture-range": "node scripts/test-capture-range-integration.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.287",

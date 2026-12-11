@@ -36,6 +36,10 @@ export function takePageState(): PagePreparationState | null {
   return state;
 }
 
+export function peekPageState(): PagePreparationState | null {
+  return activeState;
+}
+
 export function hasPageState(): boolean {
   return activeState !== null;
 }

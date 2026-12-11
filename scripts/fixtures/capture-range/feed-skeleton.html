@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Capture range fixture</title><style>
+body{margin:0;font:16px sans-serif} header{height:120px;background:#c33;color:#fff} footer{height:160px;background:#222;color:#fff}
+.item{box-sizing:border-box;border:1px solid #ccc;background:#fafafa;padding:8px;overflow:hidden}
+</style></head><body><header>HEADER_TOP</header><div id="list"></div><footer>FOOTER_END</footer><script>const H=i=>120+((i*37)%140);
+const list=document.getElementById('list'); list.style.cssText='width:700px;margin:0 auto'; let n=0;
+function more(k,real){for(let j=0;j<k;j++){const el=document.createElement('div');el.className='item';el.style.cssText='height:'+H(n)+'px;margin-bottom:10px';if(real)el.textContent='ITEM '+n+' real';list.append(el);n++;}}
+more(20,true); addEventListener('scroll',()=>{ if(scrollY+innerHeight>document.documentElement.scrollHeight-900) more(6,false); },{passive:true});</script></body></html>
