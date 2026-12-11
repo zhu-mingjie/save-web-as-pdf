@@ -290,6 +290,11 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 16. Handoff Log
 
+### 2026-12-11 — Claude (Michelin bottom blank confirmed fixed by the maintainer)
+
+- Maintainer retest on Chrome 159 (Windows, 175%): the bottom blank is gone and the cards match the browser width. In the diagnostics, the first print came out shrunk (0.5 pt per CSS px). Pinning found nothing to pin. Step 1 removed 50 off-screen carousel slides, so nothing reached past the page any more. The retry came back at full scale on two pages; with the 0.1 in padding it fitted one page (paper 10,011 px for a 10,002 px document), with no clipping.
+- Cost and limits: an affected page is printed about four times (about 2 s each for this page). Only overflow to the right is handled, so right-to-left carousels that overflow to the left are not covered.
+
 ### 2026-12-11 — Claude (Michelin: step 1 restores full scale on Chrome 159)
 
 - Maintainer diagnostics with the reworked steps: step 1 removed 50 slides lying outside their carousels. Nothing reached past the page any more, and the print came back at full scale (0.75 pt per CSS px). That confirms the cause: Chrome 159 counts carousel content clipped by `overflow: hidden`, and the Michelin page has nothing unusual beyond its Swiper carousels holding many off-screen cards. The full-scale print ran onto a second page, though, and the code then required the original page count, so it discarded the fix and kept the shrunk PDF.
