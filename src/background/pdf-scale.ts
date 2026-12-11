@@ -21,6 +21,9 @@ async function inflateStart(data: Uint8Array, bytes: number): Promise<Uint8Array
       chunks.push(value);
       length += value.length;
     }
+  } catch {
+    // Bytes after the compressed data end the stream with an error; what was
+    // read before is complete.
   } finally {
     await reader.cancel().catch(() => undefined);
   }
@@ -51,15 +54,31 @@ function firstPageContentRange(text: string): [number, number, boolean] | undefi
   return [start, end, /\/FlateDecode/.test(dictionary)];
 }
 
+async function firstPageContent(pdf: Uint8Array, bytes: number): Promise<string | undefined> {
+  const text = new TextDecoder("latin1").decode(pdf);
+  const range = firstPageContentRange(text);
+  if (!range) return undefined;
+  const [start, end, compressed] = range;
+  const raw = pdf.subarray(start, end);
+  const content = compressed ? await inflateStart(raw, bytes) : raw;
+  return new TextDecoder("latin1").decode(content.subarray(0, bytes));
+}
+
+// Whether the first page draws any text or image (a page with only a
+// background fill has neither).
+export async function pdfFirstPageHasMarks(pdf: Uint8Array): Promise<boolean> {
+  try {
+    const content = await firstPageContent(pdf, 64 * 1024 * 1024);
+    return content === undefined || /(?:\bT[jJ]|\bDo|')\s/.test(content);
+  } catch {
+    return true;
+  }
+}
+
 export async function pdfDrawingScale(pdf: Uint8Array): Promise<number | undefined> {
   try {
-    const text = new TextDecoder("latin1").decode(pdf);
-    const range = firstPageContentRange(text);
-    if (!range) return undefined;
-    const [start, end, compressed] = range;
-    const raw = pdf.subarray(start, end);
-    const content = compressed ? await inflateStart(raw, 600) : raw;
-    const head = new TextDecoder("latin1").decode(content.subarray(0, 600));
+    const head = await firstPageContent(pdf, 600);
+    if (head === undefined) return undefined;
     const matrices = Array.from(head.matchAll(MATRIX)).slice(0, 2).map((match) => Number(match[1]));
     if (matrices.length < 2 || matrices.some((value) => !Number.isFinite(value) || value === 0)) return undefined;
     return Math.abs(matrices[0]! * matrices[1]!);

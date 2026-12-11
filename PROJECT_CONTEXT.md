@@ -290,6 +290,11 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 16. Handoff Log
 
+### 2026-12-11 — Claude (Michelin: step 1 restores full scale on Chrome 159)
+
+- Maintainer diagnostics with the reworked steps: step 1 removed 50 slides lying outside their carousels. Nothing reached past the page any more, and the print came back at full scale (0.75 pt per CSS px). That confirms the cause: Chrome 159 counts carousel content clipped by `overflow: hidden`, and the Michelin page has nothing unusual beyond its Swiper carousels holding many off-screen cards. The full-scale print ran onto a second page, though, and the code then required the original page count, so it discarded the fix and kept the shrunk PDF.
+- Now a full-scale retry is accepted like a first print: one page if it fits with the usual paddings. Otherwise, if the pages after the first draw no text or image (checked in the PDF, `pdfFirstPageHasMarks`), only the first page, which holds the captured range, is kept. Otherwise every page is kept at full scale and the preview fits the last one. Awaiting the maintainer's retest; the `pages` field of each step shows the page count.
+
 ### 2026-12-10 — Claude (Michelin: Chrome 159 counts clipped carousel content)
 
 - The maintainer's diagnostics from Chrome 159: the first print was shrunk (0.5 pt per CSS px). Pinning (2 lengths), paint containment on 36 clipping boxes, and the first "remove what lies right of a clip" step (0 changes, because it never entered a flex row as wide as its container) all still printed at 0.5. What reaches past the 2180 px page at screen and paper size is only content inside clipping boxes: Swiper slides and their cards, up to 3572 px. So Chrome 159 counts overflow that `overflow: hidden` clips when deciding to shrink; Chrome 158 here does not.

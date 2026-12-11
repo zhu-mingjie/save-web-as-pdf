@@ -1,5 +1,5 @@
 import { MAX_PAPER_INCHES, PDF_DPI } from "../shared/constants";
-import { FULL_SCALE_POINTS_PER_CSS_PX, pdfDrawingScale } from "./pdf-scale";
+import { FULL_SCALE_POINTS_PER_CSS_PX, pdfDrawingScale, pdfFirstPageHasMarks } from "./pdf-scale";
 import { userError } from "../shared/i18n";
 import type { PageMetrics, PrepareResult } from "../shared/types";
 import { DebuggerSession } from "./debugger-session";
@@ -279,7 +279,7 @@ export async function generatePdf(
     };
 
     let pinnedViewportSizes = 0;
-    const shrink: { measured?: number; overflow?: unknown; overflowAtPaperSize?: unknown; steps: Array<{ step: number; changed: unknown; scale?: number; kept: boolean; overflowAfter?: unknown }> } = { steps: [] };
+    const shrink: { measured?: number; overflow?: unknown; overflowAtPaperSize?: unknown; steps: Array<{ step: number; changed: unknown; scale?: number; pages?: number; kept: boolean; overflowAfter?: unknown }> } = { steps: [] };
     const isFullScale = (scale: number | undefined) =>
       scale === undefined || scale >= FULL_SCALE_POINTS_PER_CSS_PX * 0.99;
 
@@ -287,18 +287,44 @@ export async function generatePdf(
     // layout reaches past the paper width, leaving the lower part of the sheet
     // blank. Check the drawing scale; if it shrank, neutralize horizontal
     // overflow step by step, print again and keep the first full-scale result.
+    type ShrinkStep = { step: number; changed: unknown; scale?: number; pages?: number; kept: boolean; overflowAfter?: unknown };
+    let clippedAfterShrink = false;
+    // A print that is back at full scale is accepted like a first print: on one
+    // page if it fits (trying the paddings), otherwise its first page, which
+    // holds the whole captured range, as for any print-only overflow.
+    const acceptFullScale = async (attempt: ShrinkStep, paperHeight: number, pageRanges?: string) => {
+      const retry = await print(paperHeight, pageRanges);
+      attempt.scale = await pdfDrawingScale(retry.pdf);
+      attempt.pages = retry.pageCount;
+      if (attempt.scale === undefined || !isFullScale(attempt.scale)) return undefined;
+      if (pageRanges || isAcceptablePageCount(plan, retry.pageCount)) return retry;
+      if (plan.mode !== "single-page") return undefined;
+      for (const height of plan.paperHeights.filter((height) => height !== paperHeight)) {
+        const padded = await print(height);
+        if (padded.pageCount === 1 && isFullScale(await pdfDrawingScale(padded.pdf))) return padded;
+      }
+      // Only drop what follows the first page when it draws nothing; otherwise
+      // keep every page at full scale (the preview then fits the last one).
+      const rest = await print(plan.paperHeights[0]!, "2-");
+      if (await pdfFirstPageHasMarks(rest.pdf)) return retry;
+      const first = await print(plan.paperHeights[0]!, "1");
+      if (first.pageCount !== 1 || !isFullScale(await pdfDrawingScale(first.pdf))) return retry;
+      clippedAfterShrink = true;
+      return first;
+    };
+
     const restoreFullScale = async (pdf: Uint8Array, pageCount: number, paperHeight: number, pageRanges?: string) => {
       shrink.measured = await pdfDrawingScale(pdf);
       if (isFullScale(shrink.measured) || !hooks) return { pdf, pageCount };
       // First pin lengths that follow the viewport (a width or position in
       // viewport-height units from a stylesheet that cannot be read).
       if (await pinViewportSizes().catch(() => false)) {
-        const retry = await print(paperHeight, pageRanges);
-        const scale = await pdfDrawingScale(retry.pdf);
-        shrink.steps.push({ step: 0, changed: pinnedViewportSizes, scale, kept: false });
-        if (retry.pageCount === pageCount && isFullScale(scale) && scale !== undefined) {
-          shrink.steps.at(-1)!.kept = true;
-          return retry;
+        const attempt: ShrinkStep = { step: 0, changed: pinnedViewportSizes, kept: false };
+        shrink.steps.push(attempt);
+        const accepted = await acceptFullScale(attempt, paperHeight, pageRanges);
+        if (accepted) {
+          attempt.kept = true;
+          return accepted;
         }
       }
       if (!hooks.horizontalOverflow) return { pdf, pageCount };
@@ -319,7 +345,7 @@ export async function generatePdf(
       for (const step of [1, 2] as const) {
         await hooks.horizontalOverflow("undo");
         const changed = await hooks.horizontalOverflow(step === 1 ? "step1" : "step2");
-        const attempt: { step: number; changed: unknown; scale?: number; kept: boolean; overflowAfter?: unknown } = { step, changed, kept: false };
+        const attempt: ShrinkStep = { step, changed, kept: false };
         attempt.overflowAfter = await hooks.horizontalOverflow("describe").catch((error) => String(error));
         shrink.steps.push(attempt);
         try {
@@ -327,11 +353,10 @@ export async function generatePdf(
         } catch {
           break;
         }
-        const retry = await print(paperHeight, pageRanges);
-        attempt.scale = await pdfDrawingScale(retry.pdf);
-        if (retry.pageCount === pageCount && isFullScale(attempt.scale) && attempt.scale !== undefined) {
+        const accepted = await acceptFullScale(attempt, paperHeight, pageRanges);
+        if (accepted) {
           attempt.kept = true;
-          return retry;
+          return accepted;
         }
       }
       await hooks.horizontalOverflow("undo");
@@ -343,7 +368,7 @@ export async function generatePdf(
       // Preparation figures travel with the PDF so the preview's console shows
       // the whole export in one record.
       const diagnostics = {
-        plan, metrics, viewports, exportRatio, shortened, clipped, pinnedViewportSizes, shrink, attempts,
+        plan, metrics, viewports, exportRatio, shortened, clipped: clipped || clippedAfterShrink, pinnedViewportSizes, shrink, attempts,
         preparation: prepared.diagnostics
       };
       if (clipped || pinnedViewportSizes > 0 || !isFullScale(shrink.measured) || pageCount > plan.estimatedPageCount) {
