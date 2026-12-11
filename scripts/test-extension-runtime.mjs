@@ -23,7 +23,7 @@ try{
  await wait(500);
  const evaluate=async expression=>{const value=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},session);if(value.exceptionDetails)throw Error(value.exceptionDetails.exception?.description);return value.result.value;};
  console.log('Popup',await evaluate("({version:chrome.runtime.getManifest().version,storage:!!chrome.storage.local,title:document.title})"));
- console.log('Resources',await evaluate("Promise.all(['fonts/NotoSans-Regular.ttf','preview/optimizer-worker.js','vendor/cmaps/Adobe-GB1-UCS2.bcmap'].map(async p=>{const r=await fetch(chrome.runtime.getURL(p));return {path:p,ok:r.ok,bytes:(await r.arrayBuffer()).byteLength}}))"));
+ console.log('Resources',await evaluate("Promise.all(['fonts/NotoSans-Regular.ttf','preview/optimizer-worker.js'].map(async p=>{const r=await fetch(chrome.runtime.getURL(p));return {path:p,ok:r.ok,bytes:(await r.arrayBuffer()).byteLength}}))"));
  // Chrome's own protocol produces a fixture PDF. Seed only the local handoff DB,
  // then open the unmodified production preview under real extension CSP.
  const fixture=await send('Target.createTarget',{url:origin});

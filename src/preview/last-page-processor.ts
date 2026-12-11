@@ -39,10 +39,6 @@ export type LastPageOptimizationResult = {
 // Both the display API and parser execute inside one dedicated outer worker.
 // No child worker can outlive termination of the task. Legacy initializes its
 // bundled compatibility implementations before any PDF API is invoked.
-export function configurePdfResources(baseUrl: string): void {
-  resourceBase = baseUrl;
-}
-let resourceBase = "";
 
 // OffscreenCanvas cannot reference DOM/SVG filter elements. For detection use
 // PDF.js's base filter behavior; complete image bounds remain included, including
@@ -385,10 +381,9 @@ function openPdf(pdf: Uint8Array) {
     ownerDocument: { fonts: (globalThis as unknown as { fonts: FontFaceSet }).fonts } as Document,
     CanvasFactory: WorkerCanvasFactory,
     FilterFactory: WorkerFilterFactory,
-    useWorkerFetch: true,
-    cMapUrl: `${resourceBase}vendor/cmaps/`,
-    cMapPacked: true,
-    standardFontDataUrl: `${resourceBase}vendor/standard_fonts/`
+    // Chrome's PDFs embed every font as a subset with Identity-H encoding, so
+    // neither external CMaps nor standard font data are needed to render them.
+    useWorkerFetch: true
   });
 }
 

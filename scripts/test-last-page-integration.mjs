@@ -282,7 +282,13 @@ const harnessBuild = await build({
 
 const fixture = await readFile(path.join(root, "scripts/fixtures/export-regression.html"));
 const forcedBreak = await readFile(path.join(root, "scripts/fixtures/forced-break.css"));
-const worker = await readFile(path.join(root, "dist/vendor/pdf.worker.min.js"));
+// The test harness parses PDFs with PDF.js's standard worker, built here; the
+// extension itself runs PDF.js inside its own optimizer worker.
+const worker = (await build({
+  entryPoints: [path.join(root, "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs")],
+  bundle: true, format: "esm", target: "chrome120", platform: "browser",
+  define: { process: "undefined" }, minify: true, write: false, logLevel: "silent"
+})).outputFiles[0].contents;
 const harness = harnessBuild.outputFiles[0].contents;
 const harnessHtml = Buffer.from(
   '<!doctype html><meta charset="utf-8"><script>globalThis.chrome={runtime:{getURL:path=>location.origin+"/"+path}}</script><script type="module" src="/harness.js"></script>'

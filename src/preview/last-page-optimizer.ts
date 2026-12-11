@@ -36,7 +36,7 @@ export function optimizeLastPageHeight(pdf: Uint8Array, options: OptimizationOpt
       };
       worker.onerror = event => { event.preventDefault(); finish({ pdf, status: "fallback", reason: "worker-initialization-failed" }); };
       const copy = pdf.slice(); // Retain the valid original if the task fails.
-      worker.postMessage({ taskId, pdf: copy, baseUrl: chrome.runtime.getURL(""), allowSinglePage: options.allowSinglePage === true, deadlineAt }, [copy.buffer]);
+      worker.postMessage({ taskId, pdf: copy, allowSinglePage: options.allowSinglePage === true, deadlineAt }, [copy.buffer]);
     } catch (error) {
       console.warn("PDF optimizer initialization failed", error);
       finish({ pdf, status: "fallback", reason: "worker-initialization-failed" });

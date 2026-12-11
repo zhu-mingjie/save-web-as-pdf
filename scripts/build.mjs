@@ -28,31 +28,8 @@ await build({
   logLevel: "info"
 });
 
-await build({
-  entryPoints: ["node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"],
-  bundle: true,
-  format: "esm",
-  target: "chrome120",
-  platform: "browser",
-  define: { process: "undefined" },
-  minify: true,
-  outfile: path.join(outdir, "vendor/pdf.worker.min.js"),
-  sourcemap: false,
-  legalComments: "none",
-  logLevel: "info"
-});
 
 await mkdir(path.join(outdir, "licenses"), { recursive: true });
-await cp("node_modules/pdfjs-dist/cmaps", path.join(outdir, "vendor/cmaps"), { recursive: true });
-await cp("node_modules/pdfjs-dist/standard_fonts", path.join(outdir, "vendor/standard_fonts"), { recursive: true });
-for (const [source, destination] of [
-  ["vendor/cmaps/LICENSE", "licenses/cmaps.txt"],
-  ["vendor/standard_fonts/LICENSE_FOXIT", "licenses/foxit.txt"],
-  ["vendor/standard_fonts/LICENSE_LIBERATION", "licenses/liberation.txt"]
-]) {
-  await cp(path.join(outdir, source), path.join(outdir, destination));
-  await rm(path.join(outdir, source));
-}
 
 await Promise.all([
   cp("manifest.json", path.join(outdir, "manifest.json")),

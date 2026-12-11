@@ -233,7 +233,7 @@ npm run verify:release  # Validate an existing release artifact
 
 1. The maintainer tests the 0.5.9 ZIP, especially the Michelin Guide Japan page that showed the bottom blank, X/Instagram/Weibo feeds, and a right-to-left language.
 2. After acceptance and the maintainer's approval: publish `v0.5.9`, then update the README features line (52 interface languages) and the store listing text.
-3. Remaining review items awaiting a decision: retire the pixel-based last-page optimizer and its PDF.js/pdf-lib payload (about 4.9 MB of `dist/`) once 0.5.9 shows it is rarely needed; split `src/page/page-preparer.ts`; record feed items only after a list is seen dropping items; add CI running `npm run check`; move popup tests out of `scripts/test-last-page-integration.mjs`.
+3. Done after the 2026-12-10 review (maintainer-approved, 2026-12-11): CI workflow; dead single-page flag removed; `page-preparer.ts` split; feed list candidates tracked incrementally; the last-page optimizer kept (it still serves the rare extra-page cases) but PDF.js CMaps, standard fonts and the test-only `vendor/pdf.worker.min.js` are no longer shipped (release ZIP 3.1 MB to 1.2 MB, 263 to 77 files). Still open: moving popup tests out of `scripts/test-last-page-integration.mjs`.
 4. Before a separately approved Chrome Web Store submission, refresh the store screenshot (it shows 0.5.1) and the settings disclosures.
 
 ## 13. Known Issues and Technical Debt
@@ -291,6 +291,15 @@ This section is the default authorization model for future AI-assisted work in t
 - At handoff, summarize changed files, validation, Git status, remaining risks, and the safest next action. Update the handoff log below when the information will help the next session.
 
 ## 16. Handoff Log
+
+### 2026-12-11 — Claude (review items 13, 2, 10, 11, 1)
+
+- 13: `.github/workflows/ci.yml` runs `npm run check`, all four browser suites, packaging and release verification on pushes and pull requests to `main`, with read-only permissions. The first run passed on GitHub's Ubuntu runner.
+- 2: removed the always-false `optimizeSinglePage` flag.
+- 10: `page-preparer.ts` (882 lines) split into `capture-plan`, `page-scroll`, `viewport-units`, `horizontal-overflow` and `preparation-support`; code moved unchanged. Every former function exists exactly once.
+- 11: feed recording keeps list candidates current from DOM mutations and skips lists outside the sampled band. On a 16,000-element page, 40 samples took 0.23 s instead of 1.18 s.
+- 1 (the maintainer chose to keep the optimizer and remove unused files): Chrome's PDFs embed subset fonts with Identity-H, so PDF.js needs no CMaps or standard font data. The last-page tests pass without them. The vendor PDF.js worker was used only by tests, which now build it themselves.
+- All suites, package and verification pass.
 
 ### 2026-12-11 — Claude (Michelin bottom blank confirmed fixed by the maintainer)
 

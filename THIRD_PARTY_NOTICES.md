@@ -22,7 +22,7 @@ Neither component is loaded from a network location at runtime. Node.js-only opt
 
 ## Legacy compatibility and bundled PDF resources
 
-PDF.js's legacy builds include core-js 3.50.0 compatibility code (MIT); its license ships as `licenses/core-js-mit.txt`. Both parser and display code remain inside the local, terminable optimization worker. A separate locally bundled legacy parser is also retained for browser verification. CMaps ship with their upstream license (`licenses/cmaps.txt`); PDF.js standard fonts ship with PDFium/Foxit BSD-style and Liberation SIL OFL notices (`licenses/foxit.txt`, `licenses/liberation.txt`). WebAssembly/image-decoder paths are disabled; no external decoder is requested.
+PDF.js's legacy builds include core-js 3.50.0 compatibility code (MIT); its license ships as `licenses/core-js-mit.txt`. Both parser and display code remain inside the local, terminable optimization worker. PDF.js CMaps and standard font data are not shipped: the PDFs it reads are Chrome's own, with every font embedded. WebAssembly/image-decoder paths are disabled; no external decoder is requested.
 
 ## Noto Sans Regular
 
