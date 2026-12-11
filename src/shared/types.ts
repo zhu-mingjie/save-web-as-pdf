@@ -61,6 +61,7 @@ export interface PreparationDiagnostics {
   hiddenBranches: number;
   resourceWaitTimedOut: boolean;
   scrollSteps?: number;
+  horizontalOverflowClipped?: boolean;
   contentBottom?: number;
   exportHeight?: number;
   feed?: FeedDiagnostics;

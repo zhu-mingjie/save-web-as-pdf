@@ -1,6 +1,8 @@
 import type { CaptureMode } from "../shared/types";
 
-const VIEWPORT_UNIT_PATTERN = /(?:^|[^a-z])[-+]?(?:\d*\.)?\d+(?:dvh|svh|lvh|vh)\b/i;
+// Units that follow the viewport height, which printing replaces with the
+// paper height (vmin/vmax pick whichever side is smaller or larger).
+const VIEWPORT_UNIT_PATTERN = /(?:^|[^a-z])[-+]?(?:\d*\.)?\d+(?:dvh|svh|lvh|vh|dvmin|svmin|lvmin|vmin|dvmax|svmax|lvmax|vmax)\b/i;
 const ZHIHU_ANSWER_URL = /^https:\/\/(?:www\.)?zhihu\.com\/question\/\d+\/answer\/(\d+)(?:[/?#]|$)/i;
 
 export function hasViewportUnitToken(value: string): boolean {

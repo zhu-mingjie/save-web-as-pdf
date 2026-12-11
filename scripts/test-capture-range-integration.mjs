@@ -73,20 +73,30 @@ chrome.stdio[4].on('data', chunk => {
   }
 });
 
-const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+const { getDocument, OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
 async function readPdf(base64) {
   const task = getDocument({ data: new Uint8Array(Buffer.from(base64, 'base64')), useSystemFonts: true, isEvalSupported: false });
   const document = await task.promise;
   const pages = [];
+  const scales = [];
   let text = '';
   try {
     for (let n = 1; n <= document.numPages; n++) {
       const page = await document.getPage(n);
       pages.push(page.view[3] / 72 * 96);
+      // Chrome draws each page through a device transform and then a CSS
+      // pixel transform; together they map 1 CSS px to 0.75 pt unless Chrome
+      // shrank the page to fit content wider than the paper.
+      const operators = await page.getOperatorList();
+      const transforms = [];
+      for (let i = 0; i < operators.fnArray.length && transforms.length < 2; i++) {
+        if (operators.fnArray[i] === OPS.transform) transforms.push(operators.argsArray[i][0]);
+      }
+      scales.push(transforms.length === 2 ? transforms[0] * transforms[1] : undefined);
       text += (await page.getTextContent()).items.map(item => item.str || '').join(' ') + ' ';
     }
   } finally { await task.destroy(); }
-  return { pages, total: pages.reduce((sum, height) => sum + height, 0), text };
+  return { pages, scales, total: pages.reduce((sum, height) => sum + height, 0), text };
 }
 
 function feedItems(text) {
@@ -124,6 +134,7 @@ try {
     assert.ok(Math.abs(pdf.total - diagnostics.exportHeight) <= 2 * pdf.pages.length + 1, `${file}: PDF height ${pdf.total} vs range ${diagnostics.exportHeight}`);
     assert.ok(pdf.pages.every(height => Math.abs(height - pdf.pages[0]) < 1), `${file}: pages must have equal height`);
     assert.equal(result.optimizeLastPage, false, `${file}: pages already end at the captured range`);
+    assert.ok(pdf.scales.every(scale => Math.abs(scale - 0.75) < 0.002), `${file}: page drawn at ${pdf.scales} pt per CSS px; Chrome shrank it`);
     return { result, pdf, diagnostics };
   };
 
@@ -179,7 +190,17 @@ try {
     assert.equal(result.diagnostics.clipped, false, 'pinned print must fit without clipping');
     assert.equal(pdf.pages.length, 1);
     assert.ok(pdf.text.includes('HERO') && pdf.text.includes('CARD 9') && pdf.text.includes('FOOTER_END'), 'cross-origin: all content printed');
+    assert.equal(diagnostics.horizontalOverflowClipped, true, 'cross-origin: print-only overflow clipped');
     console.log('cross-origin-viewport-height.html OK', { pinned: result.diagnostics.pinnedViewportSizes, pdf: Math.round(pdf.total) });
+  }
+  {
+    // A width in viewport-height units grows to the paper height in print;
+    // without freezing it Chrome scaled the page to two thirds (Michelin
+    // Guide Japan showed the same 1.5 shrink with a third of the sheet blank).
+    const { pdf, diagnostics } = await run('viewport-height-width.html');
+    assert.ok(diagnostics.viewportRulesFrozen > 0, 'viewport-height width must be frozen');
+    assert.ok(pdf.text.includes('END_MARKER'));
+    console.log('viewport-height-width.html OK', { frozen: diagnostics.viewportRulesFrozen, pdf: Math.round(pdf.total) });
   }
   console.log('Capture range integration: OK');
 } finally {

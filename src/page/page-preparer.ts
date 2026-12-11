@@ -51,7 +51,24 @@ const VIEWPORT_LAYOUT_PROPERTIES = [
   "top",
   "bottom",
   "inset-block-start",
-  "inset-block-end"
+  "inset-block-end",
+  // Widths from viewport-height units grow with the paper height when printed;
+  // Chrome then lays the whole page out wider and scales it down.
+  "width",
+  "min-width",
+  "max-width",
+  "inline-size",
+  "min-inline-size",
+  "max-inline-size",
+  "left",
+  "right",
+  "inset-inline-start",
+  "inset-inline-end",
+  "margin-left",
+  "margin-right",
+  "padding-left",
+  "padding-right",
+  "column-gap"
 ] as const;
 
 interface CapturePlan {
@@ -231,6 +248,20 @@ function neutralizeForcedPageBreaks(
     neutralized += 1;
   }
   return neutralized;
+}
+
+// When anything in the printed layout reaches past the paper width (content
+// that the screen layout clips or keeps narrower), Chrome lays the whole page
+// out up to 1.5 times wider and scales it down, leaving the lower part of the
+// sheet blank. A page that fits the viewport on screen gets its horizontal
+// overflow clipped at the root and body, which changes nothing on screen.
+// Both are needed: overflow set on the body alone moves to the viewport.
+function clipPrintOnlyHorizontalOverflow(state: PagePreparationState): boolean {
+  const body = document.body;
+  if (!body || pageMetrics().width > document.documentElement.clientWidth + 2) return false;
+  applyTemporaryStyle(state, document.documentElement, "overflow-x", "clip");
+  applyTemporaryStyle(state, body, "overflow-x", "clip");
+  return true;
 }
 
 async function freezeViewportDependentSizing(
@@ -585,6 +616,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const hasDecorations = !!decorations && (decorations.header !== "none" || decorations.footer !== "none");
     const freeze = await freezeViewportDependentSizing(state, signal, startedAt, hasDecorations);
     await addDecorations(state, decorations, signal);
+    const horizontalOverflowClipped = clipPrintOnlyHorizontalOverflow(state);
     window.scrollTo({ top: scrollY, left: scrollX, behavior: "instant" });
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     throwIfPreparationTimedOut(startedAt);
@@ -626,6 +658,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       inaccessibleStyleSheets: freeze.inaccessibleStyleSheets,
       hiddenBranches: plan.hiddenBranches,
       resourceWaitTimedOut,
+      horizontalOverflowClipped,
       scrollSteps: scroll.scrollSteps,
       contentBottom,
       exportHeight,
