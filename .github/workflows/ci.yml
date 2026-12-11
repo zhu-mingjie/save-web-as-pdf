@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Type check, unit tests and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Non-ASCII download filenames need a UTF-8 locale in Chrome on Linux.
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Show Chrome version
+        run: google-chrome --version
+
+      - name: Type check, unit tests and build
+        run: npm run check
+
+      - name: Installed extension runtime
+        run: npm run test:extension-runtime
+
+      - name: Page layout
+        run: npm run test:page-layout
+
+      - name: Last-page and popup browser tests
+        run: npm run test:pdf-integration
+
+      - name: Captured range and feeds
+        run: npm run test:capture-range
+
+      - name: Package and verify release
+        run: |
+          npm run package
+          npm run verify:release
