@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Gratis Chrome-udvidelse med åben kildekode, der gemmer websider som søgbare PDF'er med layout, billeder og links bevaret."},
-  "popupSubtitle": {"message": "Søgbar PDF med så lange sider som muligt."},
-  "popupPrompt": {"message": "Vælg, hvordan siden skal gemmes"},
-  "supportThisProject": {"message": "Støt projektet"},
-  "rateThisExtension": {"message": "Bedøm udvidelsen"},
-  "openWebsite": {"message": "Besøg webstedet for Save Web as PDF"},
-  "saveFullPage": {"message": "Gem hele siden"},
-  "editBeforeSaving": {"message": "Rediger før gemning"},
-  "cancelExport": {"message": "Annuller eksport"},
-  "preparingZhihuAnswer": {"message": "Forbereder Zhihu-spørgsmålet og det valgte svar…"},
-  "preparingZhihuSnapshot": {"message": "Forbereder et øjebliksbillede af indlæst Zhihu-indhold…"},
-  "preparingFullPage": {"message": "Forbereder hele siden…"},
-  "openingEditor": {"message": "Åbner editoren…"},
-  "cancelingExport": {"message": "Annullerer eksport…"},
-  "previewTitle": {"message": "PDF-eksempel — Save Web as PDF"},
-  "filenameLabel": {"message": "Filnavn"},
-  "downloadPdf": {"message": "Download PDF"},
-  "loadingPreview": {"message": "Indlæser eksempel…"},
-  "generatedPdfPreview": {"message": "Eksempel på oprettet PDF"},
-  "editorUndo": {"message": "Fortryd"},
-  "editorRedo": {"message": "Gentag"},
-  "editorRestore": {"message": "Gendan"},
-  "editorRemovedCount": {"message": "$COUNT$ fjernet", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Gem PDF"},
-  "editorExit": {"message": "Afslut"},
-  "editorRemoveTitle": {"message": "Fjern uønskede elementer"},
-  "editorRemoveBody": {"message": "Hold markøren over et afsnit, og klik for at fjerne det. Du kan fortryde ændringer, før du gemmer."},
-  "gotIt": {"message": "Forstået"},
-  "preparing": {"message": "Forbereder…"},
-  "canceling": {"message": "Annullerer…"},
-  "captureLoadedSnapshot": {"message": "Øjebliksbillede af indlæst indhold"},
-  "captureFullPage": {"message": "Hele siden"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu-spørgsmål og valgt svar"},
-  "errorNoActiveTab": {"message": "Der er ingen aktiv fane."},
-  "errorRestrictedPage": {"message": "Siden kan ikke gemmes, fordi Chrome ikke giver udvidelser adgang til den."},
-  "errorDebuggerBusy": {"message": "Chromes debugger bruges allerede til denne fane. Luk DevTools eller den anden debugger, og prøv igen."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF'en kunne ikke oprettes."},
-  "errorDownloadFailed": {"message": "PDF'en kunne ikke downloades."},
-  "errorExportAlreadyRunning": {"message": "Der kører allerede en eksport for denne fane."},
-  "errorExportRace": {"message": "En anden eksport startede først for denne fane."},
-  "errorExportCanceled": {"message": "Eksporten blev annulleret."},
-  "errorMissingDimensions": {"message": "Siden returnerede ikke sine mål."},
-  "errorCancelUnavailable": {"message": "Eksporten, der skulle annulleres, er ikke længere tilgængelig."},
-  "errorPreparationTimeout": {"message": "Siden kunne ikke forberedes inden for den sikre tidsgrænse for eksport. Der blev ikke gemt nogen ufuldstændig PDF."},
-  "errorZhihuQuestionMissing": {"message": "Spørgsmålsafsnittet på Zhihu kunne ikke identificeres, så der blev ikke gemt nogen PDF."},
-  "errorZhihuQuestionMultiple": {"message": "Der blev fundet mere end ét spørgsmålsafsnit på Zhihu, så der blev ikke gemt nogen PDF."},
-  "errorZhihuAnswerMissing": {"message": "Det ønskede Zhihu-svar kunne ikke identificeres. Åbn hele svaret, og prøv igen."},
-  "errorZhihuAnswerMultiple": {"message": "Det ønskede Zhihu-svar matchede mere end ét afsnit på siden, så der blev ikke gemt nogen PDF."},
-  "errorZhihuAnswerCollapsed": {"message": "Dette Zhihu-svar er skjult. Udvid hele svaret, før du gemmer det."},
-  "errorPageChanging": {"message": "Siden blev ved med at ændre sig under forberedelsen. Vent, til den er færdig med at indlæse, og prøv igen."},
-  "errorPageSizeLimit": {"message": "Siden overskrider den sikre størrelsesgrænse for forberedelse af PDF-eksport."},
-  "errorPreparationLimit": {"message": "Siden kunne ikke forberedes inden for de sikre eksportgrænser. Der blev ikke gemt nogen ufuldstændig PDF."},
-  "errorMeasureWebpage": {"message": "Chrome kunne ikke måle denne webside."},
-  "errorWebpageTooLarge": {"message": "Websiden er for bred til at blive eksporteret sikkert som PDF ($WIDTH$ × $HEIGHT$ CSS px). Chromes sikre maksimale sidebredde er $LIMIT$ tommer.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Sidens layout ændrede sig igen lige før udskrivning. Vent, til siden er færdig med at indlæse, og prøv igen."},
-  "errorMissingPdfStream": {"message": "Chrome returnerede ingen PDF-strøm."},
-  "errorUnverifiedPageCount": {"message": "Chrome returnerede en PDF, hvis sideantal ikke kunne bekræftes. Der blev ikke gemt nogen ubekræftet fil."},
-  "errorPdfIdentifierMissing": {"message": "PDF-id'et mangler."},
-  "errorPreviewExpired": {"message": "Dette PDF-eksempel er udløbet. Opret det igen fra websiden."},
-  "settingsTitle": {"message": "Indstillinger"},
-  "settingsBack": {"message": "Tilbage"},
-  "settingsLanguage": {"message": "Sprog:"},
-  "settingsAutomatic": {"message": "Automatisk"},
-  "settingsHeader": {"message": "Sidehoved:"},
-  "settingsFooter": {"message": "Sidefod:"},
-  "settingsNone": {"message": "Ingen"},
-  "settingsUrl": {"message": "Kilde-URL"},
-  "settingsTime": {"message": "Tidspunkt"},
-  "settingsUrlTime": {"message": "Kilde-URL + tidspunkt"},
-  "settingsSaveFailed": {"message": "Indstillingerne kunne ikke gemmes. Prøv igen."},
-  "optimizingPdf": {"message": "Forbereder PDF-eksempel…"},
-  "optimizationUnchanged": {"message": "Sidehøjden blev bevaret uændret af sikkerhedshensyn."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Gratis Chrome-udvidelse med åben kildekode, der gemmer websider som søgbare PDF'er med layout, billeder og links bevaret."
+  },
+  "popupPrompt": {
+    "message": "Vælg, hvordan siden skal gemmes"
+  },
+  "supportThisProject": {
+    "message": "Støt projektet"
+  },
+  "rateThisExtension": {
+    "message": "Bedøm udvidelsen"
+  },
+  "openWebsite": {
+    "message": "Besøg webstedet for Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Gem hele siden"
+  },
+  "editBeforeSaving": {
+    "message": "Rediger før gemning"
+  },
+  "cancelExport": {
+    "message": "Annuller eksport"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Forbereder Zhihu-spørgsmålet og det valgte svar…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Forbereder et øjebliksbillede af indlæst Zhihu-indhold…"
+  },
+  "preparingFullPage": {
+    "message": "Forbereder hele siden…"
+  },
+  "openingEditor": {
+    "message": "Åbner editoren…"
+  },
+  "cancelingExport": {
+    "message": "Annullerer eksport…"
+  },
+  "previewTitle": {
+    "message": "PDF-eksempel — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Filnavn"
+  },
+  "downloadPdf": {
+    "message": "Download PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Eksempel på oprettet PDF"
+  },
+  "editorUndo": {
+    "message": "Fortryd"
+  },
+  "editorRedo": {
+    "message": "Gentag"
+  },
+  "editorRestore": {
+    "message": "Gendan"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ fjernet",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Gem PDF"
+  },
+  "editorExit": {
+    "message": "Afslut"
+  },
+  "editorRemoveTitle": {
+    "message": "Fjern uønskede elementer"
+  },
+  "editorRemoveBody": {
+    "message": "Hold markøren over et afsnit, og klik for at fjerne det. Du kan fortryde ændringer, før du gemmer."
+  },
+  "gotIt": {
+    "message": "Forstået"
+  },
+  "preparing": {
+    "message": "Forbereder…"
+  },
+  "canceling": {
+    "message": "Annullerer…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Øjebliksbillede af indlæst indhold"
+  },
+  "captureFullPage": {
+    "message": "Hele siden"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu-spørgsmål og valgt svar"
+  },
+  "errorNoActiveTab": {
+    "message": "Der er ingen aktiv fane."
+  },
+  "errorRestrictedPage": {
+    "message": "Siden kan ikke gemmes, fordi Chrome ikke giver udvidelser adgang til den."
+  },
+  "errorDebuggerBusy": {
+    "message": "Chromes debugger bruges allerede til denne fane. Luk DevTools eller den anden debugger, og prøv igen."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF'en kunne ikke oprettes."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF'en kunne ikke downloades."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Der kører allerede en eksport for denne fane."
+  },
+  "errorExportRace": {
+    "message": "En anden eksport startede først for denne fane."
+  },
+  "errorExportCanceled": {
+    "message": "Eksporten blev annulleret."
+  },
+  "errorMissingDimensions": {
+    "message": "Siden returnerede ikke sine mål."
+  },
+  "errorCancelUnavailable": {
+    "message": "Eksporten, der skulle annulleres, er ikke længere tilgængelig."
+  },
+  "errorPreparationTimeout": {
+    "message": "Siden kunne ikke forberedes inden for den sikre tidsgrænse for eksport. Der blev ikke gemt nogen ufuldstændig PDF."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Spørgsmålsafsnittet på Zhihu kunne ikke identificeres, så der blev ikke gemt nogen PDF."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Der blev fundet mere end ét spørgsmålsafsnit på Zhihu, så der blev ikke gemt nogen PDF."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Det ønskede Zhihu-svar kunne ikke identificeres. Åbn hele svaret, og prøv igen."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Det ønskede Zhihu-svar matchede mere end ét afsnit på siden, så der blev ikke gemt nogen PDF."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Dette Zhihu-svar er skjult. Udvid hele svaret, før du gemmer det."
+  },
+  "errorPageChanging": {
+    "message": "Siden blev ved med at ændre sig under forberedelsen. Vent, til den er færdig med at indlæse, og prøv igen."
+  },
+  "errorPageSizeLimit": {
+    "message": "Siden overskrider den sikre størrelsesgrænse for forberedelse af PDF-eksport."
+  },
+  "errorPreparationLimit": {
+    "message": "Siden kunne ikke forberedes inden for de sikre eksportgrænser. Der blev ikke gemt nogen ufuldstændig PDF."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome kunne ikke måle denne webside."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Websiden er for bred til at blive eksporteret sikkert som PDF ($WIDTH$ × $HEIGHT$ CSS px). Chromes sikre maksimale sidebredde er $LIMIT$ tommer.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Sidens layout ændrede sig igen lige før udskrivning. Vent, til siden er færdig med at indlæse, og prøv igen."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome returnerede ingen PDF-strøm."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome returnerede en PDF, hvis sideantal ikke kunne bekræftes. Der blev ikke gemt nogen ubekræftet fil."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "PDF-id'et mangler."
+  },
+  "errorPreviewExpired": {
+    "message": "Dette PDF-eksempel er udløbet. Opret det igen fra websiden."
+  },
+  "settingsTitle": {
+    "message": "Indstillinger"
+  },
+  "settingsBack": {
+    "message": "Tilbage"
+  },
+  "settingsLanguage": {
+    "message": "Sprog:"
+  },
+  "settingsAutomatic": {
+    "message": "Automatisk"
+  },
+  "settingsHeader": {
+    "message": "Sidehoved:"
+  },
+  "settingsFooter": {
+    "message": "Sidefod:"
+  },
+  "settingsNone": {
+    "message": "Ingen"
+  },
+  "settingsUrl": {
+    "message": "Kilde-URL"
+  },
+  "settingsTime": {
+    "message": "Tidspunkt"
+  },
+  "settingsUrlTime": {
+    "message": "Kilde-URL + tidspunkt"
+  },
+  "settingsSaveFailed": {
+    "message": "Indstillingerne kunne ikke gemmes. Prøv igen."
+  },
+  "optimizingPdf": {
+    "message": "Forbereder PDF-eksempel…"
+  },
+  "optimizationUnchanged": {
+    "message": "Sidehøjden blev bevaret uændret af sikkerhedshensyn."
+  }
 }

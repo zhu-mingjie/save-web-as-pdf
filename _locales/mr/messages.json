@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "मोफत, ओपन-सोर्स Chrome विस्तार जो वेब पेज शोधण्यायोग्य PDF म्हणून सेव्ह करतो आणि शक्य तेथे लेआउट, चित्रे व लिंक जपतो."},
-  "popupSubtitle": {"message": "शक्य तितक्या लांब पानांसह शोधण्यायोग्य PDF."},
-  "popupPrompt": {"message": "हे पेज कसे सेव्ह करायचे ते निवडा"},
-  "supportThisProject": {"message": "या प्रकल्पाला पाठिंबा द्या"},
-  "rateThisExtension": {"message": "या विस्ताराला रेटिंग द्या"},
-  "openWebsite": {"message": "Save Web as PDF वेबसाइटला भेट द्या"},
-  "saveFullPage": {"message": "संपूर्ण पेज सेव्ह करा"},
-  "editBeforeSaving": {"message": "सेव्ह करण्यापूर्वी संपादित करा"},
-  "cancelExport": {"message": "निर्यात रद्द करा"},
-  "preparingZhihuAnswer": {"message": "हा Zhihu प्रश्न आणि निवडलेले उत्तर तयार केले जात आहे…"},
-  "preparingZhihuSnapshot": {"message": "सध्या लोड झालेल्या Zhihu सामग्रीचा स्नॅपशॉट तयार केला जात आहे…"},
-  "preparingFullPage": {"message": "संपूर्ण पेज तयार केले जात आहे…"},
-  "openingEditor": {"message": "संपादक उघडत आहे…"},
-  "cancelingExport": {"message": "निर्यात रद्द केली जात आहे…"},
-  "previewTitle": {"message": "PDF पूर्वावलोकन — Save Web as PDF"},
-  "filenameLabel": {"message": "फाइलचे नाव"},
-  "downloadPdf": {"message": "PDF डाउनलोड करा"},
-  "loadingPreview": {"message": "पूर्वावलोकन लोड होत आहे…"},
-  "generatedPdfPreview": {"message": "तयार केलेल्या PDF चे पूर्वावलोकन"},
-  "editorUndo": {"message": "पूर्ववत करा"},
-  "editorRedo": {"message": "पुन्हा करा"},
-  "editorRestore": {"message": "पुनर्संचयित करा"},
-  "editorRemovedCount": {"message": "$COUNT$ काढले", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "PDF सेव्ह करा"},
-  "editorExit": {"message": "बाहेर पडा"},
-  "editorRemoveTitle": {"message": "नको असलेले घटक काढा"},
-  "editorRemoveBody": {"message": "कोणत्याही भागावर पॉइंटर न्या आणि तो काढण्यासाठी क्लिक करा. सेव्ह करण्यापूर्वी तुम्ही बदल पूर्ववत करू शकता."},
-  "gotIt": {"message": "समजले"},
-  "preparing": {"message": "तयार करत आहे…"},
-  "canceling": {"message": "रद्द करत आहे…"},
-  "captureLoadedSnapshot": {"message": "लोड झालेल्या सामग्रीचा स्नॅपशॉट"},
-  "captureFullPage": {"message": "संपूर्ण पेज"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu प्रश्न आणि निवडलेले उत्तर"},
-  "errorNoActiveTab": {"message": "कोणताही सक्रिय टॅब उपलब्ध नाही."},
-  "errorRestrictedPage": {"message": "हे पेज सेव्ह करता येत नाही, कारण Chrome विस्तारांना त्यात प्रवेश करू देत नाही."},
-  "errorDebuggerBusy": {"message": "या टॅबसाठी Chrome डीबगर आधीच वापरात आहे. DevTools किंवा दुसरा डीबगर बंद करा आणि पुन्हा प्रयत्न करा."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF तयार करता आला नाही."},
-  "errorDownloadFailed": {"message": "PDF डाउनलोड करता आला नाही."},
-  "errorExportAlreadyRunning": {"message": "या टॅबसाठी एक निर्यात आधीच सुरू आहे."},
-  "errorExportRace": {"message": "या टॅबसाठी दुसरी निर्यात आधी सुरू झाली."},
-  "errorExportCanceled": {"message": "निर्यात रद्द केली."},
-  "errorMissingDimensions": {"message": "पेजने त्याची मापे परत केली नाहीत."},
-  "errorCancelUnavailable": {"message": "रद्द करायची निर्यात आता उपलब्ध नाही."},
-  "errorPreparationTimeout": {"message": "निर्यातीच्या सुरक्षित वेळमर्यादेत हे पेज तयार होऊ शकले नाही. अपूर्ण PDF सेव्ह केला नाही."},
-  "errorZhihuQuestionMissing": {"message": "Zhihu प्रश्नाचा भाग ओळखता आला नाही, त्यामुळे PDF सेव्ह केला नाही."},
-  "errorZhihuQuestionMultiple": {"message": "Zhihu प्रश्नाचे एकापेक्षा जास्त भाग सापडले, त्यामुळे PDF सेव्ह केला नाही."},
-  "errorZhihuAnswerMissing": {"message": "विनंती केलेले Zhihu उत्तर ओळखता आले नाही. संपूर्ण उत्तर उघडा आणि पुन्हा प्रयत्न करा."},
-  "errorZhihuAnswerMultiple": {"message": "विनंती केलेले Zhihu उत्तर पेजच्या एकापेक्षा जास्त भागांशी जुळले, त्यामुळे PDF सेव्ह केला नाही."},
-  "errorZhihuAnswerCollapsed": {"message": "हे Zhihu उत्तर संकुचित आहे. सेव्ह करण्यापूर्वी संपूर्ण उत्तर विस्तृत करा."},
-  "errorPageChanging": {"message": "तयारीदरम्यान हे पेज बदलत राहिले. लोड पूर्ण होईपर्यंत थांबा आणि पुन्हा प्रयत्न करा."},
-  "errorPageSizeLimit": {"message": "हे पेज PDF निर्यातीच्या तयारीसाठीची सुरक्षित आकारमर्यादा ओलांडते."},
-  "errorPreparationLimit": {"message": "निर्यातीच्या सुरक्षित मर्यादेत हे पेज तयार होऊ शकले नाही. अपूर्ण PDF सेव्ह केला नाही."},
-  "errorMeasureWebpage": {"message": "Chrome हे वेब पेज मोजू शकले नाही."},
-  "errorWebpageTooLarge": {"message": "हे वेब पेज PDF म्हणून सुरक्षितपणे निर्यात करण्यासाठी खूप रुंद आहे ($WIDTH$ × $HEIGHT$ CSS px). Chrome मधील पेजची सुरक्षित कमाल रुंदी $LIMIT$ इंच आहे.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "प्रिंट करण्यापूर्वी लगेच पेजचा लेआउट पुन्हा बदलला. पेज लोड होईपर्यंत थांबा आणि पुन्हा प्रयत्न करा."},
-  "errorMissingPdfStream": {"message": "Chrome ने PDF स्ट्रीम परत केला नाही."},
-  "errorUnverifiedPageCount": {"message": "Chrome ने असा PDF परत केला ज्याची पानसंख्या पडताळता आली नाही. पडताळणी न झालेली फाइल सेव्ह केली नाही."},
-  "errorPdfIdentifierMissing": {"message": "PDF ओळखकर्ता उपलब्ध नाही."},
-  "errorPreviewExpired": {"message": "या PDF पूर्वावलोकनाची मुदत संपली आहे. वेब पेजवरून ते पुन्हा तयार करा."},
-  "settingsTitle": {"message": "सेटिंग्ज"},
-  "settingsBack": {"message": "मागे"},
-  "settingsLanguage": {"message": "भाषा:"},
-  "settingsAutomatic": {"message": "स्वयंचलित"},
-  "settingsHeader": {"message": "हेडर:"},
-  "settingsFooter": {"message": "फूटर:"},
-  "settingsNone": {"message": "काहीही नाही"},
-  "settingsUrl": {"message": "स्रोत URL"},
-  "settingsTime": {"message": "वेळ"},
-  "settingsUrlTime": {"message": "स्रोत URL + वेळ"},
-  "settingsSaveFailed": {"message": "सेटिंग्ज सेव्ह करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा."},
-  "optimizingPdf": {"message": "PDF पूर्वावलोकन तयार केले जात आहे…"},
-  "optimizationUnchanged": {"message": "सुरक्षिततेसाठी पेजची उंची बदलली नाही."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "मोफत, ओपन-सोर्स Chrome विस्तार जो वेब पेज शोधण्यायोग्य PDF म्हणून सेव्ह करतो आणि शक्य तेथे लेआउट, चित्रे व लिंक जपतो."
+  },
+  "popupPrompt": {
+    "message": "हे पेज कसे सेव्ह करायचे ते निवडा"
+  },
+  "supportThisProject": {
+    "message": "या प्रकल्पाला पाठिंबा द्या"
+  },
+  "rateThisExtension": {
+    "message": "या विस्ताराला रेटिंग द्या"
+  },
+  "openWebsite": {
+    "message": "Save Web as PDF वेबसाइटला भेट द्या"
+  },
+  "saveFullPage": {
+    "message": "संपूर्ण पेज सेव्ह करा"
+  },
+  "editBeforeSaving": {
+    "message": "सेव्ह करण्यापूर्वी संपादित करा"
+  },
+  "cancelExport": {
+    "message": "निर्यात रद्द करा"
+  },
+  "preparingZhihuAnswer": {
+    "message": "हा Zhihu प्रश्न आणि निवडलेले उत्तर तयार केले जात आहे…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "सध्या लोड झालेल्या Zhihu सामग्रीचा स्नॅपशॉट तयार केला जात आहे…"
+  },
+  "preparingFullPage": {
+    "message": "संपूर्ण पेज तयार केले जात आहे…"
+  },
+  "openingEditor": {
+    "message": "संपादक उघडत आहे…"
+  },
+  "cancelingExport": {
+    "message": "निर्यात रद्द केली जात आहे…"
+  },
+  "previewTitle": {
+    "message": "PDF पूर्वावलोकन — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "फाइलचे नाव"
+  },
+  "downloadPdf": {
+    "message": "PDF डाउनलोड करा"
+  },
+  "generatedPdfPreview": {
+    "message": "तयार केलेल्या PDF चे पूर्वावलोकन"
+  },
+  "editorUndo": {
+    "message": "पूर्ववत करा"
+  },
+  "editorRedo": {
+    "message": "पुन्हा करा"
+  },
+  "editorRestore": {
+    "message": "पुनर्संचयित करा"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ काढले",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "PDF सेव्ह करा"
+  },
+  "editorExit": {
+    "message": "बाहेर पडा"
+  },
+  "editorRemoveTitle": {
+    "message": "नको असलेले घटक काढा"
+  },
+  "editorRemoveBody": {
+    "message": "कोणत्याही भागावर पॉइंटर न्या आणि तो काढण्यासाठी क्लिक करा. सेव्ह करण्यापूर्वी तुम्ही बदल पूर्ववत करू शकता."
+  },
+  "gotIt": {
+    "message": "समजले"
+  },
+  "preparing": {
+    "message": "तयार करत आहे…"
+  },
+  "canceling": {
+    "message": "रद्द करत आहे…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "लोड झालेल्या सामग्रीचा स्नॅपशॉट"
+  },
+  "captureFullPage": {
+    "message": "संपूर्ण पेज"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu प्रश्न आणि निवडलेले उत्तर"
+  },
+  "errorNoActiveTab": {
+    "message": "कोणताही सक्रिय टॅब उपलब्ध नाही."
+  },
+  "errorRestrictedPage": {
+    "message": "हे पेज सेव्ह करता येत नाही, कारण Chrome विस्तारांना त्यात प्रवेश करू देत नाही."
+  },
+  "errorDebuggerBusy": {
+    "message": "या टॅबसाठी Chrome डीबगर आधीच वापरात आहे. DevTools किंवा दुसरा डीबगर बंद करा आणि पुन्हा प्रयत्न करा."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF तयार करता आला नाही."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF डाउनलोड करता आला नाही."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "या टॅबसाठी एक निर्यात आधीच सुरू आहे."
+  },
+  "errorExportRace": {
+    "message": "या टॅबसाठी दुसरी निर्यात आधी सुरू झाली."
+  },
+  "errorExportCanceled": {
+    "message": "निर्यात रद्द केली."
+  },
+  "errorMissingDimensions": {
+    "message": "पेजने त्याची मापे परत केली नाहीत."
+  },
+  "errorCancelUnavailable": {
+    "message": "रद्द करायची निर्यात आता उपलब्ध नाही."
+  },
+  "errorPreparationTimeout": {
+    "message": "निर्यातीच्या सुरक्षित वेळमर्यादेत हे पेज तयार होऊ शकले नाही. अपूर्ण PDF सेव्ह केला नाही."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Zhihu प्रश्नाचा भाग ओळखता आला नाही, त्यामुळे PDF सेव्ह केला नाही."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Zhihu प्रश्नाचे एकापेक्षा जास्त भाग सापडले, त्यामुळे PDF सेव्ह केला नाही."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "विनंती केलेले Zhihu उत्तर ओळखता आले नाही. संपूर्ण उत्तर उघडा आणि पुन्हा प्रयत्न करा."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "विनंती केलेले Zhihu उत्तर पेजच्या एकापेक्षा जास्त भागांशी जुळले, त्यामुळे PDF सेव्ह केला नाही."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "हे Zhihu उत्तर संकुचित आहे. सेव्ह करण्यापूर्वी संपूर्ण उत्तर विस्तृत करा."
+  },
+  "errorPageChanging": {
+    "message": "तयारीदरम्यान हे पेज बदलत राहिले. लोड पूर्ण होईपर्यंत थांबा आणि पुन्हा प्रयत्न करा."
+  },
+  "errorPageSizeLimit": {
+    "message": "हे पेज PDF निर्यातीच्या तयारीसाठीची सुरक्षित आकारमर्यादा ओलांडते."
+  },
+  "errorPreparationLimit": {
+    "message": "निर्यातीच्या सुरक्षित मर्यादेत हे पेज तयार होऊ शकले नाही. अपूर्ण PDF सेव्ह केला नाही."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome हे वेब पेज मोजू शकले नाही."
+  },
+  "errorWebpageTooLarge": {
+    "message": "हे वेब पेज PDF म्हणून सुरक्षितपणे निर्यात करण्यासाठी खूप रुंद आहे ($WIDTH$ × $HEIGHT$ CSS px). Chrome मधील पेजची सुरक्षित कमाल रुंदी $LIMIT$ इंच आहे.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "प्रिंट करण्यापूर्वी लगेच पेजचा लेआउट पुन्हा बदलला. पेज लोड होईपर्यंत थांबा आणि पुन्हा प्रयत्न करा."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome ने PDF स्ट्रीम परत केला नाही."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome ने असा PDF परत केला ज्याची पानसंख्या पडताळता आली नाही. पडताळणी न झालेली फाइल सेव्ह केली नाही."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "PDF ओळखकर्ता उपलब्ध नाही."
+  },
+  "errorPreviewExpired": {
+    "message": "या PDF पूर्वावलोकनाची मुदत संपली आहे. वेब पेजवरून ते पुन्हा तयार करा."
+  },
+  "settingsTitle": {
+    "message": "सेटिंग्ज"
+  },
+  "settingsBack": {
+    "message": "मागे"
+  },
+  "settingsLanguage": {
+    "message": "भाषा:"
+  },
+  "settingsAutomatic": {
+    "message": "स्वयंचलित"
+  },
+  "settingsHeader": {
+    "message": "हेडर:"
+  },
+  "settingsFooter": {
+    "message": "फूटर:"
+  },
+  "settingsNone": {
+    "message": "काहीही नाही"
+  },
+  "settingsUrl": {
+    "message": "स्रोत URL"
+  },
+  "settingsTime": {
+    "message": "वेळ"
+  },
+  "settingsUrlTime": {
+    "message": "स्रोत URL + वेळ"
+  },
+  "settingsSaveFailed": {
+    "message": "सेटिंग्ज सेव्ह करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा."
+  },
+  "optimizingPdf": {
+    "message": "PDF पूर्वावलोकन तयार केले जात आहे…"
+  },
+  "optimizationUnchanged": {
+    "message": "सुरक्षिततेसाठी पेजची उंची बदलली नाही."
+  }
 }

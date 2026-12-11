@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Libre at open-source na Chrome extension na nagse-save ng web page bilang searchable na PDF, kasama ang layout, larawan, at link."},
-  "popupSubtitle": {"message": "Searchable na PDF na may pinakamahahabang praktikal na pahina."},
-  "popupPrompt": {"message": "Piliin kung paano ise-save ang page na ito"},
-  "supportThisProject": {"message": "Suportahan ang proyektong ito"},
-  "rateThisExtension": {"message": "I-rate ang extension na ito"},
-  "openWebsite": {"message": "Bisitahin ang website ng Save Web as PDF"},
-  "saveFullPage": {"message": "I-save ang Buong Page"},
-  "editBeforeSaving": {"message": "I-edit Bago I-save"},
-  "cancelExport": {"message": "Kanselahin ang Pag-export"},
-  "preparingZhihuAnswer": {"message": "Inihahanda ang tanong na ito sa Zhihu at ang napiling sagot…"},
-  "preparingZhihuSnapshot": {"message": "Inihahanda ang snapshot ng kasalukuyang na-load na content sa Zhihu…"},
-  "preparingFullPage": {"message": "Inihahanda ang buong page…"},
-  "openingEditor": {"message": "Binubuksan ang editor…"},
-  "cancelingExport": {"message": "Kinakansela ang pag-export…"},
-  "previewTitle": {"message": "Preview ng PDF — Save Web as PDF"},
-  "filenameLabel": {"message": "Pangalan ng file"},
-  "downloadPdf": {"message": "I-download ang PDF"},
-  "loadingPreview": {"message": "Nilo-load ang preview…"},
-  "generatedPdfPreview": {"message": "Preview ng ginawang PDF"},
-  "editorUndo": {"message": "I-undo"},
-  "editorRedo": {"message": "I-redo"},
-  "editorRestore": {"message": "Ibalik"},
-  "editorRemovedCount": {"message": "$COUNT$ ang inalis", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "I-save ang PDF"},
-  "editorExit": {"message": "Lumabas"},
-  "editorRemoveTitle": {"message": "Alisin ang mga hindi gustong elemento"},
-  "editorRemoveBody": {"message": "Itapat ang pointer sa anumang bahagi at i-click para alisin ito. Maaari mong i-undo ang mga pagbabago bago mag-save."},
-  "gotIt": {"message": "Sige"},
-  "preparing": {"message": "Inihahanda…"},
-  "canceling": {"message": "Kinakansela…"},
-  "captureLoadedSnapshot": {"message": "Snapshot ng na-load na content"},
-  "captureFullPage": {"message": "Buong page"},
-  "captureZhihuQuestionAnswer": {"message": "Tanong sa Zhihu at napiling sagot"},
-  "errorNoActiveTab": {"message": "Walang aktibong tab."},
-  "errorRestrictedPage": {"message": "Hindi ma-save ang page na ito dahil hindi pinapayagan ng Chrome ang mga extension na i-access ito."},
-  "errorDebuggerBusy": {"message": "Ginagamit na ang debugger ng Chrome para sa tab na ito. Isara ang DevTools o ang ibang debugger at subukang muli."},
-  "errorPdfCouldNotBeGenerated": {"message": "Hindi magawa ang PDF."},
-  "errorDownloadFailed": {"message": "Hindi ma-download ang PDF."},
-  "errorExportAlreadyRunning": {"message": "May tumatakbo nang pag-export para sa tab na ito."},
-  "errorExportRace": {"message": "Naunang nagsimula ang ibang pag-export para sa tab na ito."},
-  "errorExportCanceled": {"message": "Kinansela ang pag-export."},
-  "errorMissingDimensions": {"message": "Hindi ibinalik ng page ang mga sukat nito."},
-  "errorCancelUnavailable": {"message": "Hindi na available ang pag-export na kakanselahin."},
-  "errorPreparationTimeout": {"message": "Hindi naihanda ang page na ito sa loob ng ligtas na limitasyon sa oras ng pag-export. Walang na-save na hindi kumpletong PDF."},
-  "errorZhihuQuestionMissing": {"message": "Hindi matukoy ang seksyon ng tanong sa Zhihu, kaya walang na-save na PDF."},
-  "errorZhihuQuestionMultiple": {"message": "Higit sa isang seksyon ng tanong sa Zhihu ang nakita, kaya walang na-save na PDF."},
-  "errorZhihuAnswerMissing": {"message": "Hindi matukoy ang hiniling na sagot sa Zhihu. Buksan ang buong sagot at subukang muli."},
-  "errorZhihuAnswerMultiple": {"message": "Tumugma ang hiniling na sagot sa Zhihu sa higit sa isang seksyon ng page, kaya walang na-save na PDF."},
-  "errorZhihuAnswerCollapsed": {"message": "Naka-collapse ang sagot na ito sa Zhihu. I-expand ang buong sagot bago ito i-save."},
-  "errorPageChanging": {"message": "Patuloy na nagbago ang page habang inihahanda. Hintaying matapos itong mag-load at subukang muli."},
-  "errorPageSizeLimit": {"message": "Lumampas ang page na ito sa ligtas na limitasyon ng laki sa paghahanda para sa pag-export ng PDF."},
-  "errorPreparationLimit": {"message": "Hindi naihanda ang page na ito sa loob ng ligtas na limitasyon ng pag-export. Walang na-save na hindi kumpletong PDF."},
-  "errorMeasureWebpage": {"message": "Hindi masukat ng Chrome ang web page na ito."},
-  "errorWebpageTooLarge": {"message": "Masyadong malapad ang web page na ito para ligtas na i-export bilang PDF ($WIDTH$ × $HEIGHT$ CSS px). Ang ligtas na maximum na lapad ng page sa Chrome ay $LIMIT$ pulgada.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Nagbago ulit ang layout ng page bago mismo mag-print. Hintaying matapos mag-load ang page at subukang muli."},
-  "errorMissingPdfStream": {"message": "Hindi nagbalik ang Chrome ng PDF stream."},
-  "errorUnverifiedPageCount": {"message": "Nagbalik ang Chrome ng PDF na hindi ma-verify ang bilang ng pahina. Walang na-save na hindi na-verify na file."},
-  "errorPdfIdentifierMissing": {"message": "Nawawala ang identifier ng PDF."},
-  "errorPreviewExpired": {"message": "Nag-expire na ang preview ng PDF na ito. Gawin itong muli mula sa web page."},
-  "settingsTitle": {"message": "Mga Setting"},
-  "settingsBack": {"message": "Bumalik"},
-  "settingsLanguage": {"message": "Wika:"},
-  "settingsAutomatic": {"message": "Awtomatiko"},
-  "settingsHeader": {"message": "Header:"},
-  "settingsFooter": {"message": "Footer:"},
-  "settingsNone": {"message": "Wala"},
-  "settingsUrl": {"message": "Source URL"},
-  "settingsTime": {"message": "Oras"},
-  "settingsUrlTime": {"message": "Source URL + oras"},
-  "settingsSaveFailed": {"message": "Hindi ma-save ang mga setting. Pakisubukang muli."},
-  "optimizingPdf": {"message": "Inihahanda ang preview ng PDF…"},
-  "optimizationUnchanged": {"message": "Hindi binago ang taas ng page para sa kaligtasan."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Libre at open-source na Chrome extension na nagse-save ng web page bilang searchable na PDF, kasama ang layout, larawan, at link."
+  },
+  "popupPrompt": {
+    "message": "Piliin kung paano ise-save ang page na ito"
+  },
+  "supportThisProject": {
+    "message": "Suportahan ang proyektong ito"
+  },
+  "rateThisExtension": {
+    "message": "I-rate ang extension na ito"
+  },
+  "openWebsite": {
+    "message": "Bisitahin ang website ng Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "I-save ang Buong Page"
+  },
+  "editBeforeSaving": {
+    "message": "I-edit Bago I-save"
+  },
+  "cancelExport": {
+    "message": "Kanselahin ang Pag-export"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Inihahanda ang tanong na ito sa Zhihu at ang napiling sagot…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Inihahanda ang snapshot ng kasalukuyang na-load na content sa Zhihu…"
+  },
+  "preparingFullPage": {
+    "message": "Inihahanda ang buong page…"
+  },
+  "openingEditor": {
+    "message": "Binubuksan ang editor…"
+  },
+  "cancelingExport": {
+    "message": "Kinakansela ang pag-export…"
+  },
+  "previewTitle": {
+    "message": "Preview ng PDF — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Pangalan ng file"
+  },
+  "downloadPdf": {
+    "message": "I-download ang PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Preview ng ginawang PDF"
+  },
+  "editorUndo": {
+    "message": "I-undo"
+  },
+  "editorRedo": {
+    "message": "I-redo"
+  },
+  "editorRestore": {
+    "message": "Ibalik"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ ang inalis",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "I-save ang PDF"
+  },
+  "editorExit": {
+    "message": "Lumabas"
+  },
+  "editorRemoveTitle": {
+    "message": "Alisin ang mga hindi gustong elemento"
+  },
+  "editorRemoveBody": {
+    "message": "Itapat ang pointer sa anumang bahagi at i-click para alisin ito. Maaari mong i-undo ang mga pagbabago bago mag-save."
+  },
+  "gotIt": {
+    "message": "Sige"
+  },
+  "preparing": {
+    "message": "Inihahanda…"
+  },
+  "canceling": {
+    "message": "Kinakansela…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Snapshot ng na-load na content"
+  },
+  "captureFullPage": {
+    "message": "Buong page"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Tanong sa Zhihu at napiling sagot"
+  },
+  "errorNoActiveTab": {
+    "message": "Walang aktibong tab."
+  },
+  "errorRestrictedPage": {
+    "message": "Hindi ma-save ang page na ito dahil hindi pinapayagan ng Chrome ang mga extension na i-access ito."
+  },
+  "errorDebuggerBusy": {
+    "message": "Ginagamit na ang debugger ng Chrome para sa tab na ito. Isara ang DevTools o ang ibang debugger at subukang muli."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "Hindi magawa ang PDF."
+  },
+  "errorDownloadFailed": {
+    "message": "Hindi ma-download ang PDF."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "May tumatakbo nang pag-export para sa tab na ito."
+  },
+  "errorExportRace": {
+    "message": "Naunang nagsimula ang ibang pag-export para sa tab na ito."
+  },
+  "errorExportCanceled": {
+    "message": "Kinansela ang pag-export."
+  },
+  "errorMissingDimensions": {
+    "message": "Hindi ibinalik ng page ang mga sukat nito."
+  },
+  "errorCancelUnavailable": {
+    "message": "Hindi na available ang pag-export na kakanselahin."
+  },
+  "errorPreparationTimeout": {
+    "message": "Hindi naihanda ang page na ito sa loob ng ligtas na limitasyon sa oras ng pag-export. Walang na-save na hindi kumpletong PDF."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Hindi matukoy ang seksyon ng tanong sa Zhihu, kaya walang na-save na PDF."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Higit sa isang seksyon ng tanong sa Zhihu ang nakita, kaya walang na-save na PDF."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Hindi matukoy ang hiniling na sagot sa Zhihu. Buksan ang buong sagot at subukang muli."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Tumugma ang hiniling na sagot sa Zhihu sa higit sa isang seksyon ng page, kaya walang na-save na PDF."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Naka-collapse ang sagot na ito sa Zhihu. I-expand ang buong sagot bago ito i-save."
+  },
+  "errorPageChanging": {
+    "message": "Patuloy na nagbago ang page habang inihahanda. Hintaying matapos itong mag-load at subukang muli."
+  },
+  "errorPageSizeLimit": {
+    "message": "Lumampas ang page na ito sa ligtas na limitasyon ng laki sa paghahanda para sa pag-export ng PDF."
+  },
+  "errorPreparationLimit": {
+    "message": "Hindi naihanda ang page na ito sa loob ng ligtas na limitasyon ng pag-export. Walang na-save na hindi kumpletong PDF."
+  },
+  "errorMeasureWebpage": {
+    "message": "Hindi masukat ng Chrome ang web page na ito."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Masyadong malapad ang web page na ito para ligtas na i-export bilang PDF ($WIDTH$ × $HEIGHT$ CSS px). Ang ligtas na maximum na lapad ng page sa Chrome ay $LIMIT$ pulgada.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Nagbago ulit ang layout ng page bago mismo mag-print. Hintaying matapos mag-load ang page at subukang muli."
+  },
+  "errorMissingPdfStream": {
+    "message": "Hindi nagbalik ang Chrome ng PDF stream."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Nagbalik ang Chrome ng PDF na hindi ma-verify ang bilang ng pahina. Walang na-save na hindi na-verify na file."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "Nawawala ang identifier ng PDF."
+  },
+  "errorPreviewExpired": {
+    "message": "Nag-expire na ang preview ng PDF na ito. Gawin itong muli mula sa web page."
+  },
+  "settingsTitle": {
+    "message": "Mga Setting"
+  },
+  "settingsBack": {
+    "message": "Bumalik"
+  },
+  "settingsLanguage": {
+    "message": "Wika:"
+  },
+  "settingsAutomatic": {
+    "message": "Awtomatiko"
+  },
+  "settingsHeader": {
+    "message": "Header:"
+  },
+  "settingsFooter": {
+    "message": "Footer:"
+  },
+  "settingsNone": {
+    "message": "Wala"
+  },
+  "settingsUrl": {
+    "message": "Source URL"
+  },
+  "settingsTime": {
+    "message": "Oras"
+  },
+  "settingsUrlTime": {
+    "message": "Source URL + oras"
+  },
+  "settingsSaveFailed": {
+    "message": "Hindi ma-save ang mga setting. Pakisubukang muli."
+  },
+  "optimizingPdf": {
+    "message": "Inihahanda ang preview ng PDF…"
+  },
+  "optimizationUnchanged": {
+    "message": "Hindi binago ang taas ng page para sa kaligtasan."
+  }
 }

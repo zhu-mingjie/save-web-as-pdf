@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Extensie Chrome gratuită, open-source, care salvează pagini web ca PDF-uri căutabile, păstrând aspectul, imaginile și linkurile."},
-  "popupSubtitle": {"message": "PDF căutabil cu pagini cât mai lungi."},
-  "popupPrompt": {"message": "Alegeți cum să salvați această pagină"},
-  "supportThisProject": {"message": "Susțineți proiectul"},
-  "rateThisExtension": {"message": "Evaluați extensia"},
-  "openWebsite": {"message": "Accesați site-ul Save Web as PDF"},
-  "saveFullPage": {"message": "Salvați pagina întreagă"},
-  "editBeforeSaving": {"message": "Editați înainte de salvare"},
-  "cancelExport": {"message": "Anulați exportul"},
-  "preparingZhihuAnswer": {"message": "Se pregătesc întrebarea Zhihu și răspunsul selectat…"},
-  "preparingZhihuSnapshot": {"message": "Se pregătește un instantaneu al conținutului Zhihu încărcat…"},
-  "preparingFullPage": {"message": "Se pregătește pagina întreagă…"},
-  "openingEditor": {"message": "Se deschide editorul…"},
-  "cancelingExport": {"message": "Se anulează exportul…"},
-  "previewTitle": {"message": "Previzualizare PDF — Save Web as PDF"},
-  "filenameLabel": {"message": "Nume fișier"},
-  "downloadPdf": {"message": "Descărcați PDF"},
-  "loadingPreview": {"message": "Se încarcă previzualizarea…"},
-  "generatedPdfPreview": {"message": "Previzualizarea PDF-ului generat"},
-  "editorUndo": {"message": "Anulați"},
-  "editorRedo": {"message": "Refaceți"},
-  "editorRestore": {"message": "Restabiliți"},
-  "editorRemovedCount": {"message": "Eliminate: $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Salvați PDF"},
-  "editorExit": {"message": "Ieșiți"},
-  "editorRemoveTitle": {"message": "Eliminați elementele nedorite"},
-  "editorRemoveBody": {"message": "Treceți cu mouse-ul peste orice secțiune și faceți clic pentru a o elimina. Puteți anula modificările înainte de salvare."},
-  "gotIt": {"message": "Am înțeles"},
-  "preparing": {"message": "Se pregătește…"},
-  "canceling": {"message": "Se anulează…"},
-  "captureLoadedSnapshot": {"message": "Instantaneu al conținutului încărcat"},
-  "captureFullPage": {"message": "Pagina întreagă"},
-  "captureZhihuQuestionAnswer": {"message": "Întrebarea Zhihu și răspunsul selectat"},
-  "errorNoActiveTab": {"message": "Nu există nicio filă activă."},
-  "errorRestrictedPage": {"message": "Pagina nu poate fi salvată, deoarece Chrome nu permite extensiilor să o acceseze."},
-  "errorDebuggerBusy": {"message": "Depanatorul Chrome este deja folosit pentru această filă. Închideți DevTools sau celălalt depanator și încercați din nou."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF-ul nu a putut fi generat."},
-  "errorDownloadFailed": {"message": "PDF-ul nu a putut fi descărcat."},
-  "errorExportAlreadyRunning": {"message": "Un export rulează deja pentru această filă."},
-  "errorExportRace": {"message": "Un alt export a început primul pentru această filă."},
-  "errorExportCanceled": {"message": "Exportul a fost anulat."},
-  "errorMissingDimensions": {"message": "Pagina nu și-a returnat dimensiunile."},
-  "errorCancelUnavailable": {"message": "Exportul de anulat nu mai este disponibil."},
-  "errorPreparationTimeout": {"message": "Pagina nu a putut fi pregătită în limita sigură de timp pentru export. Nu s-a salvat niciun PDF incomplet."},
-  "errorZhihuQuestionMissing": {"message": "Secțiunea întrebării Zhihu nu a putut fi identificată, așa că nu s-a salvat niciun PDF."},
-  "errorZhihuQuestionMultiple": {"message": "S-a găsit mai mult de o secțiune de întrebare Zhihu, așa că nu s-a salvat niciun PDF."},
-  "errorZhihuAnswerMissing": {"message": "Răspunsul Zhihu solicitat nu a putut fi identificat. Deschideți răspunsul complet și încercați din nou."},
-  "errorZhihuAnswerMultiple": {"message": "Răspunsul Zhihu solicitat corespunde mai multor secțiuni ale paginii, așa că nu s-a salvat niciun PDF."},
-  "errorZhihuAnswerCollapsed": {"message": "Acest răspuns Zhihu este restrâns. Extindeți răspunsul complet înainte de a-l salva."},
-  "errorPageChanging": {"message": "Pagina s-a schimbat continuu în timpul pregătirii. Așteptați să se termine încărcarea și încercați din nou."},
-  "errorPageSizeLimit": {"message": "Pagina depășește limita sigură de dimensiune pentru pregătirea exportului PDF."},
-  "errorPreparationLimit": {"message": "Pagina nu a putut fi pregătită în limitele sigure ale exportului. Nu s-a salvat niciun PDF incomplet."},
-  "errorMeasureWebpage": {"message": "Chrome nu a putut măsura această pagină web."},
-  "errorWebpageTooLarge": {"message": "Această pagină web este prea lată pentru a fi exportată în siguranță ca PDF ($WIDTH$ × $HEIGHT$ CSS px). Lățimea maximă sigură a paginii în Chrome este de $LIMIT$ inci.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Aspectul paginii s-a schimbat din nou chiar înainte de imprimare. Așteptați să se încarce pagina și încercați din nou."},
-  "errorMissingPdfStream": {"message": "Chrome nu a returnat un flux PDF."},
-  "errorUnverifiedPageCount": {"message": "Chrome a returnat un PDF al cărui număr de pagini nu a putut fi verificat. Nu s-a salvat niciun fișier neverificat."},
-  "errorPdfIdentifierMissing": {"message": "Lipsește identificatorul PDF."},
-  "errorPreviewExpired": {"message": "Această previzualizare PDF a expirat. Generați-o din nou din pagina web."},
-  "settingsTitle": {"message": "Setări"},
-  "settingsBack": {"message": "Înapoi"},
-  "settingsLanguage": {"message": "Limbă:"},
-  "settingsAutomatic": {"message": "Automat"},
-  "settingsHeader": {"message": "Antet:"},
-  "settingsFooter": {"message": "Subsol:"},
-  "settingsNone": {"message": "Niciunul"},
-  "settingsUrl": {"message": "URL sursă"},
-  "settingsTime": {"message": "Oră"},
-  "settingsUrlTime": {"message": "URL sursă + oră"},
-  "settingsSaveFailed": {"message": "Setările nu au putut fi salvate. Încercați din nou."},
-  "optimizingPdf": {"message": "Se pregătește previzualizarea PDF…"},
-  "optimizationUnchanged": {"message": "Înălțimea paginii a fost păstrată neschimbată, pentru siguranță."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Extensie Chrome gratuită, open-source, care salvează pagini web ca PDF-uri căutabile, păstrând aspectul, imaginile și linkurile."
+  },
+  "popupPrompt": {
+    "message": "Alegeți cum să salvați această pagină"
+  },
+  "supportThisProject": {
+    "message": "Susțineți proiectul"
+  },
+  "rateThisExtension": {
+    "message": "Evaluați extensia"
+  },
+  "openWebsite": {
+    "message": "Accesați site-ul Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Salvați pagina întreagă"
+  },
+  "editBeforeSaving": {
+    "message": "Editați înainte de salvare"
+  },
+  "cancelExport": {
+    "message": "Anulați exportul"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Se pregătesc întrebarea Zhihu și răspunsul selectat…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Se pregătește un instantaneu al conținutului Zhihu încărcat…"
+  },
+  "preparingFullPage": {
+    "message": "Se pregătește pagina întreagă…"
+  },
+  "openingEditor": {
+    "message": "Se deschide editorul…"
+  },
+  "cancelingExport": {
+    "message": "Se anulează exportul…"
+  },
+  "previewTitle": {
+    "message": "Previzualizare PDF — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Nume fișier"
+  },
+  "downloadPdf": {
+    "message": "Descărcați PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Previzualizarea PDF-ului generat"
+  },
+  "editorUndo": {
+    "message": "Anulați"
+  },
+  "editorRedo": {
+    "message": "Refaceți"
+  },
+  "editorRestore": {
+    "message": "Restabiliți"
+  },
+  "editorRemovedCount": {
+    "message": "Eliminate: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Salvați PDF"
+  },
+  "editorExit": {
+    "message": "Ieșiți"
+  },
+  "editorRemoveTitle": {
+    "message": "Eliminați elementele nedorite"
+  },
+  "editorRemoveBody": {
+    "message": "Treceți cu mouse-ul peste orice secțiune și faceți clic pentru a o elimina. Puteți anula modificările înainte de salvare."
+  },
+  "gotIt": {
+    "message": "Am înțeles"
+  },
+  "preparing": {
+    "message": "Se pregătește…"
+  },
+  "canceling": {
+    "message": "Se anulează…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Instantaneu al conținutului încărcat"
+  },
+  "captureFullPage": {
+    "message": "Pagina întreagă"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Întrebarea Zhihu și răspunsul selectat"
+  },
+  "errorNoActiveTab": {
+    "message": "Nu există nicio filă activă."
+  },
+  "errorRestrictedPage": {
+    "message": "Pagina nu poate fi salvată, deoarece Chrome nu permite extensiilor să o acceseze."
+  },
+  "errorDebuggerBusy": {
+    "message": "Depanatorul Chrome este deja folosit pentru această filă. Închideți DevTools sau celălalt depanator și încercați din nou."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF-ul nu a putut fi generat."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF-ul nu a putut fi descărcat."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Un export rulează deja pentru această filă."
+  },
+  "errorExportRace": {
+    "message": "Un alt export a început primul pentru această filă."
+  },
+  "errorExportCanceled": {
+    "message": "Exportul a fost anulat."
+  },
+  "errorMissingDimensions": {
+    "message": "Pagina nu și-a returnat dimensiunile."
+  },
+  "errorCancelUnavailable": {
+    "message": "Exportul de anulat nu mai este disponibil."
+  },
+  "errorPreparationTimeout": {
+    "message": "Pagina nu a putut fi pregătită în limita sigură de timp pentru export. Nu s-a salvat niciun PDF incomplet."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Secțiunea întrebării Zhihu nu a putut fi identificată, așa că nu s-a salvat niciun PDF."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "S-a găsit mai mult de o secțiune de întrebare Zhihu, așa că nu s-a salvat niciun PDF."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Răspunsul Zhihu solicitat nu a putut fi identificat. Deschideți răspunsul complet și încercați din nou."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Răspunsul Zhihu solicitat corespunde mai multor secțiuni ale paginii, așa că nu s-a salvat niciun PDF."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Acest răspuns Zhihu este restrâns. Extindeți răspunsul complet înainte de a-l salva."
+  },
+  "errorPageChanging": {
+    "message": "Pagina s-a schimbat continuu în timpul pregătirii. Așteptați să se termine încărcarea și încercați din nou."
+  },
+  "errorPageSizeLimit": {
+    "message": "Pagina depășește limita sigură de dimensiune pentru pregătirea exportului PDF."
+  },
+  "errorPreparationLimit": {
+    "message": "Pagina nu a putut fi pregătită în limitele sigure ale exportului. Nu s-a salvat niciun PDF incomplet."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome nu a putut măsura această pagină web."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Această pagină web este prea lată pentru a fi exportată în siguranță ca PDF ($WIDTH$ × $HEIGHT$ CSS px). Lățimea maximă sigură a paginii în Chrome este de $LIMIT$ inci.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Aspectul paginii s-a schimbat din nou chiar înainte de imprimare. Așteptați să se încarce pagina și încercați din nou."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome nu a returnat un flux PDF."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome a returnat un PDF al cărui număr de pagini nu a putut fi verificat. Nu s-a salvat niciun fișier neverificat."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "Lipsește identificatorul PDF."
+  },
+  "errorPreviewExpired": {
+    "message": "Această previzualizare PDF a expirat. Generați-o din nou din pagina web."
+  },
+  "settingsTitle": {
+    "message": "Setări"
+  },
+  "settingsBack": {
+    "message": "Înapoi"
+  },
+  "settingsLanguage": {
+    "message": "Limbă:"
+  },
+  "settingsAutomatic": {
+    "message": "Automat"
+  },
+  "settingsHeader": {
+    "message": "Antet:"
+  },
+  "settingsFooter": {
+    "message": "Subsol:"
+  },
+  "settingsNone": {
+    "message": "Niciunul"
+  },
+  "settingsUrl": {
+    "message": "URL sursă"
+  },
+  "settingsTime": {
+    "message": "Oră"
+  },
+  "settingsUrlTime": {
+    "message": "URL sursă + oră"
+  },
+  "settingsSaveFailed": {
+    "message": "Setările nu au putut fi salvate. Încercați din nou."
+  },
+  "optimizingPdf": {
+    "message": "Se pregătește previzualizarea PDF…"
+  },
+  "optimizationUnchanged": {
+    "message": "Înălțimea paginii a fost păstrată neschimbată, pentru siguranță."
+  }
 }

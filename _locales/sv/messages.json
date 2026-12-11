@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Gratis Chrome-tillägg med öppen källkod som sparar webbsidor som sökbara PDF-filer och behåller layout, bilder och länkar."},
-  "popupSubtitle": {"message": "Sökbar PDF med så långa sidor som möjligt."},
-  "popupPrompt": {"message": "Välj hur sidan ska sparas"},
-  "supportThisProject": {"message": "Stöd projektet"},
-  "rateThisExtension": {"message": "Betygsätt tillägget"},
-  "openWebsite": {"message": "Besök webbplatsen för Save Web as PDF"},
-  "saveFullPage": {"message": "Spara hela sidan"},
-  "editBeforeSaving": {"message": "Redigera innan du sparar"},
-  "cancelExport": {"message": "Avbryt export"},
-  "preparingZhihuAnswer": {"message": "Förbereder Zhihu-frågan och det valda svaret…"},
-  "preparingZhihuSnapshot": {"message": "Förbereder en ögonblicksbild av inläst Zhihu-innehåll…"},
-  "preparingFullPage": {"message": "Förbereder hela sidan…"},
-  "openingEditor": {"message": "Öppnar redigeraren…"},
-  "cancelingExport": {"message": "Avbryter exporten…"},
-  "previewTitle": {"message": "PDF-förhandsvisning — Save Web as PDF"},
-  "filenameLabel": {"message": "Filnamn"},
-  "downloadPdf": {"message": "Ladda ned PDF"},
-  "loadingPreview": {"message": "Läser in förhandsvisning…"},
-  "generatedPdfPreview": {"message": "Förhandsvisning av skapad PDF"},
-  "editorUndo": {"message": "Ångra"},
-  "editorRedo": {"message": "Gör om"},
-  "editorRestore": {"message": "Återställ"},
-  "editorRemovedCount": {"message": "$COUNT$ borttagna", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Spara PDF"},
-  "editorExit": {"message": "Avsluta"},
-  "editorRemoveTitle": {"message": "Ta bort oönskade element"},
-  "editorRemoveBody": {"message": "Håll pekaren över ett avsnitt och klicka för att ta bort det. Du kan ångra ändringar innan du sparar."},
-  "gotIt": {"message": "Uppfattat"},
-  "preparing": {"message": "Förbereder…"},
-  "canceling": {"message": "Avbryter…"},
-  "captureLoadedSnapshot": {"message": "Ögonblicksbild av inläst innehåll"},
-  "captureFullPage": {"message": "Hela sidan"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu-fråga och valt svar"},
-  "errorNoActiveTab": {"message": "Det finns ingen aktiv flik."},
-  "errorRestrictedPage": {"message": "Sidan kan inte sparas eftersom Chrome inte ger tillägg åtkomst till den."},
-  "errorDebuggerBusy": {"message": "Chromes felsökare används redan för den här fliken. Stäng DevTools eller den andra felsökaren och försök igen."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF-filen kunde inte skapas."},
-  "errorDownloadFailed": {"message": "PDF-filen kunde inte laddas ned."},
-  "errorExportAlreadyRunning": {"message": "En export pågår redan för den här fliken."},
-  "errorExportRace": {"message": "En annan export startade först för den här fliken."},
-  "errorExportCanceled": {"message": "Exporten avbröts."},
-  "errorMissingDimensions": {"message": "Sidan returnerade inte sina mått."},
-  "errorCancelUnavailable": {"message": "Exporten som skulle avbrytas är inte längre tillgänglig."},
-  "errorPreparationTimeout": {"message": "Sidan kunde inte förberedas inom den säkra tidsgränsen för export. Ingen ofullständig PDF sparades."},
-  "errorZhihuQuestionMissing": {"message": "Zhihus frågeavsnitt kunde inte identifieras, så ingen PDF sparades."},
-  "errorZhihuQuestionMultiple": {"message": "Mer än ett frågeavsnitt på Zhihu hittades, så ingen PDF sparades."},
-  "errorZhihuAnswerMissing": {"message": "Det begärda Zhihu-svaret kunde inte identifieras. Öppna hela svaret och försök igen."},
-  "errorZhihuAnswerMultiple": {"message": "Det begärda Zhihu-svaret matchade mer än ett avsnitt på sidan, så ingen PDF sparades."},
-  "errorZhihuAnswerCollapsed": {"message": "Zhihu-svaret är hopfällt. Fäll ut hela svaret innan du sparar det."},
-  "errorPageChanging": {"message": "Sidan fortsatte att ändras under förberedelsen. Vänta tills den har lästs in och försök igen."},
-  "errorPageSizeLimit": {"message": "Sidan överskrider den säkra storleksgränsen för förberedelse av PDF-export."},
-  "errorPreparationLimit": {"message": "Sidan kunde inte förberedas inom de säkra exportgränserna. Ingen ofullständig PDF sparades."},
-  "errorMeasureWebpage": {"message": "Chrome kunde inte mäta webbsidan."},
-  "errorWebpageTooLarge": {"message": "Webbsidan är för bred för att exporteras säkert som PDF ($WIDTH$ × $HEIGHT$ CSS px). Chromes säkra maximala sidbredd är $LIMIT$ tum.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Sidlayouten ändrades igen precis före utskrift. Vänta tills sidan har lästs in och försök igen."},
-  "errorMissingPdfStream": {"message": "Chrome returnerade ingen PDF-ström."},
-  "errorUnverifiedPageCount": {"message": "Chrome returnerade en PDF vars sidantal inte kunde verifieras. Ingen overifierad fil sparades."},
-  "errorPdfIdentifierMissing": {"message": "PDF-identifieraren saknas."},
-  "errorPreviewExpired": {"message": "PDF-förhandsvisningen har gått ut. Skapa den igen från webbsidan."},
-  "settingsTitle": {"message": "Inställningar"},
-  "settingsBack": {"message": "Tillbaka"},
-  "settingsLanguage": {"message": "Språk:"},
-  "settingsAutomatic": {"message": "Automatiskt"},
-  "settingsHeader": {"message": "Sidhuvud:"},
-  "settingsFooter": {"message": "Sidfot:"},
-  "settingsNone": {"message": "Inget"},
-  "settingsUrl": {"message": "Käll-URL"},
-  "settingsTime": {"message": "Tid"},
-  "settingsUrlTime": {"message": "Käll-URL + tid"},
-  "settingsSaveFailed": {"message": "Inställningarna kunde inte sparas. Försök igen."},
-  "optimizingPdf": {"message": "Förbereder PDF-förhandsvisning…"},
-  "optimizationUnchanged": {"message": "Sidhöjden lämnades oförändrad av säkerhetsskäl."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Gratis Chrome-tillägg med öppen källkod som sparar webbsidor som sökbara PDF-filer och behåller layout, bilder och länkar."
+  },
+  "popupPrompt": {
+    "message": "Välj hur sidan ska sparas"
+  },
+  "supportThisProject": {
+    "message": "Stöd projektet"
+  },
+  "rateThisExtension": {
+    "message": "Betygsätt tillägget"
+  },
+  "openWebsite": {
+    "message": "Besök webbplatsen för Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Spara hela sidan"
+  },
+  "editBeforeSaving": {
+    "message": "Redigera innan du sparar"
+  },
+  "cancelExport": {
+    "message": "Avbryt export"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Förbereder Zhihu-frågan och det valda svaret…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Förbereder en ögonblicksbild av inläst Zhihu-innehåll…"
+  },
+  "preparingFullPage": {
+    "message": "Förbereder hela sidan…"
+  },
+  "openingEditor": {
+    "message": "Öppnar redigeraren…"
+  },
+  "cancelingExport": {
+    "message": "Avbryter exporten…"
+  },
+  "previewTitle": {
+    "message": "PDF-förhandsvisning — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Filnamn"
+  },
+  "downloadPdf": {
+    "message": "Ladda ned PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Förhandsvisning av skapad PDF"
+  },
+  "editorUndo": {
+    "message": "Ångra"
+  },
+  "editorRedo": {
+    "message": "Gör om"
+  },
+  "editorRestore": {
+    "message": "Återställ"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ borttagna",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Spara PDF"
+  },
+  "editorExit": {
+    "message": "Avsluta"
+  },
+  "editorRemoveTitle": {
+    "message": "Ta bort oönskade element"
+  },
+  "editorRemoveBody": {
+    "message": "Håll pekaren över ett avsnitt och klicka för att ta bort det. Du kan ångra ändringar innan du sparar."
+  },
+  "gotIt": {
+    "message": "Uppfattat"
+  },
+  "preparing": {
+    "message": "Förbereder…"
+  },
+  "canceling": {
+    "message": "Avbryter…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Ögonblicksbild av inläst innehåll"
+  },
+  "captureFullPage": {
+    "message": "Hela sidan"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu-fråga och valt svar"
+  },
+  "errorNoActiveTab": {
+    "message": "Det finns ingen aktiv flik."
+  },
+  "errorRestrictedPage": {
+    "message": "Sidan kan inte sparas eftersom Chrome inte ger tillägg åtkomst till den."
+  },
+  "errorDebuggerBusy": {
+    "message": "Chromes felsökare används redan för den här fliken. Stäng DevTools eller den andra felsökaren och försök igen."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF-filen kunde inte skapas."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF-filen kunde inte laddas ned."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "En export pågår redan för den här fliken."
+  },
+  "errorExportRace": {
+    "message": "En annan export startade först för den här fliken."
+  },
+  "errorExportCanceled": {
+    "message": "Exporten avbröts."
+  },
+  "errorMissingDimensions": {
+    "message": "Sidan returnerade inte sina mått."
+  },
+  "errorCancelUnavailable": {
+    "message": "Exporten som skulle avbrytas är inte längre tillgänglig."
+  },
+  "errorPreparationTimeout": {
+    "message": "Sidan kunde inte förberedas inom den säkra tidsgränsen för export. Ingen ofullständig PDF sparades."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Zhihus frågeavsnitt kunde inte identifieras, så ingen PDF sparades."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Mer än ett frågeavsnitt på Zhihu hittades, så ingen PDF sparades."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Det begärda Zhihu-svaret kunde inte identifieras. Öppna hela svaret och försök igen."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Det begärda Zhihu-svaret matchade mer än ett avsnitt på sidan, så ingen PDF sparades."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Zhihu-svaret är hopfällt. Fäll ut hela svaret innan du sparar det."
+  },
+  "errorPageChanging": {
+    "message": "Sidan fortsatte att ändras under förberedelsen. Vänta tills den har lästs in och försök igen."
+  },
+  "errorPageSizeLimit": {
+    "message": "Sidan överskrider den säkra storleksgränsen för förberedelse av PDF-export."
+  },
+  "errorPreparationLimit": {
+    "message": "Sidan kunde inte förberedas inom de säkra exportgränserna. Ingen ofullständig PDF sparades."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome kunde inte mäta webbsidan."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Webbsidan är för bred för att exporteras säkert som PDF ($WIDTH$ × $HEIGHT$ CSS px). Chromes säkra maximala sidbredd är $LIMIT$ tum.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Sidlayouten ändrades igen precis före utskrift. Vänta tills sidan har lästs in och försök igen."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome returnerade ingen PDF-ström."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome returnerade en PDF vars sidantal inte kunde verifieras. Ingen overifierad fil sparades."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "PDF-identifieraren saknas."
+  },
+  "errorPreviewExpired": {
+    "message": "PDF-förhandsvisningen har gått ut. Skapa den igen från webbsidan."
+  },
+  "settingsTitle": {
+    "message": "Inställningar"
+  },
+  "settingsBack": {
+    "message": "Tillbaka"
+  },
+  "settingsLanguage": {
+    "message": "Språk:"
+  },
+  "settingsAutomatic": {
+    "message": "Automatiskt"
+  },
+  "settingsHeader": {
+    "message": "Sidhuvud:"
+  },
+  "settingsFooter": {
+    "message": "Sidfot:"
+  },
+  "settingsNone": {
+    "message": "Inget"
+  },
+  "settingsUrl": {
+    "message": "Käll-URL"
+  },
+  "settingsTime": {
+    "message": "Tid"
+  },
+  "settingsUrlTime": {
+    "message": "Käll-URL + tid"
+  },
+  "settingsSaveFailed": {
+    "message": "Inställningarna kunde inte sparas. Försök igen."
+  },
+  "optimizingPdf": {
+    "message": "Förbereder PDF-förhandsvisning…"
+  },
+  "optimizationUnchanged": {
+    "message": "Sidhöjden lämnades oförändrad av säkerhetsskäl."
+  }
 }

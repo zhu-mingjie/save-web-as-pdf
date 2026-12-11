@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Tasuta avatud lähtekoodiga Chrome'i laiendus, mis salvestab veebilehed otsitava PDF-ina, säilitades paigutuse, pildid ja lingid."},
-  "popupSubtitle": {"message": "Otsitav PDF võimalikult pikkade lehtedega."},
-  "popupPrompt": {"message": "Valige, kuidas see leht salvestada"},
-  "supportThisProject": {"message": "Toeta projekti"},
-  "rateThisExtension": {"message": "Hinda laiendust"},
-  "openWebsite": {"message": "Ava Save Web as PDF veebisait"},
-  "saveFullPage": {"message": "Salvesta kogu leht"},
-  "editBeforeSaving": {"message": "Muuda enne salvestamist"},
-  "cancelExport": {"message": "Tühista eksport"},
-  "preparingZhihuAnswer": {"message": "Zhihu küsimuse ja valitud vastuse ettevalmistamine…"},
-  "preparingZhihuSnapshot": {"message": "Laaditud Zhihu sisu hetketõmmise ettevalmistamine…"},
-  "preparingFullPage": {"message": "Kogu lehe ettevalmistamine…"},
-  "openingEditor": {"message": "Redaktori avamine…"},
-  "cancelingExport": {"message": "Ekspordi tühistamine…"},
-  "previewTitle": {"message": "PDF-i eelvaade — Save Web as PDF"},
-  "filenameLabel": {"message": "Failinimi"},
-  "downloadPdf": {"message": "Laadi PDF alla"},
-  "loadingPreview": {"message": "Eelvaate laadimine…"},
-  "generatedPdfPreview": {"message": "Loodud PDF-i eelvaade"},
-  "editorUndo": {"message": "Võta tagasi"},
-  "editorRedo": {"message": "Tee uuesti"},
-  "editorRestore": {"message": "Taasta"},
-  "editorRemovedCount": {"message": "Eemaldatud: $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Salvesta PDF"},
-  "editorExit": {"message": "Välju"},
-  "editorRemoveTitle": {"message": "Eemaldage soovimatud elemendid"},
-  "editorRemoveBody": {"message": "Viige kursor mis tahes osa kohale ja klõpsake selle eemaldamiseks. Muudatused saab enne salvestamist tagasi võtta."},
-  "gotIt": {"message": "Selge"},
-  "preparing": {"message": "Ettevalmistamine…"},
-  "canceling": {"message": "Tühistamine…"},
-  "captureLoadedSnapshot": {"message": "Laaditud sisu hetketõmmis"},
-  "captureFullPage": {"message": "Kogu leht"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu küsimus ja valitud vastus"},
-  "errorNoActiveTab": {"message": "Aktiivset vahelehte pole."},
-  "errorRestrictedPage": {"message": "Seda lehte ei saa salvestada, sest Chrome ei luba laiendustel sellele juurde pääseda."},
-  "errorDebuggerBusy": {"message": "Chrome'i silur on selle vahelehe jaoks juba kasutusel. Sulgege DevTools või muu silur ja proovige uuesti."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF-i ei õnnestunud luua."},
-  "errorDownloadFailed": {"message": "PDF-i ei õnnestunud alla laadida."},
-  "errorExportAlreadyRunning": {"message": "Selle vahelehe eksport juba käib."},
-  "errorExportRace": {"message": "Selle vahelehe jaoks käivitati enne teine eksport."},
-  "errorExportCanceled": {"message": "Eksport tühistati."},
-  "errorMissingDimensions": {"message": "Leht ei tagastanud oma mõõtmeid."},
-  "errorCancelUnavailable": {"message": "Tühistatavat eksporti pole enam saadaval."},
-  "errorPreparationTimeout": {"message": "Lehte ei õnnestunud ekspordi ohutu ajapiirangu jooksul ette valmistada. Poolikut PDF-i ei salvestatud."},
-  "errorZhihuQuestionMissing": {"message": "Zhihu küsimuse jaotist ei õnnestunud tuvastada, seega PDF-i ei salvestatud."},
-  "errorZhihuQuestionMultiple": {"message": "Leiti rohkem kui üks Zhihu küsimuse jaotis, seega PDF-i ei salvestatud."},
-  "errorZhihuAnswerMissing": {"message": "Soovitud Zhihu vastust ei õnnestunud tuvastada. Avage kogu vastus ja proovige uuesti."},
-  "errorZhihuAnswerMultiple": {"message": "Soovitud Zhihu vastus sobis mitme lehe osaga, seega PDF-i ei salvestatud."},
-  "errorZhihuAnswerCollapsed": {"message": "See Zhihu vastus on ahendatud. Laiendage kogu vastus enne salvestamist."},
-  "errorPageChanging": {"message": "Leht muutus ettevalmistamise ajal pidevalt. Oodake, kuni see on laaditud, ja proovige uuesti."},
-  "errorPageSizeLimit": {"message": "Leht ületab PDF-i ekspordi ettevalmistamise ohutu suuruspiirangu."},
-  "errorPreparationLimit": {"message": "Lehte ei õnnestunud ekspordi ohutute piirangute piires ette valmistada. Poolikut PDF-i ei salvestatud."},
-  "errorMeasureWebpage": {"message": "Chrome ei suutnud seda veebilehte mõõta."},
-  "errorWebpageTooLarge": {"message": "See veebileht on PDF-ina ohutuks eksportimiseks liiga lai ($WIDTH$ × $HEIGHT$ CSS px). Chrome'i ohutu suurim lehe laius on $LIMIT$ tolli.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Lehe paigutus muutus vahetult enne printimist uuesti. Oodake, kuni leht on laaditud, ja proovige uuesti."},
-  "errorMissingPdfStream": {"message": "Chrome ei tagastanud PDF-voogu."},
-  "errorUnverifiedPageCount": {"message": "Chrome tagastas PDF-i, mille lehtede arvu ei õnnestunud kontrollida. Kontrollimata faili ei salvestatud."},
-  "errorPdfIdentifierMissing": {"message": "PDF-i identifikaator puudub."},
-  "errorPreviewExpired": {"message": "See PDF-i eelvaade on aegunud. Looge see veebilehelt uuesti."},
-  "settingsTitle": {"message": "Seaded"},
-  "settingsBack": {"message": "Tagasi"},
-  "settingsLanguage": {"message": "Keel:"},
-  "settingsAutomatic": {"message": "Automaatne"},
-  "settingsHeader": {"message": "Päis:"},
-  "settingsFooter": {"message": "Jalus:"},
-  "settingsNone": {"message": "Puudub"},
-  "settingsUrl": {"message": "Allika URL"},
-  "settingsTime": {"message": "Aeg"},
-  "settingsUrlTime": {"message": "Allika URL + aeg"},
-  "settingsSaveFailed": {"message": "Seadeid ei õnnestunud salvestada. Proovige uuesti."},
-  "optimizingPdf": {"message": "PDF-i eelvaate ettevalmistamine…"},
-  "optimizationUnchanged": {"message": "Lehe kõrgus jäeti ohutuse huvides muutmata."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Tasuta avatud lähtekoodiga Chrome'i laiendus, mis salvestab veebilehed otsitava PDF-ina, säilitades paigutuse, pildid ja lingid."
+  },
+  "popupPrompt": {
+    "message": "Valige, kuidas see leht salvestada"
+  },
+  "supportThisProject": {
+    "message": "Toeta projekti"
+  },
+  "rateThisExtension": {
+    "message": "Hinda laiendust"
+  },
+  "openWebsite": {
+    "message": "Ava Save Web as PDF veebisait"
+  },
+  "saveFullPage": {
+    "message": "Salvesta kogu leht"
+  },
+  "editBeforeSaving": {
+    "message": "Muuda enne salvestamist"
+  },
+  "cancelExport": {
+    "message": "Tühista eksport"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Zhihu küsimuse ja valitud vastuse ettevalmistamine…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Laaditud Zhihu sisu hetketõmmise ettevalmistamine…"
+  },
+  "preparingFullPage": {
+    "message": "Kogu lehe ettevalmistamine…"
+  },
+  "openingEditor": {
+    "message": "Redaktori avamine…"
+  },
+  "cancelingExport": {
+    "message": "Ekspordi tühistamine…"
+  },
+  "previewTitle": {
+    "message": "PDF-i eelvaade — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Failinimi"
+  },
+  "downloadPdf": {
+    "message": "Laadi PDF alla"
+  },
+  "generatedPdfPreview": {
+    "message": "Loodud PDF-i eelvaade"
+  },
+  "editorUndo": {
+    "message": "Võta tagasi"
+  },
+  "editorRedo": {
+    "message": "Tee uuesti"
+  },
+  "editorRestore": {
+    "message": "Taasta"
+  },
+  "editorRemovedCount": {
+    "message": "Eemaldatud: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Salvesta PDF"
+  },
+  "editorExit": {
+    "message": "Välju"
+  },
+  "editorRemoveTitle": {
+    "message": "Eemaldage soovimatud elemendid"
+  },
+  "editorRemoveBody": {
+    "message": "Viige kursor mis tahes osa kohale ja klõpsake selle eemaldamiseks. Muudatused saab enne salvestamist tagasi võtta."
+  },
+  "gotIt": {
+    "message": "Selge"
+  },
+  "preparing": {
+    "message": "Ettevalmistamine…"
+  },
+  "canceling": {
+    "message": "Tühistamine…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Laaditud sisu hetketõmmis"
+  },
+  "captureFullPage": {
+    "message": "Kogu leht"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu küsimus ja valitud vastus"
+  },
+  "errorNoActiveTab": {
+    "message": "Aktiivset vahelehte pole."
+  },
+  "errorRestrictedPage": {
+    "message": "Seda lehte ei saa salvestada, sest Chrome ei luba laiendustel sellele juurde pääseda."
+  },
+  "errorDebuggerBusy": {
+    "message": "Chrome'i silur on selle vahelehe jaoks juba kasutusel. Sulgege DevTools või muu silur ja proovige uuesti."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF-i ei õnnestunud luua."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF-i ei õnnestunud alla laadida."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Selle vahelehe eksport juba käib."
+  },
+  "errorExportRace": {
+    "message": "Selle vahelehe jaoks käivitati enne teine eksport."
+  },
+  "errorExportCanceled": {
+    "message": "Eksport tühistati."
+  },
+  "errorMissingDimensions": {
+    "message": "Leht ei tagastanud oma mõõtmeid."
+  },
+  "errorCancelUnavailable": {
+    "message": "Tühistatavat eksporti pole enam saadaval."
+  },
+  "errorPreparationTimeout": {
+    "message": "Lehte ei õnnestunud ekspordi ohutu ajapiirangu jooksul ette valmistada. Poolikut PDF-i ei salvestatud."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Zhihu küsimuse jaotist ei õnnestunud tuvastada, seega PDF-i ei salvestatud."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Leiti rohkem kui üks Zhihu küsimuse jaotis, seega PDF-i ei salvestatud."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Soovitud Zhihu vastust ei õnnestunud tuvastada. Avage kogu vastus ja proovige uuesti."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Soovitud Zhihu vastus sobis mitme lehe osaga, seega PDF-i ei salvestatud."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "See Zhihu vastus on ahendatud. Laiendage kogu vastus enne salvestamist."
+  },
+  "errorPageChanging": {
+    "message": "Leht muutus ettevalmistamise ajal pidevalt. Oodake, kuni see on laaditud, ja proovige uuesti."
+  },
+  "errorPageSizeLimit": {
+    "message": "Leht ületab PDF-i ekspordi ettevalmistamise ohutu suuruspiirangu."
+  },
+  "errorPreparationLimit": {
+    "message": "Lehte ei õnnestunud ekspordi ohutute piirangute piires ette valmistada. Poolikut PDF-i ei salvestatud."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome ei suutnud seda veebilehte mõõta."
+  },
+  "errorWebpageTooLarge": {
+    "message": "See veebileht on PDF-ina ohutuks eksportimiseks liiga lai ($WIDTH$ × $HEIGHT$ CSS px). Chrome'i ohutu suurim lehe laius on $LIMIT$ tolli.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Lehe paigutus muutus vahetult enne printimist uuesti. Oodake, kuni leht on laaditud, ja proovige uuesti."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome ei tagastanud PDF-voogu."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome tagastas PDF-i, mille lehtede arvu ei õnnestunud kontrollida. Kontrollimata faili ei salvestatud."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "PDF-i identifikaator puudub."
+  },
+  "errorPreviewExpired": {
+    "message": "See PDF-i eelvaade on aegunud. Looge see veebilehelt uuesti."
+  },
+  "settingsTitle": {
+    "message": "Seaded"
+  },
+  "settingsBack": {
+    "message": "Tagasi"
+  },
+  "settingsLanguage": {
+    "message": "Keel:"
+  },
+  "settingsAutomatic": {
+    "message": "Automaatne"
+  },
+  "settingsHeader": {
+    "message": "Päis:"
+  },
+  "settingsFooter": {
+    "message": "Jalus:"
+  },
+  "settingsNone": {
+    "message": "Puudub"
+  },
+  "settingsUrl": {
+    "message": "Allika URL"
+  },
+  "settingsTime": {
+    "message": "Aeg"
+  },
+  "settingsUrlTime": {
+    "message": "Allika URL + aeg"
+  },
+  "settingsSaveFailed": {
+    "message": "Seadeid ei õnnestunud salvestada. Proovige uuesti."
+  },
+  "optimizingPdf": {
+    "message": "PDF-i eelvaate ettevalmistamine…"
+  },
+  "optimizationUnchanged": {
+    "message": "Lehe kõrgus jäeti ohutuse huvides muutmata."
+  }
 }

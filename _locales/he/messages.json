@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "תוסף Chrome חינמי בקוד פתוח ששומר דפי אינטרנט כקובצי PDF ניתנים לחיפוש, תוך שמירה על הפריסה, התמונות והקישורים כשאפשר."},
-  "popupSubtitle": {"message": "PDF ניתן לחיפוש עם הדפים הארוכים ביותר האפשריים."},
-  "popupPrompt": {"message": "בחרו איך לשמור את הדף הזה"},
-  "supportThisProject": {"message": "תמיכה בפרויקט"},
-  "rateThisExtension": {"message": "דירוג התוסף"},
-  "openWebsite": {"message": "מעבר לאתר של Save Web as PDF"},
-  "saveFullPage": {"message": "שמירת הדף המלא"},
-  "editBeforeSaving": {"message": "עריכה לפני שמירה"},
-  "cancelExport": {"message": "ביטול הייצוא"},
-  "preparingZhihuAnswer": {"message": "מכינים את שאלת Zhihu ואת התשובה שנבחרה…"},
-  "preparingZhihuSnapshot": {"message": "מכינים תמונת מצב של התוכן שנטען כעת ב-Zhihu…"},
-  "preparingFullPage": {"message": "מכינים את הדף המלא…"},
-  "openingEditor": {"message": "פותחים את העורך…"},
-  "cancelingExport": {"message": "מבטלים את הייצוא…"},
-  "previewTitle": {"message": "תצוגה מקדימה של PDF — Save Web as PDF"},
-  "filenameLabel": {"message": "שם הקובץ"},
-  "downloadPdf": {"message": "הורדת PDF"},
-  "loadingPreview": {"message": "טוענים תצוגה מקדימה…"},
-  "generatedPdfPreview": {"message": "תצוגה מקדימה של ה-PDF שנוצר"},
-  "editorUndo": {"message": "ביטול"},
-  "editorRedo": {"message": "ביצוע חוזר"},
-  "editorRestore": {"message": "שחזור"},
-  "editorRemovedCount": {"message": "הוסרו $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "שמירת PDF"},
-  "editorExit": {"message": "יציאה"},
-  "editorRemoveTitle": {"message": "הסרת רכיבים לא רצויים"},
-  "editorRemoveBody": {"message": "העבירו את העכבר מעל אזור כלשהו ולחצו כדי להסיר אותו. אפשר לבטל את השינויים לפני השמירה."},
-  "gotIt": {"message": "הבנתי"},
-  "preparing": {"message": "בהכנה…"},
-  "canceling": {"message": "מבטלים…"},
-  "captureLoadedSnapshot": {"message": "תמונת מצב של התוכן שנטען"},
-  "captureFullPage": {"message": "הדף המלא"},
-  "captureZhihuQuestionAnswer": {"message": "שאלת Zhihu והתשובה שנבחרה"},
-  "errorNoActiveTab": {"message": "אין כרטיסייה פעילה."},
-  "errorRestrictedPage": {"message": "אי אפשר לשמור את הדף הזה כי Chrome לא מאפשר לתוספים לגשת אליו."},
-  "errorDebuggerBusy": {"message": "מנפה הבאגים של Chrome כבר בשימוש בכרטיסייה הזו. סגרו את DevTools או את מנפה הבאגים האחר ונסו שוב."},
-  "errorPdfCouldNotBeGenerated": {"message": "לא ניתן היה ליצור את ה-PDF."},
-  "errorDownloadFailed": {"message": "לא ניתן היה להוריד את ה-PDF."},
-  "errorExportAlreadyRunning": {"message": "כבר מתבצע ייצוא בכרטיסייה הזו."},
-  "errorExportRace": {"message": "ייצוא אחר התחיל קודם בכרטיסייה הזו."},
-  "errorExportCanceled": {"message": "הייצוא בוטל."},
-  "errorMissingDimensions": {"message": "הדף לא החזיר את מידותיו."},
-  "errorCancelUnavailable": {"message": "הייצוא שרציתם לבטל כבר לא זמין."},
-  "errorPreparationTimeout": {"message": "לא ניתן היה להכין את הדף בתוך מגבלת הזמן הבטוחה לייצוא. לא נשמר PDF חלקי."},
-  "errorZhihuQuestionMissing": {"message": "לא ניתן היה לזהות את אזור השאלה ב-Zhihu, ולכן לא נשמר PDF."},
-  "errorZhihuQuestionMultiple": {"message": "נמצא יותר מאזור שאלה אחד ב-Zhihu, ולכן לא נשמר PDF."},
-  "errorZhihuAnswerMissing": {"message": "לא ניתן היה לזהות את התשובה המבוקשת ב-Zhihu. פתחו את התשובה המלאה ונסו שוב."},
-  "errorZhihuAnswerMultiple": {"message": "התשובה המבוקשת ב-Zhihu תאמה יותר מאזור אחד בדף, ולכן לא נשמר PDF."},
-  "errorZhihuAnswerCollapsed": {"message": "התשובה הזו ב-Zhihu מכווצת. הרחיבו את התשובה המלאה לפני השמירה."},
-  "errorPageChanging": {"message": "הדף המשיך להשתנות במהלך ההכנה. המתינו עד שהטעינה תסתיים ונסו שוב."},
-  "errorPageSizeLimit": {"message": "הדף חורג ממגבלת הגודל הבטוחה להכנה לייצוא PDF."},
-  "errorPreparationLimit": {"message": "לא ניתן היה להכין את הדף בתוך מגבלת הייצוא הבטוחה. לא נשמר PDF חלקי."},
-  "errorMeasureWebpage": {"message": "Chrome לא הצליח למדוד את דף האינטרנט הזה."},
-  "errorWebpageTooLarge": {"message": "דף האינטרנט הזה רחב מכדי לייצא אותו בבטחה כ-PDF ‏($WIDTH$ × $HEIGHT$ CSS px). רוחב הדף המרבי הבטוח ב-Chrome הוא $LIMIT$ אינץ'.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "פריסת הדף השתנתה שוב ממש לפני ההדפסה. המתינו עד שטעינת הדף תסתיים ונסו שוב."},
-  "errorMissingPdfStream": {"message": "Chrome לא החזיר זרם PDF."},
-  "errorUnverifiedPageCount": {"message": "Chrome החזיר PDF שלא ניתן היה לאמת את מספר הדפים שלו. לא נשמר קובץ שלא אומת."},
-  "errorPdfIdentifierMissing": {"message": "מזהה ה-PDF חסר."},
-  "errorPreviewExpired": {"message": "התוקף של התצוגה המקדימה של ה-PDF פג. צרו אותה שוב מדף האינטרנט."},
-  "settingsTitle": {"message": "הגדרות"},
-  "settingsBack": {"message": "חזרה"},
-  "settingsLanguage": {"message": "שפה:"},
-  "settingsAutomatic": {"message": "אוטומטי"},
-  "settingsHeader": {"message": "כותרת עליונה:"},
-  "settingsFooter": {"message": "כותרת תחתונה:"},
-  "settingsNone": {"message": "ללא"},
-  "settingsUrl": {"message": "כתובת המקור"},
-  "settingsTime": {"message": "שעה"},
-  "settingsUrlTime": {"message": "כתובת המקור + שעה"},
-  "settingsSaveFailed": {"message": "לא ניתן היה לשמור את ההגדרות. נסו שוב."},
-  "optimizingPdf": {"message": "מכינים תצוגה מקדימה של ה-PDF…"},
-  "optimizationUnchanged": {"message": "גובה הדף נשמר ללא שינוי כדי להגן על התוכן."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "תוסף Chrome חינמי בקוד פתוח ששומר דפי אינטרנט כקובצי PDF ניתנים לחיפוש, תוך שמירה על הפריסה, התמונות והקישורים כשאפשר."
+  },
+  "popupPrompt": {
+    "message": "בחרו איך לשמור את הדף הזה"
+  },
+  "supportThisProject": {
+    "message": "תמיכה בפרויקט"
+  },
+  "rateThisExtension": {
+    "message": "דירוג התוסף"
+  },
+  "openWebsite": {
+    "message": "מעבר לאתר של Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "שמירת הדף המלא"
+  },
+  "editBeforeSaving": {
+    "message": "עריכה לפני שמירה"
+  },
+  "cancelExport": {
+    "message": "ביטול הייצוא"
+  },
+  "preparingZhihuAnswer": {
+    "message": "מכינים את שאלת Zhihu ואת התשובה שנבחרה…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "מכינים תמונת מצב של התוכן שנטען כעת ב-Zhihu…"
+  },
+  "preparingFullPage": {
+    "message": "מכינים את הדף המלא…"
+  },
+  "openingEditor": {
+    "message": "פותחים את העורך…"
+  },
+  "cancelingExport": {
+    "message": "מבטלים את הייצוא…"
+  },
+  "previewTitle": {
+    "message": "תצוגה מקדימה של PDF — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "שם הקובץ"
+  },
+  "downloadPdf": {
+    "message": "הורדת PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "תצוגה מקדימה של ה-PDF שנוצר"
+  },
+  "editorUndo": {
+    "message": "ביטול"
+  },
+  "editorRedo": {
+    "message": "ביצוע חוזר"
+  },
+  "editorRestore": {
+    "message": "שחזור"
+  },
+  "editorRemovedCount": {
+    "message": "הוסרו $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "שמירת PDF"
+  },
+  "editorExit": {
+    "message": "יציאה"
+  },
+  "editorRemoveTitle": {
+    "message": "הסרת רכיבים לא רצויים"
+  },
+  "editorRemoveBody": {
+    "message": "העבירו את העכבר מעל אזור כלשהו ולחצו כדי להסיר אותו. אפשר לבטל את השינויים לפני השמירה."
+  },
+  "gotIt": {
+    "message": "הבנתי"
+  },
+  "preparing": {
+    "message": "בהכנה…"
+  },
+  "canceling": {
+    "message": "מבטלים…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "תמונת מצב של התוכן שנטען"
+  },
+  "captureFullPage": {
+    "message": "הדף המלא"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "שאלת Zhihu והתשובה שנבחרה"
+  },
+  "errorNoActiveTab": {
+    "message": "אין כרטיסייה פעילה."
+  },
+  "errorRestrictedPage": {
+    "message": "אי אפשר לשמור את הדף הזה כי Chrome לא מאפשר לתוספים לגשת אליו."
+  },
+  "errorDebuggerBusy": {
+    "message": "מנפה הבאגים של Chrome כבר בשימוש בכרטיסייה הזו. סגרו את DevTools או את מנפה הבאגים האחר ונסו שוב."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "לא ניתן היה ליצור את ה-PDF."
+  },
+  "errorDownloadFailed": {
+    "message": "לא ניתן היה להוריד את ה-PDF."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "כבר מתבצע ייצוא בכרטיסייה הזו."
+  },
+  "errorExportRace": {
+    "message": "ייצוא אחר התחיל קודם בכרטיסייה הזו."
+  },
+  "errorExportCanceled": {
+    "message": "הייצוא בוטל."
+  },
+  "errorMissingDimensions": {
+    "message": "הדף לא החזיר את מידותיו."
+  },
+  "errorCancelUnavailable": {
+    "message": "הייצוא שרציתם לבטל כבר לא זמין."
+  },
+  "errorPreparationTimeout": {
+    "message": "לא ניתן היה להכין את הדף בתוך מגבלת הזמן הבטוחה לייצוא. לא נשמר PDF חלקי."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "לא ניתן היה לזהות את אזור השאלה ב-Zhihu, ולכן לא נשמר PDF."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "נמצא יותר מאזור שאלה אחד ב-Zhihu, ולכן לא נשמר PDF."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "לא ניתן היה לזהות את התשובה המבוקשת ב-Zhihu. פתחו את התשובה המלאה ונסו שוב."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "התשובה המבוקשת ב-Zhihu תאמה יותר מאזור אחד בדף, ולכן לא נשמר PDF."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "התשובה הזו ב-Zhihu מכווצת. הרחיבו את התשובה המלאה לפני השמירה."
+  },
+  "errorPageChanging": {
+    "message": "הדף המשיך להשתנות במהלך ההכנה. המתינו עד שהטעינה תסתיים ונסו שוב."
+  },
+  "errorPageSizeLimit": {
+    "message": "הדף חורג ממגבלת הגודל הבטוחה להכנה לייצוא PDF."
+  },
+  "errorPreparationLimit": {
+    "message": "לא ניתן היה להכין את הדף בתוך מגבלת הייצוא הבטוחה. לא נשמר PDF חלקי."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome לא הצליח למדוד את דף האינטרנט הזה."
+  },
+  "errorWebpageTooLarge": {
+    "message": "דף האינטרנט הזה רחב מכדי לייצא אותו בבטחה כ-PDF ‏($WIDTH$ × $HEIGHT$ CSS px). רוחב הדף המרבי הבטוח ב-Chrome הוא $LIMIT$ אינץ'.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "פריסת הדף השתנתה שוב ממש לפני ההדפסה. המתינו עד שטעינת הדף תסתיים ונסו שוב."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome לא החזיר זרם PDF."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome החזיר PDF שלא ניתן היה לאמת את מספר הדפים שלו. לא נשמר קובץ שלא אומת."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "מזהה ה-PDF חסר."
+  },
+  "errorPreviewExpired": {
+    "message": "התוקף של התצוגה המקדימה של ה-PDF פג. צרו אותה שוב מדף האינטרנט."
+  },
+  "settingsTitle": {
+    "message": "הגדרות"
+  },
+  "settingsBack": {
+    "message": "חזרה"
+  },
+  "settingsLanguage": {
+    "message": "שפה:"
+  },
+  "settingsAutomatic": {
+    "message": "אוטומטי"
+  },
+  "settingsHeader": {
+    "message": "כותרת עליונה:"
+  },
+  "settingsFooter": {
+    "message": "כותרת תחתונה:"
+  },
+  "settingsNone": {
+    "message": "ללא"
+  },
+  "settingsUrl": {
+    "message": "כתובת המקור"
+  },
+  "settingsTime": {
+    "message": "שעה"
+  },
+  "settingsUrlTime": {
+    "message": "כתובת המקור + שעה"
+  },
+  "settingsSaveFailed": {
+    "message": "לא ניתן היה לשמור את ההגדרות. נסו שוב."
+  },
+  "optimizingPdf": {
+    "message": "מכינים תצוגה מקדימה של ה-PDF…"
+  },
+  "optimizationUnchanged": {
+    "message": "גובה הדף נשמר ללא שינוי כדי להגן על התוכן."
+  }
 }

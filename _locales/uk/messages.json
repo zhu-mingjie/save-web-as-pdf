@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Безкоштовне розширення Chrome з відкритим кодом: зберігає вебсторінки в PDF з пошуком, зберігаючи макет, зображення й посилання."},
-  "popupSubtitle": {"message": "PDF з пошуком і максимально довгими сторінками."},
-  "popupPrompt": {"message": "Виберіть, як зберегти цю сторінку"},
-  "supportThisProject": {"message": "Підтримати проєкт"},
-  "rateThisExtension": {"message": "Оцінити розширення"},
-  "openWebsite": {"message": "Відкрити сайт Save Web as PDF"},
-  "saveFullPage": {"message": "Зберегти всю сторінку"},
-  "editBeforeSaving": {"message": "Редагувати перед збереженням"},
-  "cancelExport": {"message": "Скасувати експорт"},
-  "preparingZhihuAnswer": {"message": "Підготовка питання Zhihu та вибраної відповіді…"},
-  "preparingZhihuSnapshot": {"message": "Підготовка знімка завантаженого вмісту Zhihu…"},
-  "preparingFullPage": {"message": "Підготовка всієї сторінки…"},
-  "openingEditor": {"message": "Відкриття редактора…"},
-  "cancelingExport": {"message": "Скасування експорту…"},
-  "previewTitle": {"message": "Попередній перегляд PDF — Save Web as PDF"},
-  "filenameLabel": {"message": "Назва файлу"},
-  "downloadPdf": {"message": "Завантажити PDF"},
-  "loadingPreview": {"message": "Завантаження попереднього перегляду…"},
-  "generatedPdfPreview": {"message": "Попередній перегляд створеного PDF"},
-  "editorUndo": {"message": "Скасувати"},
-  "editorRedo": {"message": "Повторити"},
-  "editorRestore": {"message": "Відновити"},
-  "editorRemovedCount": {"message": "Вилучено: $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Зберегти PDF"},
-  "editorExit": {"message": "Вийти"},
-  "editorRemoveTitle": {"message": "Вилучіть непотрібні елементи"},
-  "editorRemoveBody": {"message": "Наведіть вказівник на будь-який блок і клацніть, щоб вилучити його. Зміни можна скасувати до збереження."},
-  "gotIt": {"message": "Зрозуміло"},
-  "preparing": {"message": "Підготовка…"},
-  "canceling": {"message": "Скасування…"},
-  "captureLoadedSnapshot": {"message": "Знімок завантаженого вмісту"},
-  "captureFullPage": {"message": "Уся сторінка"},
-  "captureZhihuQuestionAnswer": {"message": "Питання Zhihu та вибрана відповідь"},
-  "errorNoActiveTab": {"message": "Немає активної вкладки."},
-  "errorRestrictedPage": {"message": "Цю сторінку не можна зберегти: Chrome не дозволяє розширенням доступ до неї."},
-  "errorDebuggerBusy": {"message": "Налагоджувач Chrome уже використовується для цієї вкладки. Закрийте DevTools або інший налагоджувач і повторіть спробу."},
-  "errorPdfCouldNotBeGenerated": {"message": "Не вдалося створити PDF."},
-  "errorDownloadFailed": {"message": "Не вдалося завантажити PDF."},
-  "errorExportAlreadyRunning": {"message": "Для цієї вкладки вже виконується експорт."},
-  "errorExportRace": {"message": "Для цієї вкладки раніше запущено інший експорт."},
-  "errorExportCanceled": {"message": "Експорт скасовано."},
-  "errorMissingDimensions": {"message": "Сторінка не повідомила свої розміри."},
-  "errorCancelUnavailable": {"message": "Експорт, який потрібно скасувати, більше не доступний."},
-  "errorPreparationTimeout": {"message": "Не вдалося підготувати сторінку в безпечний час експорту. Неповний PDF не збережено."},
-  "errorZhihuQuestionMissing": {"message": "Не вдалося визначити розділ питання Zhihu, тому PDF не збережено."},
-  "errorZhihuQuestionMultiple": {"message": "Знайдено кілька розділів питання Zhihu, тому PDF не збережено."},
-  "errorZhihuAnswerMissing": {"message": "Не вдалося визначити потрібну відповідь Zhihu. Відкрийте відповідь повністю й повторіть спробу."},
-  "errorZhihuAnswerMultiple": {"message": "Потрібній відповіді Zhihu відповідає кілька розділів сторінки, тому PDF не збережено."},
-  "errorZhihuAnswerCollapsed": {"message": "Цю відповідь Zhihu згорнуто. Розгорніть відповідь повністю перед збереженням."},
-  "errorPageChanging": {"message": "Сторінка продовжувала змінюватися під час підготовки. Дочекайтеся завершення завантаження й повторіть спробу."},
-  "errorPageSizeLimit": {"message": "Сторінка перевищує безпечний розмір для підготовки до експорту в PDF."},
-  "errorPreparationLimit": {"message": "Не вдалося підготувати сторінку в безпечних межах експорту. Неповний PDF не збережено."},
-  "errorMeasureWebpage": {"message": "Chrome не вдалося виміряти цю вебсторінку."},
-  "errorWebpageTooLarge": {"message": "Ця вебсторінка надто широка для безпечного експорту в PDF ($WIDTH$ × $HEIGHT$ CSS px). Безпечна максимальна ширина сторінки в Chrome — $LIMIT$ дюймів.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Макет сторінки знову змінився безпосередньо перед друком. Дочекайтеся завершення завантаження сторінки й повторіть спробу."},
-  "errorMissingPdfStream": {"message": "Chrome не повернув потік PDF."},
-  "errorUnverifiedPageCount": {"message": "Chrome повернув PDF, кількість сторінок якого не вдалося перевірити. Неперевірений файл не збережено."},
-  "errorPdfIdentifierMissing": {"message": "Відсутній ідентифікатор PDF."},
-  "errorPreviewExpired": {"message": "Термін дії попереднього перегляду PDF минув. Створіть його знову на вебсторінці."},
-  "settingsTitle": {"message": "Налаштування"},
-  "settingsBack": {"message": "Назад"},
-  "settingsLanguage": {"message": "Мова:"},
-  "settingsAutomatic": {"message": "Автоматично"},
-  "settingsHeader": {"message": "Верхній колонтитул:"},
-  "settingsFooter": {"message": "Нижній колонтитул:"},
-  "settingsNone": {"message": "Немає"},
-  "settingsUrl": {"message": "URL джерела"},
-  "settingsTime": {"message": "Час"},
-  "settingsUrlTime": {"message": "URL джерела + час"},
-  "settingsSaveFailed": {"message": "Не вдалося зберегти налаштування. Повторіть спробу."},
-  "optimizingPdf": {"message": "Підготовка попереднього перегляду PDF…"},
-  "optimizationUnchanged": {"message": "Висоту сторінки залишено без змін для надійності."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Безкоштовне розширення Chrome з відкритим кодом: зберігає вебсторінки в PDF з пошуком, зберігаючи макет, зображення й посилання."
+  },
+  "popupPrompt": {
+    "message": "Виберіть, як зберегти цю сторінку"
+  },
+  "supportThisProject": {
+    "message": "Підтримати проєкт"
+  },
+  "rateThisExtension": {
+    "message": "Оцінити розширення"
+  },
+  "openWebsite": {
+    "message": "Відкрити сайт Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Зберегти всю сторінку"
+  },
+  "editBeforeSaving": {
+    "message": "Редагувати перед збереженням"
+  },
+  "cancelExport": {
+    "message": "Скасувати експорт"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Підготовка питання Zhihu та вибраної відповіді…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Підготовка знімка завантаженого вмісту Zhihu…"
+  },
+  "preparingFullPage": {
+    "message": "Підготовка всієї сторінки…"
+  },
+  "openingEditor": {
+    "message": "Відкриття редактора…"
+  },
+  "cancelingExport": {
+    "message": "Скасування експорту…"
+  },
+  "previewTitle": {
+    "message": "Попередній перегляд PDF — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Назва файлу"
+  },
+  "downloadPdf": {
+    "message": "Завантажити PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Попередній перегляд створеного PDF"
+  },
+  "editorUndo": {
+    "message": "Скасувати"
+  },
+  "editorRedo": {
+    "message": "Повторити"
+  },
+  "editorRestore": {
+    "message": "Відновити"
+  },
+  "editorRemovedCount": {
+    "message": "Вилучено: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Зберегти PDF"
+  },
+  "editorExit": {
+    "message": "Вийти"
+  },
+  "editorRemoveTitle": {
+    "message": "Вилучіть непотрібні елементи"
+  },
+  "editorRemoveBody": {
+    "message": "Наведіть вказівник на будь-який блок і клацніть, щоб вилучити його. Зміни можна скасувати до збереження."
+  },
+  "gotIt": {
+    "message": "Зрозуміло"
+  },
+  "preparing": {
+    "message": "Підготовка…"
+  },
+  "canceling": {
+    "message": "Скасування…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Знімок завантаженого вмісту"
+  },
+  "captureFullPage": {
+    "message": "Уся сторінка"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Питання Zhihu та вибрана відповідь"
+  },
+  "errorNoActiveTab": {
+    "message": "Немає активної вкладки."
+  },
+  "errorRestrictedPage": {
+    "message": "Цю сторінку не можна зберегти: Chrome не дозволяє розширенням доступ до неї."
+  },
+  "errorDebuggerBusy": {
+    "message": "Налагоджувач Chrome уже використовується для цієї вкладки. Закрийте DevTools або інший налагоджувач і повторіть спробу."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "Не вдалося створити PDF."
+  },
+  "errorDownloadFailed": {
+    "message": "Не вдалося завантажити PDF."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Для цієї вкладки вже виконується експорт."
+  },
+  "errorExportRace": {
+    "message": "Для цієї вкладки раніше запущено інший експорт."
+  },
+  "errorExportCanceled": {
+    "message": "Експорт скасовано."
+  },
+  "errorMissingDimensions": {
+    "message": "Сторінка не повідомила свої розміри."
+  },
+  "errorCancelUnavailable": {
+    "message": "Експорт, який потрібно скасувати, більше не доступний."
+  },
+  "errorPreparationTimeout": {
+    "message": "Не вдалося підготувати сторінку в безпечний час експорту. Неповний PDF не збережено."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Не вдалося визначити розділ питання Zhihu, тому PDF не збережено."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Знайдено кілька розділів питання Zhihu, тому PDF не збережено."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Не вдалося визначити потрібну відповідь Zhihu. Відкрийте відповідь повністю й повторіть спробу."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Потрібній відповіді Zhihu відповідає кілька розділів сторінки, тому PDF не збережено."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Цю відповідь Zhihu згорнуто. Розгорніть відповідь повністю перед збереженням."
+  },
+  "errorPageChanging": {
+    "message": "Сторінка продовжувала змінюватися під час підготовки. Дочекайтеся завершення завантаження й повторіть спробу."
+  },
+  "errorPageSizeLimit": {
+    "message": "Сторінка перевищує безпечний розмір для підготовки до експорту в PDF."
+  },
+  "errorPreparationLimit": {
+    "message": "Не вдалося підготувати сторінку в безпечних межах експорту. Неповний PDF не збережено."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome не вдалося виміряти цю вебсторінку."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Ця вебсторінка надто широка для безпечного експорту в PDF ($WIDTH$ × $HEIGHT$ CSS px). Безпечна максимальна ширина сторінки в Chrome — $LIMIT$ дюймів.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Макет сторінки знову змінився безпосередньо перед друком. Дочекайтеся завершення завантаження сторінки й повторіть спробу."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome не повернув потік PDF."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome повернув PDF, кількість сторінок якого не вдалося перевірити. Неперевірений файл не збережено."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "Відсутній ідентифікатор PDF."
+  },
+  "errorPreviewExpired": {
+    "message": "Термін дії попереднього перегляду PDF минув. Створіть його знову на вебсторінці."
+  },
+  "settingsTitle": {
+    "message": "Налаштування"
+  },
+  "settingsBack": {
+    "message": "Назад"
+  },
+  "settingsLanguage": {
+    "message": "Мова:"
+  },
+  "settingsAutomatic": {
+    "message": "Автоматично"
+  },
+  "settingsHeader": {
+    "message": "Верхній колонтитул:"
+  },
+  "settingsFooter": {
+    "message": "Нижній колонтитул:"
+  },
+  "settingsNone": {
+    "message": "Немає"
+  },
+  "settingsUrl": {
+    "message": "URL джерела"
+  },
+  "settingsTime": {
+    "message": "Час"
+  },
+  "settingsUrlTime": {
+    "message": "URL джерела + час"
+  },
+  "settingsSaveFailed": {
+    "message": "Не вдалося зберегти налаштування. Повторіть спробу."
+  },
+  "optimizingPdf": {
+    "message": "Підготовка попереднього перегляду PDF…"
+  },
+  "optimizationUnchanged": {
+    "message": "Висоту сторінки залишено без змін для надійності."
+  }
 }

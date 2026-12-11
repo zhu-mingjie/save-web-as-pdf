@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Extensió de Chrome gratuïta i de codi obert que desa pàgines web com a PDF cercables, amb el disseny, les imatges i els enllaços."},
-  "popupSubtitle": {"message": "PDF cercable amb les pàgines tan llargues com sigui possible."},
-  "popupPrompt": {"message": "Trieu com voleu desar aquesta pàgina"},
-  "supportThisProject": {"message": "Doneu suport al projecte"},
-  "rateThisExtension": {"message": "Valoreu aquesta extensió"},
-  "openWebsite": {"message": "Visiteu el lloc web de Save Web as PDF"},
-  "saveFullPage": {"message": "Desa la pàgina sencera"},
-  "editBeforeSaving": {"message": "Edita abans de desar"},
-  "cancelExport": {"message": "Cancel·la l'exportació"},
-  "preparingZhihuAnswer": {"message": "S'estan preparant la pregunta de Zhihu i la resposta seleccionada…"},
-  "preparingZhihuSnapshot": {"message": "S'està preparant una instantània del contingut de Zhihu carregat…"},
-  "preparingFullPage": {"message": "S'està preparant la pàgina sencera…"},
-  "openingEditor": {"message": "S'està obrint l'editor…"},
-  "cancelingExport": {"message": "S'està cancel·lant l'exportació…"},
-  "previewTitle": {"message": "Visualització prèvia del PDF — Save Web as PDF"},
-  "filenameLabel": {"message": "Nom del fitxer"},
-  "downloadPdf": {"message": "Baixa el PDF"},
-  "loadingPreview": {"message": "S'està carregant la visualització prèvia…"},
-  "generatedPdfPreview": {"message": "Visualització prèvia del PDF generat"},
-  "editorUndo": {"message": "Desfés"},
-  "editorRedo": {"message": "Refés"},
-  "editorRestore": {"message": "Restaura"},
-  "editorRemovedCount": {"message": "Eliminats: $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Desa el PDF"},
-  "editorExit": {"message": "Surt"},
-  "editorRemoveTitle": {"message": "Elimineu els elements no desitjats"},
-  "editorRemoveBody": {"message": "Passeu el ratolí per sobre de qualsevol secció i feu-hi clic per eliminar-la. Podeu desfer els canvis abans de desar."},
-  "gotIt": {"message": "Entesos"},
-  "preparing": {"message": "S'està preparant…"},
-  "canceling": {"message": "S'està cancel·lant…"},
-  "captureLoadedSnapshot": {"message": "Instantània del contingut carregat"},
-  "captureFullPage": {"message": "Pàgina sencera"},
-  "captureZhihuQuestionAnswer": {"message": "Pregunta de Zhihu i resposta seleccionada"},
-  "errorNoActiveTab": {"message": "No hi ha cap pestanya activa."},
-  "errorRestrictedPage": {"message": "No es pot desar aquesta pàgina perquè Chrome no permet que les extensions hi accedeixin."},
-  "errorDebuggerBusy": {"message": "El depurador de Chrome ja s'està utilitzant en aquesta pestanya. Tanqueu DevTools o l'altre depurador i torneu-ho a provar."},
-  "errorPdfCouldNotBeGenerated": {"message": "No s'ha pogut generar el PDF."},
-  "errorDownloadFailed": {"message": "No s'ha pogut baixar el PDF."},
-  "errorExportAlreadyRunning": {"message": "Ja hi ha una exportació en curs en aquesta pestanya."},
-  "errorExportRace": {"message": "Primer s'ha iniciat una altra exportació en aquesta pestanya."},
-  "errorExportCanceled": {"message": "S'ha cancel·lat l'exportació."},
-  "errorMissingDimensions": {"message": "La pàgina no ha retornat les seves dimensions."},
-  "errorCancelUnavailable": {"message": "L'exportació que s'havia de cancel·lar ja no està disponible."},
-  "errorPreparationTimeout": {"message": "No s'ha pogut preparar la pàgina dins del límit de temps segur d'exportació. No s'ha desat cap PDF incomplet."},
-  "errorZhihuQuestionMissing": {"message": "No s'ha pogut identificar la secció de la pregunta de Zhihu, així que no s'ha desat cap PDF."},
-  "errorZhihuQuestionMultiple": {"message": "S'ha trobat més d'una secció de pregunta de Zhihu, així que no s'ha desat cap PDF."},
-  "errorZhihuAnswerMissing": {"message": "No s'ha pogut identificar la resposta de Zhihu sol·licitada. Obriu la resposta completa i torneu-ho a provar."},
-  "errorZhihuAnswerMultiple": {"message": "La resposta de Zhihu sol·licitada coincideix amb més d'una secció de la pàgina, així que no s'ha desat cap PDF."},
-  "errorZhihuAnswerCollapsed": {"message": "Aquesta resposta de Zhihu està replegada. Desplegueu la resposta completa abans de desar-la."},
-  "errorPageChanging": {"message": "La pàgina ha continuat canviant durant la preparació. Espereu que acabi de carregar-se i torneu-ho a provar."},
-  "errorPageSizeLimit": {"message": "La pàgina supera el límit de mida segur per preparar l'exportació a PDF."},
-  "errorPreparationLimit": {"message": "No s'ha pogut preparar la pàgina dins dels límits segurs d'exportació. No s'ha desat cap PDF incomplet."},
-  "errorMeasureWebpage": {"message": "Chrome no ha pogut mesurar aquesta pàgina web."},
-  "errorWebpageTooLarge": {"message": "Aquesta pàgina web és massa ampla per exportar-la amb seguretat com a PDF ($WIDTH$ × $HEIGHT$ CSS px). L'amplada màxima segura de pàgina de Chrome és de $LIMIT$ polzades.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "El disseny de la pàgina ha tornat a canviar just abans d'imprimir. Espereu que la pàgina acabi de carregar-se i torneu-ho a provar."},
-  "errorMissingPdfStream": {"message": "Chrome no ha retornat cap flux de PDF."},
-  "errorUnverifiedPageCount": {"message": "Chrome ha retornat un PDF el nombre de pàgines del qual no s'ha pogut verificar. No s'ha desat cap fitxer sense verificar."},
-  "errorPdfIdentifierMissing": {"message": "Falta l'identificador del PDF."},
-  "errorPreviewExpired": {"message": "Aquesta visualització prèvia del PDF ha caducat. Torneu-la a generar des de la pàgina web."},
-  "settingsTitle": {"message": "Configuració"},
-  "settingsBack": {"message": "Enrere"},
-  "settingsLanguage": {"message": "Idioma:"},
-  "settingsAutomatic": {"message": "Automàtic"},
-  "settingsHeader": {"message": "Capçalera:"},
-  "settingsFooter": {"message": "Peu de pàgina:"},
-  "settingsNone": {"message": "Cap"},
-  "settingsUrl": {"message": "URL d'origen"},
-  "settingsTime": {"message": "Hora"},
-  "settingsUrlTime": {"message": "URL d'origen + hora"},
-  "settingsSaveFailed": {"message": "No s'ha pogut desar la configuració. Torneu-ho a provar."},
-  "optimizingPdf": {"message": "S'està preparant la visualització prèvia del PDF…"},
-  "optimizationUnchanged": {"message": "S'ha mantingut l'alçada de la pàgina per seguretat."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Extensió de Chrome gratuïta i de codi obert que desa pàgines web com a PDF cercables, amb el disseny, les imatges i els enllaços."
+  },
+  "popupPrompt": {
+    "message": "Trieu com voleu desar aquesta pàgina"
+  },
+  "supportThisProject": {
+    "message": "Doneu suport al projecte"
+  },
+  "rateThisExtension": {
+    "message": "Valoreu aquesta extensió"
+  },
+  "openWebsite": {
+    "message": "Visiteu el lloc web de Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Desa la pàgina sencera"
+  },
+  "editBeforeSaving": {
+    "message": "Edita abans de desar"
+  },
+  "cancelExport": {
+    "message": "Cancel·la l'exportació"
+  },
+  "preparingZhihuAnswer": {
+    "message": "S'estan preparant la pregunta de Zhihu i la resposta seleccionada…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "S'està preparant una instantània del contingut de Zhihu carregat…"
+  },
+  "preparingFullPage": {
+    "message": "S'està preparant la pàgina sencera…"
+  },
+  "openingEditor": {
+    "message": "S'està obrint l'editor…"
+  },
+  "cancelingExport": {
+    "message": "S'està cancel·lant l'exportació…"
+  },
+  "previewTitle": {
+    "message": "Visualització prèvia del PDF — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Nom del fitxer"
+  },
+  "downloadPdf": {
+    "message": "Baixa el PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Visualització prèvia del PDF generat"
+  },
+  "editorUndo": {
+    "message": "Desfés"
+  },
+  "editorRedo": {
+    "message": "Refés"
+  },
+  "editorRestore": {
+    "message": "Restaura"
+  },
+  "editorRemovedCount": {
+    "message": "Eliminats: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Desa el PDF"
+  },
+  "editorExit": {
+    "message": "Surt"
+  },
+  "editorRemoveTitle": {
+    "message": "Elimineu els elements no desitjats"
+  },
+  "editorRemoveBody": {
+    "message": "Passeu el ratolí per sobre de qualsevol secció i feu-hi clic per eliminar-la. Podeu desfer els canvis abans de desar."
+  },
+  "gotIt": {
+    "message": "Entesos"
+  },
+  "preparing": {
+    "message": "S'està preparant…"
+  },
+  "canceling": {
+    "message": "S'està cancel·lant…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Instantània del contingut carregat"
+  },
+  "captureFullPage": {
+    "message": "Pàgina sencera"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Pregunta de Zhihu i resposta seleccionada"
+  },
+  "errorNoActiveTab": {
+    "message": "No hi ha cap pestanya activa."
+  },
+  "errorRestrictedPage": {
+    "message": "No es pot desar aquesta pàgina perquè Chrome no permet que les extensions hi accedeixin."
+  },
+  "errorDebuggerBusy": {
+    "message": "El depurador de Chrome ja s'està utilitzant en aquesta pestanya. Tanqueu DevTools o l'altre depurador i torneu-ho a provar."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "No s'ha pogut generar el PDF."
+  },
+  "errorDownloadFailed": {
+    "message": "No s'ha pogut baixar el PDF."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Ja hi ha una exportació en curs en aquesta pestanya."
+  },
+  "errorExportRace": {
+    "message": "Primer s'ha iniciat una altra exportació en aquesta pestanya."
+  },
+  "errorExportCanceled": {
+    "message": "S'ha cancel·lat l'exportació."
+  },
+  "errorMissingDimensions": {
+    "message": "La pàgina no ha retornat les seves dimensions."
+  },
+  "errorCancelUnavailable": {
+    "message": "L'exportació que s'havia de cancel·lar ja no està disponible."
+  },
+  "errorPreparationTimeout": {
+    "message": "No s'ha pogut preparar la pàgina dins del límit de temps segur d'exportació. No s'ha desat cap PDF incomplet."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "No s'ha pogut identificar la secció de la pregunta de Zhihu, així que no s'ha desat cap PDF."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "S'ha trobat més d'una secció de pregunta de Zhihu, així que no s'ha desat cap PDF."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "No s'ha pogut identificar la resposta de Zhihu sol·licitada. Obriu la resposta completa i torneu-ho a provar."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "La resposta de Zhihu sol·licitada coincideix amb més d'una secció de la pàgina, així que no s'ha desat cap PDF."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Aquesta resposta de Zhihu està replegada. Desplegueu la resposta completa abans de desar-la."
+  },
+  "errorPageChanging": {
+    "message": "La pàgina ha continuat canviant durant la preparació. Espereu que acabi de carregar-se i torneu-ho a provar."
+  },
+  "errorPageSizeLimit": {
+    "message": "La pàgina supera el límit de mida segur per preparar l'exportació a PDF."
+  },
+  "errorPreparationLimit": {
+    "message": "No s'ha pogut preparar la pàgina dins dels límits segurs d'exportació. No s'ha desat cap PDF incomplet."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome no ha pogut mesurar aquesta pàgina web."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Aquesta pàgina web és massa ampla per exportar-la amb seguretat com a PDF ($WIDTH$ × $HEIGHT$ CSS px). L'amplada màxima segura de pàgina de Chrome és de $LIMIT$ polzades.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "El disseny de la pàgina ha tornat a canviar just abans d'imprimir. Espereu que la pàgina acabi de carregar-se i torneu-ho a provar."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome no ha retornat cap flux de PDF."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome ha retornat un PDF el nombre de pàgines del qual no s'ha pogut verificar. No s'ha desat cap fitxer sense verificar."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "Falta l'identificador del PDF."
+  },
+  "errorPreviewExpired": {
+    "message": "Aquesta visualització prèvia del PDF ha caducat. Torneu-la a generar des de la pàgina web."
+  },
+  "settingsTitle": {
+    "message": "Configuració"
+  },
+  "settingsBack": {
+    "message": "Enrere"
+  },
+  "settingsLanguage": {
+    "message": "Idioma:"
+  },
+  "settingsAutomatic": {
+    "message": "Automàtic"
+  },
+  "settingsHeader": {
+    "message": "Capçalera:"
+  },
+  "settingsFooter": {
+    "message": "Peu de pàgina:"
+  },
+  "settingsNone": {
+    "message": "Cap"
+  },
+  "settingsUrl": {
+    "message": "URL d'origen"
+  },
+  "settingsTime": {
+    "message": "Hora"
+  },
+  "settingsUrlTime": {
+    "message": "URL d'origen + hora"
+  },
+  "settingsSaveFailed": {
+    "message": "No s'ha pogut desar la configuració. Torneu-ho a provar."
+  },
+  "optimizingPdf": {
+    "message": "S'està preparant la visualització prèvia del PDF…"
+  },
+  "optimizationUnchanged": {
+    "message": "S'ha mantingut l'alçada de la pàgina per seguretat."
+  }
 }

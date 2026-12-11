@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "വെബ് പേജുകളെ തിരയാവുന്ന PDF ആയി സേവ് ചെയ്യുന്ന സൗജന്യ ഓപ്പൺ സോഴ്‌സ് Chrome എക്സ്റ്റൻഷൻ; ലേഔട്ട്, ചിത്രങ്ങൾ, ലിങ്കുകൾ നിലനിർത്തുന്നു."},
-  "popupSubtitle": {"message": "പരമാവധി നീളമുള്ള പേജുകളോടെ തിരയാവുന്ന PDF."},
-  "popupPrompt": {"message": "ഈ പേജ് എങ്ങനെ സേവ് ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കുക"},
-  "supportThisProject": {"message": "ഈ പ്രോജക്റ്റിനെ പിന്തുണയ്ക്കുക"},
-  "rateThisExtension": {"message": "ഈ എക്സ്റ്റൻഷന് റേറ്റിംഗ് നൽകുക"},
-  "openWebsite": {"message": "Save Web as PDF വെബ്സൈറ്റ് സന്ദർശിക്കുക"},
-  "saveFullPage": {"message": "പേജ് മുഴുവൻ സേവ് ചെയ്യുക"},
-  "editBeforeSaving": {"message": "സേവ് ചെയ്യുന്നതിന് മുമ്പ് എഡിറ്റ് ചെയ്യുക"},
-  "cancelExport": {"message": "എക്സ്പോർട്ട് റദ്ദാക്കുക"},
-  "preparingZhihuAnswer": {"message": "ഈ Zhihu ചോദ്യവും തിരഞ്ഞെടുത്ത ഉത്തരവും തയ്യാറാക്കുന്നു…"},
-  "preparingZhihuSnapshot": {"message": "ഇപ്പോൾ ലോഡ് ചെയ്ത Zhihu ഉള്ളടക്കത്തിന്റെ സ്നാപ്ഷോട്ട് തയ്യാറാക്കുന്നു…"},
-  "preparingFullPage": {"message": "പേജ് മുഴുവൻ തയ്യാറാക്കുന്നു…"},
-  "openingEditor": {"message": "എഡിറ്റർ തുറക്കുന്നു…"},
-  "cancelingExport": {"message": "എക്സ്പോർട്ട് റദ്ദാക്കുന്നു…"},
-  "previewTitle": {"message": "PDF പ്രിവ്യൂ — Save Web as PDF"},
-  "filenameLabel": {"message": "ഫയലിന്റെ പേര്"},
-  "downloadPdf": {"message": "PDF ഡൗൺലോഡ് ചെയ്യുക"},
-  "loadingPreview": {"message": "പ്രിവ്യൂ ലോഡ് ചെയ്യുന്നു…"},
-  "generatedPdfPreview": {"message": "സൃഷ്ടിച്ച PDF-ന്റെ പ്രിവ്യൂ"},
-  "editorUndo": {"message": "പഴയപടിയാക്കുക"},
-  "editorRedo": {"message": "വീണ്ടും ചെയ്യുക"},
-  "editorRestore": {"message": "പുനഃസ്ഥാപിക്കുക"},
-  "editorRemovedCount": {"message": "$COUNT$ എണ്ണം നീക്കം ചെയ്തു", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "PDF സേവ് ചെയ്യുക"},
-  "editorExit": {"message": "പുറത്തുകടക്കുക"},
-  "editorRemoveTitle": {"message": "ആവശ്യമില്ലാത്ത ഘടകങ്ങൾ നീക്കം ചെയ്യുക"},
-  "editorRemoveBody": {"message": "ഏതെങ്കിലും ഭാഗത്തിന് മുകളിൽ പോയിന്റർ വച്ച് അത് നീക്കം ചെയ്യാൻ ക്ലിക്ക് ചെയ്യുക. സേവ് ചെയ്യുന്നതിന് മുമ്പ് മാറ്റങ്ങൾ പഴയപടിയാക്കാം."},
-  "gotIt": {"message": "മനസ്സിലായി"},
-  "preparing": {"message": "തയ്യാറാക്കുന്നു…"},
-  "canceling": {"message": "റദ്ദാക്കുന്നു…"},
-  "captureLoadedSnapshot": {"message": "ലോഡ് ചെയ്ത ഉള്ളടക്കത്തിന്റെ സ്നാപ്ഷോട്ട്"},
-  "captureFullPage": {"message": "മുഴുവൻ പേജ്"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu ചോദ്യവും തിരഞ്ഞെടുത്ത ഉത്തരവും"},
-  "errorNoActiveTab": {"message": "സജീവമായ ടാബ് ഒന്നും ലഭ്യമല്ല."},
-  "errorRestrictedPage": {"message": "എക്സ്റ്റൻഷനുകൾക്ക് ഈ പേജ് ആക്സസ് ചെയ്യാൻ Chrome അനുവദിക്കാത്തതിനാൽ ഇത് സേവ് ചെയ്യാനാകില്ല."},
-  "errorDebuggerBusy": {"message": "ഈ ടാബിനായി Chrome ഡീബഗ്ഗർ ഇതിനകം ഉപയോഗത്തിലാണ്. DevTools അല്ലെങ്കിൽ മറ്റ് ഡീബഗ്ഗർ അടച്ച് വീണ്ടും ശ്രമിക്കുക."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF സൃഷ്ടിക്കാനായില്ല."},
-  "errorDownloadFailed": {"message": "PDF ഡൗൺലോഡ് ചെയ്യാനായില്ല."},
-  "errorExportAlreadyRunning": {"message": "ഈ ടാബിനായി ഒരു എക്സ്പോർട്ട് ഇതിനകം നടക്കുന്നുണ്ട്."},
-  "errorExportRace": {"message": "ഈ ടാബിനായി മറ്റൊരു എക്സ്പോർട്ട് ആദ്യം ആരംഭിച്ചു."},
-  "errorExportCanceled": {"message": "എക്സ്പോർട്ട് റദ്ദാക്കി."},
-  "errorMissingDimensions": {"message": "പേജ് അതിന്റെ അളവുകൾ നൽകിയില്ല."},
-  "errorCancelUnavailable": {"message": "റദ്ദാക്കേണ്ട എക്സ്പോർട്ട് ഇനി ലഭ്യമല്ല."},
-  "errorPreparationTimeout": {"message": "സുരക്ഷിത എക്സ്പോർട്ട് സമയപരിധിക്കുള്ളിൽ ഈ പേജ് തയ്യാറാക്കാനായില്ല. അപൂർണ്ണമായ PDF സേവ് ചെയ്തിട്ടില്ല."},
-  "errorZhihuQuestionMissing": {"message": "Zhihu ചോദ്യ വിഭാഗം തിരിച്ചറിയാനാകാത്തതിനാൽ PDF സേവ് ചെയ്തിട്ടില്ല."},
-  "errorZhihuQuestionMultiple": {"message": "ഒന്നിലധികം Zhihu ചോദ്യ വിഭാഗങ്ങൾ കണ്ടെത്തിയതിനാൽ PDF സേവ് ചെയ്തിട്ടില്ല."},
-  "errorZhihuAnswerMissing": {"message": "ആവശ്യപ്പെട്ട Zhihu ഉത്തരം തിരിച്ചറിയാനായില്ല. ഉത്തരം മുഴുവൻ തുറന്ന് വീണ്ടും ശ്രമിക്കുക."},
-  "errorZhihuAnswerMultiple": {"message": "ആവശ്യപ്പെട്ട Zhihu ഉത്തരം പേജിന്റെ ഒന്നിലധികം ഭാഗങ്ങളുമായി പൊരുത്തപ്പെട്ടതിനാൽ PDF സേവ് ചെയ്തിട്ടില്ല."},
-  "errorZhihuAnswerCollapsed": {"message": "ഈ Zhihu ഉത്തരം ചുരുക്കിയിരിക്കുന്നു. സേവ് ചെയ്യുന്നതിന് മുമ്പ് ഉത്തരം മുഴുവൻ വികസിപ്പിക്കുക."},
-  "errorPageChanging": {"message": "തയ്യാറാക്കുന്നതിനിടെ ഈ പേജ് മാറിക്കൊണ്ടിരുന്നു. ലോഡിംഗ് പൂർത്തിയാകുന്നതുവരെ കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."},
-  "errorPageSizeLimit": {"message": "PDF എക്സ്പോർട്ടിനായുള്ള സുരക്ഷിത തയ്യാറെടുപ്പ് വലുപ്പ പരിധി ഈ പേജ് മറികടക്കുന്നു."},
-  "errorPreparationLimit": {"message": "സുരക്ഷിത എക്സ്പോർട്ട് പരിധിക്കുള്ളിൽ ഈ പേജ് തയ്യാറാക്കാനായില്ല. അപൂർണ്ണമായ PDF സേവ് ചെയ്തിട്ടില്ല."},
-  "errorMeasureWebpage": {"message": "Chrome-ന് ഈ വെബ് പേജ് അളക്കാനായില്ല."},
-  "errorWebpageTooLarge": {"message": "PDF ആയി സുരക്ഷിതമായി എക്സ്പോർട്ട് ചെയ്യാൻ ഈ വെബ് പേജിന് വീതി കൂടുതലാണ് ($WIDTH$ × $HEIGHT$ CSS px). Chrome-ലെ പേജിന്റെ സുരക്ഷിത പരമാവധി വീതി $LIMIT$ ഇഞ്ച് ആണ്.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "പ്രിന്റ് ചെയ്യുന്നതിന് തൊട്ടുമുമ്പ് പേജിന്റെ ലേഔട്ട് വീണ്ടും മാറി. പേജ് ലോഡ് ആകുന്നതുവരെ കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."},
-  "errorMissingPdfStream": {"message": "Chrome ഒരു PDF സ്ട്രീം നൽകിയില്ല."},
-  "errorUnverifiedPageCount": {"message": "പേജുകളുടെ എണ്ണം പരിശോധിക്കാനാകാത്ത PDF ആണ് Chrome നൽകിയത്. പരിശോധിക്കാത്ത ഫയൽ സേവ് ചെയ്തിട്ടില്ല."},
-  "errorPdfIdentifierMissing": {"message": "PDF ഐഡന്റിഫയർ ഇല്ല."},
-  "errorPreviewExpired": {"message": "ഈ PDF പ്രിവ്യൂവിന്റെ കാലാവധി കഴിഞ്ഞു. വെബ് പേജിൽ നിന്ന് വീണ്ടും സൃഷ്ടിക്കുക."},
-  "settingsTitle": {"message": "ക്രമീകരണം"},
-  "settingsBack": {"message": "പിന്നിലേക്ക്"},
-  "settingsLanguage": {"message": "ഭാഷ:"},
-  "settingsAutomatic": {"message": "സ്വയമേവ"},
-  "settingsHeader": {"message": "തലക്കെട്ട്:"},
-  "settingsFooter": {"message": "അടിക്കുറിപ്പ്:"},
-  "settingsNone": {"message": "ഒന്നുമില്ല"},
-  "settingsUrl": {"message": "ഉറവിട URL"},
-  "settingsTime": {"message": "സമയം"},
-  "settingsUrlTime": {"message": "ഉറവിട URL + സമയം"},
-  "settingsSaveFailed": {"message": "ക്രമീകരണം സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക."},
-  "optimizingPdf": {"message": "PDF പ്രിവ്യൂ തയ്യാറാക്കുന്നു…"},
-  "optimizationUnchanged": {"message": "സുരക്ഷയ്ക്കായി പേജിന്റെ ഉയരം മാറ്റിയില്ല."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "വെബ് പേജുകളെ തിരയാവുന്ന PDF ആയി സേവ് ചെയ്യുന്ന സൗജന്യ ഓപ്പൺ സോഴ്‌സ് Chrome എക്സ്റ്റൻഷൻ; ലേഔട്ട്, ചിത്രങ്ങൾ, ലിങ്കുകൾ നിലനിർത്തുന്നു."
+  },
+  "popupPrompt": {
+    "message": "ഈ പേജ് എങ്ങനെ സേവ് ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കുക"
+  },
+  "supportThisProject": {
+    "message": "ഈ പ്രോജക്റ്റിനെ പിന്തുണയ്ക്കുക"
+  },
+  "rateThisExtension": {
+    "message": "ഈ എക്സ്റ്റൻഷന് റേറ്റിംഗ് നൽകുക"
+  },
+  "openWebsite": {
+    "message": "Save Web as PDF വെബ്സൈറ്റ് സന്ദർശിക്കുക"
+  },
+  "saveFullPage": {
+    "message": "പേജ് മുഴുവൻ സേവ് ചെയ്യുക"
+  },
+  "editBeforeSaving": {
+    "message": "സേവ് ചെയ്യുന്നതിന് മുമ്പ് എഡിറ്റ് ചെയ്യുക"
+  },
+  "cancelExport": {
+    "message": "എക്സ്പോർട്ട് റദ്ദാക്കുക"
+  },
+  "preparingZhihuAnswer": {
+    "message": "ഈ Zhihu ചോദ്യവും തിരഞ്ഞെടുത്ത ഉത്തരവും തയ്യാറാക്കുന്നു…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "ഇപ്പോൾ ലോഡ് ചെയ്ത Zhihu ഉള്ളടക്കത്തിന്റെ സ്നാപ്ഷോട്ട് തയ്യാറാക്കുന്നു…"
+  },
+  "preparingFullPage": {
+    "message": "പേജ് മുഴുവൻ തയ്യാറാക്കുന്നു…"
+  },
+  "openingEditor": {
+    "message": "എഡിറ്റർ തുറക്കുന്നു…"
+  },
+  "cancelingExport": {
+    "message": "എക്സ്പോർട്ട് റദ്ദാക്കുന്നു…"
+  },
+  "previewTitle": {
+    "message": "PDF പ്രിവ്യൂ — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "ഫയലിന്റെ പേര്"
+  },
+  "downloadPdf": {
+    "message": "PDF ഡൗൺലോഡ് ചെയ്യുക"
+  },
+  "generatedPdfPreview": {
+    "message": "സൃഷ്ടിച്ച PDF-ന്റെ പ്രിവ്യൂ"
+  },
+  "editorUndo": {
+    "message": "പഴയപടിയാക്കുക"
+  },
+  "editorRedo": {
+    "message": "വീണ്ടും ചെയ്യുക"
+  },
+  "editorRestore": {
+    "message": "പുനഃസ്ഥാപിക്കുക"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ എണ്ണം നീക്കം ചെയ്തു",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "PDF സേവ് ചെയ്യുക"
+  },
+  "editorExit": {
+    "message": "പുറത്തുകടക്കുക"
+  },
+  "editorRemoveTitle": {
+    "message": "ആവശ്യമില്ലാത്ത ഘടകങ്ങൾ നീക്കം ചെയ്യുക"
+  },
+  "editorRemoveBody": {
+    "message": "ഏതെങ്കിലും ഭാഗത്തിന് മുകളിൽ പോയിന്റർ വച്ച് അത് നീക്കം ചെയ്യാൻ ക്ലിക്ക് ചെയ്യുക. സേവ് ചെയ്യുന്നതിന് മുമ്പ് മാറ്റങ്ങൾ പഴയപടിയാക്കാം."
+  },
+  "gotIt": {
+    "message": "മനസ്സിലായി"
+  },
+  "preparing": {
+    "message": "തയ്യാറാക്കുന്നു…"
+  },
+  "canceling": {
+    "message": "റദ്ദാക്കുന്നു…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "ലോഡ് ചെയ്ത ഉള്ളടക്കത്തിന്റെ സ്നാപ്ഷോട്ട്"
+  },
+  "captureFullPage": {
+    "message": "മുഴുവൻ പേജ്"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu ചോദ്യവും തിരഞ്ഞെടുത്ത ഉത്തരവും"
+  },
+  "errorNoActiveTab": {
+    "message": "സജീവമായ ടാബ് ഒന്നും ലഭ്യമല്ല."
+  },
+  "errorRestrictedPage": {
+    "message": "എക്സ്റ്റൻഷനുകൾക്ക് ഈ പേജ് ആക്സസ് ചെയ്യാൻ Chrome അനുവദിക്കാത്തതിനാൽ ഇത് സേവ് ചെയ്യാനാകില്ല."
+  },
+  "errorDebuggerBusy": {
+    "message": "ഈ ടാബിനായി Chrome ഡീബഗ്ഗർ ഇതിനകം ഉപയോഗത്തിലാണ്. DevTools അല്ലെങ്കിൽ മറ്റ് ഡീബഗ്ഗർ അടച്ച് വീണ്ടും ശ്രമിക്കുക."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF സൃഷ്ടിക്കാനായില്ല."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF ഡൗൺലോഡ് ചെയ്യാനായില്ല."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "ഈ ടാബിനായി ഒരു എക്സ്പോർട്ട് ഇതിനകം നടക്കുന്നുണ്ട്."
+  },
+  "errorExportRace": {
+    "message": "ഈ ടാബിനായി മറ്റൊരു എക്സ്പോർട്ട് ആദ്യം ആരംഭിച്ചു."
+  },
+  "errorExportCanceled": {
+    "message": "എക്സ്പോർട്ട് റദ്ദാക്കി."
+  },
+  "errorMissingDimensions": {
+    "message": "പേജ് അതിന്റെ അളവുകൾ നൽകിയില്ല."
+  },
+  "errorCancelUnavailable": {
+    "message": "റദ്ദാക്കേണ്ട എക്സ്പോർട്ട് ഇനി ലഭ്യമല്ല."
+  },
+  "errorPreparationTimeout": {
+    "message": "സുരക്ഷിത എക്സ്പോർട്ട് സമയപരിധിക്കുള്ളിൽ ഈ പേജ് തയ്യാറാക്കാനായില്ല. അപൂർണ്ണമായ PDF സേവ് ചെയ്തിട്ടില്ല."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Zhihu ചോദ്യ വിഭാഗം തിരിച്ചറിയാനാകാത്തതിനാൽ PDF സേവ് ചെയ്തിട്ടില്ല."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "ഒന്നിലധികം Zhihu ചോദ്യ വിഭാഗങ്ങൾ കണ്ടെത്തിയതിനാൽ PDF സേവ് ചെയ്തിട്ടില്ല."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "ആവശ്യപ്പെട്ട Zhihu ഉത്തരം തിരിച്ചറിയാനായില്ല. ഉത്തരം മുഴുവൻ തുറന്ന് വീണ്ടും ശ്രമിക്കുക."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "ആവശ്യപ്പെട്ട Zhihu ഉത്തരം പേജിന്റെ ഒന്നിലധികം ഭാഗങ്ങളുമായി പൊരുത്തപ്പെട്ടതിനാൽ PDF സേവ് ചെയ്തിട്ടില്ല."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "ഈ Zhihu ഉത്തരം ചുരുക്കിയിരിക്കുന്നു. സേവ് ചെയ്യുന്നതിന് മുമ്പ് ഉത്തരം മുഴുവൻ വികസിപ്പിക്കുക."
+  },
+  "errorPageChanging": {
+    "message": "തയ്യാറാക്കുന്നതിനിടെ ഈ പേജ് മാറിക്കൊണ്ടിരുന്നു. ലോഡിംഗ് പൂർത്തിയാകുന്നതുവരെ കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."
+  },
+  "errorPageSizeLimit": {
+    "message": "PDF എക്സ്പോർട്ടിനായുള്ള സുരക്ഷിത തയ്യാറെടുപ്പ് വലുപ്പ പരിധി ഈ പേജ് മറികടക്കുന്നു."
+  },
+  "errorPreparationLimit": {
+    "message": "സുരക്ഷിത എക്സ്പോർട്ട് പരിധിക്കുള്ളിൽ ഈ പേജ് തയ്യാറാക്കാനായില്ല. അപൂർണ്ണമായ PDF സേവ് ചെയ്തിട്ടില്ല."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome-ന് ഈ വെബ് പേജ് അളക്കാനായില്ല."
+  },
+  "errorWebpageTooLarge": {
+    "message": "PDF ആയി സുരക്ഷിതമായി എക്സ്പോർട്ട് ചെയ്യാൻ ഈ വെബ് പേജിന് വീതി കൂടുതലാണ് ($WIDTH$ × $HEIGHT$ CSS px). Chrome-ലെ പേജിന്റെ സുരക്ഷിത പരമാവധി വീതി $LIMIT$ ഇഞ്ച് ആണ്.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "പ്രിന്റ് ചെയ്യുന്നതിന് തൊട്ടുമുമ്പ് പേജിന്റെ ലേഔട്ട് വീണ്ടും മാറി. പേജ് ലോഡ് ആകുന്നതുവരെ കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome ഒരു PDF സ്ട്രീം നൽകിയില്ല."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "പേജുകളുടെ എണ്ണം പരിശോധിക്കാനാകാത്ത PDF ആണ് Chrome നൽകിയത്. പരിശോധിക്കാത്ത ഫയൽ സേവ് ചെയ്തിട്ടില്ല."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "PDF ഐഡന്റിഫയർ ഇല്ല."
+  },
+  "errorPreviewExpired": {
+    "message": "ഈ PDF പ്രിവ്യൂവിന്റെ കാലാവധി കഴിഞ്ഞു. വെബ് പേജിൽ നിന്ന് വീണ്ടും സൃഷ്ടിക്കുക."
+  },
+  "settingsTitle": {
+    "message": "ക്രമീകരണം"
+  },
+  "settingsBack": {
+    "message": "പിന്നിലേക്ക്"
+  },
+  "settingsLanguage": {
+    "message": "ഭാഷ:"
+  },
+  "settingsAutomatic": {
+    "message": "സ്വയമേവ"
+  },
+  "settingsHeader": {
+    "message": "തലക്കെട്ട്:"
+  },
+  "settingsFooter": {
+    "message": "അടിക്കുറിപ്പ്:"
+  },
+  "settingsNone": {
+    "message": "ഒന്നുമില്ല"
+  },
+  "settingsUrl": {
+    "message": "ഉറവിട URL"
+  },
+  "settingsTime": {
+    "message": "സമയം"
+  },
+  "settingsUrlTime": {
+    "message": "ഉറവിട URL + സമയം"
+  },
+  "settingsSaveFailed": {
+    "message": "ക്രമീകരണം സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക."
+  },
+  "optimizingPdf": {
+    "message": "PDF പ്രിവ്യൂ തയ്യാറാക്കുന്നു…"
+  },
+  "optimizationUnchanged": {
+    "message": "സുരക്ഷയ്ക്കായി പേജിന്റെ ഉയരം മാറ്റിയില്ല."
+  }
 }

@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Δωρεάν επέκταση Chrome ανοιχτού κώδικα που αποθηκεύει ιστοσελίδες ως PDF με αναζήτηση, διατηρώντας διάταξη, εικόνες και συνδέσμους."},
-  "popupSubtitle": {"message": "PDF με αναζήτηση και όσο το δυνατόν μεγαλύτερες σελίδες."},
-  "popupPrompt": {"message": "Επιλέξτε πώς θα αποθηκευτεί αυτή η σελίδα"},
-  "supportThisProject": {"message": "Υποστηρίξτε το έργο"},
-  "rateThisExtension": {"message": "Αξιολογήστε την επέκταση"},
-  "openWebsite": {"message": "Επισκεφθείτε τον ιστότοπο του Save Web as PDF"},
-  "saveFullPage": {"message": "Αποθήκευση ολόκληρης σελίδας"},
-  "editBeforeSaving": {"message": "Επεξεργασία πριν από την αποθήκευση"},
-  "cancelExport": {"message": "Ακύρωση εξαγωγής"},
-  "preparingZhihuAnswer": {"message": "Προετοιμασία της ερώτησης Zhihu και της επιλεγμένης απάντησης…"},
-  "preparingZhihuSnapshot": {"message": "Προετοιμασία στιγμιότυπου του φορτωμένου περιεχομένου Zhihu…"},
-  "preparingFullPage": {"message": "Προετοιμασία ολόκληρης της σελίδας…"},
-  "openingEditor": {"message": "Άνοιγμα επεξεργαστή…"},
-  "cancelingExport": {"message": "Ακύρωση εξαγωγής…"},
-  "previewTitle": {"message": "Προεπισκόπηση PDF — Save Web as PDF"},
-  "filenameLabel": {"message": "Όνομα αρχείου"},
-  "downloadPdf": {"message": "Λήψη PDF"},
-  "loadingPreview": {"message": "Φόρτωση προεπισκόπησης…"},
-  "generatedPdfPreview": {"message": "Προεπισκόπηση του PDF που δημιουργήθηκε"},
-  "editorUndo": {"message": "Αναίρεση"},
-  "editorRedo": {"message": "Επανάληψη"},
-  "editorRestore": {"message": "Επαναφορά"},
-  "editorRemovedCount": {"message": "Καταργήθηκαν: $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Αποθήκευση PDF"},
-  "editorExit": {"message": "Έξοδος"},
-  "editorRemoveTitle": {"message": "Κατάργηση ανεπιθύμητων στοιχείων"},
-  "editorRemoveBody": {"message": "Τοποθετήστε τον δείκτη πάνω σε οποιοδήποτε τμήμα και κάντε κλικ για να το καταργήσετε. Μπορείτε να αναιρέσετε τις αλλαγές πριν από την αποθήκευση."},
-  "gotIt": {"message": "Εντάξει"},
-  "preparing": {"message": "Προετοιμασία…"},
-  "canceling": {"message": "Ακύρωση…"},
-  "captureLoadedSnapshot": {"message": "Στιγμιότυπο φορτωμένου περιεχομένου"},
-  "captureFullPage": {"message": "Ολόκληρη η σελίδα"},
-  "captureZhihuQuestionAnswer": {"message": "Ερώτηση Zhihu και επιλεγμένη απάντηση"},
-  "errorNoActiveTab": {"message": "Δεν υπάρχει ενεργή καρτέλα."},
-  "errorRestrictedPage": {"message": "Η σελίδα δεν μπορεί να αποθηκευτεί, επειδή το Chrome δεν επιτρέπει στις επεκτάσεις να έχουν πρόσβαση σε αυτήν."},
-  "errorDebuggerBusy": {"message": "Το πρόγραμμα εντοπισμού σφαλμάτων του Chrome χρησιμοποιείται ήδη σε αυτή την καρτέλα. Κλείστε τα DevTools ή το άλλο πρόγραμμα και δοκιμάστε ξανά."},
-  "errorPdfCouldNotBeGenerated": {"message": "Δεν ήταν δυνατή η δημιουργία του PDF."},
-  "errorDownloadFailed": {"message": "Δεν ήταν δυνατή η λήψη του PDF."},
-  "errorExportAlreadyRunning": {"message": "Εκτελείται ήδη εξαγωγή για αυτή την καρτέλα."},
-  "errorExportRace": {"message": "Μια άλλη εξαγωγή ξεκίνησε πρώτη για αυτή την καρτέλα."},
-  "errorExportCanceled": {"message": "Η εξαγωγή ακυρώθηκε."},
-  "errorMissingDimensions": {"message": "Η σελίδα δεν επέστρεψε τις διαστάσεις της."},
-  "errorCancelUnavailable": {"message": "Η εξαγωγή προς ακύρωση δεν είναι πλέον διαθέσιμη."},
-  "errorPreparationTimeout": {"message": "Η σελίδα δεν μπόρεσε να προετοιμαστεί εντός του ασφαλούς χρονικού ορίου εξαγωγής. Δεν αποθηκεύτηκε ημιτελές PDF."},
-  "errorZhihuQuestionMissing": {"message": "Δεν ήταν δυνατός ο εντοπισμός της ενότητας ερώτησης του Zhihu, οπότε δεν αποθηκεύτηκε PDF."},
-  "errorZhihuQuestionMultiple": {"message": "Βρέθηκαν περισσότερες από μία ενότητες ερώτησης του Zhihu, οπότε δεν αποθηκεύτηκε PDF."},
-  "errorZhihuAnswerMissing": {"message": "Δεν ήταν δυνατός ο εντοπισμός της ζητούμενης απάντησης Zhihu. Ανοίξτε ολόκληρη την απάντηση και δοκιμάστε ξανά."},
-  "errorZhihuAnswerMultiple": {"message": "Η ζητούμενη απάντηση Zhihu αντιστοιχεί σε περισσότερα από ένα τμήματα της σελίδας, οπότε δεν αποθηκεύτηκε PDF."},
-  "errorZhihuAnswerCollapsed": {"message": "Αυτή η απάντηση Zhihu είναι συμπτυγμένη. Αναπτύξτε ολόκληρη την απάντηση πριν την αποθηκεύσετε."},
-  "errorPageChanging": {"message": "Η σελίδα άλλαζε συνεχώς κατά την προετοιμασία. Περιμένετε να ολοκληρωθεί η φόρτωση και δοκιμάστε ξανά."},
-  "errorPageSizeLimit": {"message": "Η σελίδα υπερβαίνει το ασφαλές όριο μεγέθους προετοιμασίας για εξαγωγή PDF."},
-  "errorPreparationLimit": {"message": "Η σελίδα δεν μπόρεσε να προετοιμαστεί εντός των ασφαλών ορίων εξαγωγής. Δεν αποθηκεύτηκε ημιτελές PDF."},
-  "errorMeasureWebpage": {"message": "Το Chrome δεν μπόρεσε να μετρήσει αυτή την ιστοσελίδα."},
-  "errorWebpageTooLarge": {"message": "Η ιστοσελίδα είναι πολύ φαρδιά για ασφαλή εξαγωγή σε PDF ($WIDTH$ × $HEIGHT$ CSS px). Το ασφαλές μέγιστο πλάτος σελίδας του Chrome είναι $LIMIT$ ίντσες.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Η διάταξη της σελίδας άλλαξε ξανά αμέσως πριν από την εκτύπωση. Περιμένετε να ολοκληρωθεί η φόρτωση και δοκιμάστε ξανά."},
-  "errorMissingPdfStream": {"message": "Το Chrome δεν επέστρεψε ροή PDF."},
-  "errorUnverifiedPageCount": {"message": "Το Chrome επέστρεψε PDF του οποίου ο αριθμός σελίδων δεν επαληθεύτηκε. Δεν αποθηκεύτηκε μη επαληθευμένο αρχείο."},
-  "errorPdfIdentifierMissing": {"message": "Λείπει το αναγνωριστικό του PDF."},
-  "errorPreviewExpired": {"message": "Αυτή η προεπισκόπηση PDF έχει λήξει. Δημιουργήστε την ξανά από την ιστοσελίδα."},
-  "settingsTitle": {"message": "Ρυθμίσεις"},
-  "settingsBack": {"message": "Πίσω"},
-  "settingsLanguage": {"message": "Γλώσσα:"},
-  "settingsAutomatic": {"message": "Αυτόματα"},
-  "settingsHeader": {"message": "Κεφαλίδα:"},
-  "settingsFooter": {"message": "Υποσέλιδο:"},
-  "settingsNone": {"message": "Κανένα"},
-  "settingsUrl": {"message": "URL πηγής"},
-  "settingsTime": {"message": "Ώρα"},
-  "settingsUrlTime": {"message": "URL πηγής + ώρα"},
-  "settingsSaveFailed": {"message": "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων. Δοκιμάστε ξανά."},
-  "optimizingPdf": {"message": "Προετοιμασία προεπισκόπησης PDF…"},
-  "optimizationUnchanged": {"message": "Το ύψος της σελίδας διατηρήθηκε αμετάβλητο για λόγους ασφαλείας."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Δωρεάν επέκταση Chrome ανοιχτού κώδικα που αποθηκεύει ιστοσελίδες ως PDF με αναζήτηση, διατηρώντας διάταξη, εικόνες και συνδέσμους."
+  },
+  "popupPrompt": {
+    "message": "Επιλέξτε πώς θα αποθηκευτεί αυτή η σελίδα"
+  },
+  "supportThisProject": {
+    "message": "Υποστηρίξτε το έργο"
+  },
+  "rateThisExtension": {
+    "message": "Αξιολογήστε την επέκταση"
+  },
+  "openWebsite": {
+    "message": "Επισκεφθείτε τον ιστότοπο του Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Αποθήκευση ολόκληρης σελίδας"
+  },
+  "editBeforeSaving": {
+    "message": "Επεξεργασία πριν από την αποθήκευση"
+  },
+  "cancelExport": {
+    "message": "Ακύρωση εξαγωγής"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Προετοιμασία της ερώτησης Zhihu και της επιλεγμένης απάντησης…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Προετοιμασία στιγμιότυπου του φορτωμένου περιεχομένου Zhihu…"
+  },
+  "preparingFullPage": {
+    "message": "Προετοιμασία ολόκληρης της σελίδας…"
+  },
+  "openingEditor": {
+    "message": "Άνοιγμα επεξεργαστή…"
+  },
+  "cancelingExport": {
+    "message": "Ακύρωση εξαγωγής…"
+  },
+  "previewTitle": {
+    "message": "Προεπισκόπηση PDF — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Όνομα αρχείου"
+  },
+  "downloadPdf": {
+    "message": "Λήψη PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Προεπισκόπηση του PDF που δημιουργήθηκε"
+  },
+  "editorUndo": {
+    "message": "Αναίρεση"
+  },
+  "editorRedo": {
+    "message": "Επανάληψη"
+  },
+  "editorRestore": {
+    "message": "Επαναφορά"
+  },
+  "editorRemovedCount": {
+    "message": "Καταργήθηκαν: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Αποθήκευση PDF"
+  },
+  "editorExit": {
+    "message": "Έξοδος"
+  },
+  "editorRemoveTitle": {
+    "message": "Κατάργηση ανεπιθύμητων στοιχείων"
+  },
+  "editorRemoveBody": {
+    "message": "Τοποθετήστε τον δείκτη πάνω σε οποιοδήποτε τμήμα και κάντε κλικ για να το καταργήσετε. Μπορείτε να αναιρέσετε τις αλλαγές πριν από την αποθήκευση."
+  },
+  "gotIt": {
+    "message": "Εντάξει"
+  },
+  "preparing": {
+    "message": "Προετοιμασία…"
+  },
+  "canceling": {
+    "message": "Ακύρωση…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Στιγμιότυπο φορτωμένου περιεχομένου"
+  },
+  "captureFullPage": {
+    "message": "Ολόκληρη η σελίδα"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Ερώτηση Zhihu και επιλεγμένη απάντηση"
+  },
+  "errorNoActiveTab": {
+    "message": "Δεν υπάρχει ενεργή καρτέλα."
+  },
+  "errorRestrictedPage": {
+    "message": "Η σελίδα δεν μπορεί να αποθηκευτεί, επειδή το Chrome δεν επιτρέπει στις επεκτάσεις να έχουν πρόσβαση σε αυτήν."
+  },
+  "errorDebuggerBusy": {
+    "message": "Το πρόγραμμα εντοπισμού σφαλμάτων του Chrome χρησιμοποιείται ήδη σε αυτή την καρτέλα. Κλείστε τα DevTools ή το άλλο πρόγραμμα και δοκιμάστε ξανά."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "Δεν ήταν δυνατή η δημιουργία του PDF."
+  },
+  "errorDownloadFailed": {
+    "message": "Δεν ήταν δυνατή η λήψη του PDF."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Εκτελείται ήδη εξαγωγή για αυτή την καρτέλα."
+  },
+  "errorExportRace": {
+    "message": "Μια άλλη εξαγωγή ξεκίνησε πρώτη για αυτή την καρτέλα."
+  },
+  "errorExportCanceled": {
+    "message": "Η εξαγωγή ακυρώθηκε."
+  },
+  "errorMissingDimensions": {
+    "message": "Η σελίδα δεν επέστρεψε τις διαστάσεις της."
+  },
+  "errorCancelUnavailable": {
+    "message": "Η εξαγωγή προς ακύρωση δεν είναι πλέον διαθέσιμη."
+  },
+  "errorPreparationTimeout": {
+    "message": "Η σελίδα δεν μπόρεσε να προετοιμαστεί εντός του ασφαλούς χρονικού ορίου εξαγωγής. Δεν αποθηκεύτηκε ημιτελές PDF."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Δεν ήταν δυνατός ο εντοπισμός της ενότητας ερώτησης του Zhihu, οπότε δεν αποθηκεύτηκε PDF."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Βρέθηκαν περισσότερες από μία ενότητες ερώτησης του Zhihu, οπότε δεν αποθηκεύτηκε PDF."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Δεν ήταν δυνατός ο εντοπισμός της ζητούμενης απάντησης Zhihu. Ανοίξτε ολόκληρη την απάντηση και δοκιμάστε ξανά."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Η ζητούμενη απάντηση Zhihu αντιστοιχεί σε περισσότερα από ένα τμήματα της σελίδας, οπότε δεν αποθηκεύτηκε PDF."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Αυτή η απάντηση Zhihu είναι συμπτυγμένη. Αναπτύξτε ολόκληρη την απάντηση πριν την αποθηκεύσετε."
+  },
+  "errorPageChanging": {
+    "message": "Η σελίδα άλλαζε συνεχώς κατά την προετοιμασία. Περιμένετε να ολοκληρωθεί η φόρτωση και δοκιμάστε ξανά."
+  },
+  "errorPageSizeLimit": {
+    "message": "Η σελίδα υπερβαίνει το ασφαλές όριο μεγέθους προετοιμασίας για εξαγωγή PDF."
+  },
+  "errorPreparationLimit": {
+    "message": "Η σελίδα δεν μπόρεσε να προετοιμαστεί εντός των ασφαλών ορίων εξαγωγής. Δεν αποθηκεύτηκε ημιτελές PDF."
+  },
+  "errorMeasureWebpage": {
+    "message": "Το Chrome δεν μπόρεσε να μετρήσει αυτή την ιστοσελίδα."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Η ιστοσελίδα είναι πολύ φαρδιά για ασφαλή εξαγωγή σε PDF ($WIDTH$ × $HEIGHT$ CSS px). Το ασφαλές μέγιστο πλάτος σελίδας του Chrome είναι $LIMIT$ ίντσες.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Η διάταξη της σελίδας άλλαξε ξανά αμέσως πριν από την εκτύπωση. Περιμένετε να ολοκληρωθεί η φόρτωση και δοκιμάστε ξανά."
+  },
+  "errorMissingPdfStream": {
+    "message": "Το Chrome δεν επέστρεψε ροή PDF."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Το Chrome επέστρεψε PDF του οποίου ο αριθμός σελίδων δεν επαληθεύτηκε. Δεν αποθηκεύτηκε μη επαληθευμένο αρχείο."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "Λείπει το αναγνωριστικό του PDF."
+  },
+  "errorPreviewExpired": {
+    "message": "Αυτή η προεπισκόπηση PDF έχει λήξει. Δημιουργήστε την ξανά από την ιστοσελίδα."
+  },
+  "settingsTitle": {
+    "message": "Ρυθμίσεις"
+  },
+  "settingsBack": {
+    "message": "Πίσω"
+  },
+  "settingsLanguage": {
+    "message": "Γλώσσα:"
+  },
+  "settingsAutomatic": {
+    "message": "Αυτόματα"
+  },
+  "settingsHeader": {
+    "message": "Κεφαλίδα:"
+  },
+  "settingsFooter": {
+    "message": "Υποσέλιδο:"
+  },
+  "settingsNone": {
+    "message": "Κανένα"
+  },
+  "settingsUrl": {
+    "message": "URL πηγής"
+  },
+  "settingsTime": {
+    "message": "Ώρα"
+  },
+  "settingsUrlTime": {
+    "message": "URL πηγής + ώρα"
+  },
+  "settingsSaveFailed": {
+    "message": "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων. Δοκιμάστε ξανά."
+  },
+  "optimizingPdf": {
+    "message": "Προετοιμασία προεπισκόπησης PDF…"
+  },
+  "optimizationUnchanged": {
+    "message": "Το ύψος της σελίδας διατηρήθηκε αμετάβλητο για λόγους ασφαλείας."
+  }
 }

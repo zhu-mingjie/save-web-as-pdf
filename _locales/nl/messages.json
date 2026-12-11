@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Gratis, open-source Chrome-extensie die webpagina's opslaat als doorzoekbare pdf's, met behoud van opmaak, afbeeldingen en links."},
-  "popupSubtitle": {"message": "Doorzoekbare pdf met zo lang mogelijke pagina's."},
-  "popupPrompt": {"message": "Kies hoe je deze pagina wilt opslaan"},
-  "supportThisProject": {"message": "Steun dit project"},
-  "rateThisExtension": {"message": "Beoordeel deze extensie"},
-  "openWebsite": {"message": "Bezoek de website van Save Web as PDF"},
-  "saveFullPage": {"message": "Volledige pagina opslaan"},
-  "editBeforeSaving": {"message": "Bewerken vóór opslaan"},
-  "cancelExport": {"message": "Export annuleren"},
-  "preparingZhihuAnswer": {"message": "Deze Zhihu-vraag en het gekozen antwoord worden voorbereid…"},
-  "preparingZhihuSnapshot": {"message": "Momentopname van de geladen Zhihu-inhoud wordt voorbereid…"},
-  "preparingFullPage": {"message": "Volledige pagina wordt voorbereid…"},
-  "openingEditor": {"message": "Editor wordt geopend…"},
-  "cancelingExport": {"message": "Export wordt geannuleerd…"},
-  "previewTitle": {"message": "Pdf-voorbeeld — Save Web as PDF"},
-  "filenameLabel": {"message": "Bestandsnaam"},
-  "downloadPdf": {"message": "Pdf downloaden"},
-  "loadingPreview": {"message": "Voorbeeld laden…"},
-  "generatedPdfPreview": {"message": "Voorbeeld van de gemaakte pdf"},
-  "editorUndo": {"message": "Ongedaan maken"},
-  "editorRedo": {"message": "Opnieuw"},
-  "editorRestore": {"message": "Herstellen"},
-  "editorRemovedCount": {"message": "$COUNT$ verwijderd", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Pdf opslaan"},
-  "editorExit": {"message": "Afsluiten"},
-  "editorRemoveTitle": {"message": "Ongewenste elementen verwijderen"},
-  "editorRemoveBody": {"message": "Beweeg de muis over een onderdeel en klik om het te verwijderen. Je kunt wijzigingen ongedaan maken voordat je opslaat."},
-  "gotIt": {"message": "Begrepen"},
-  "preparing": {"message": "Voorbereiden…"},
-  "canceling": {"message": "Annuleren…"},
-  "captureLoadedSnapshot": {"message": "Momentopname van geladen inhoud"},
-  "captureFullPage": {"message": "Volledige pagina"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu-vraag en gekozen antwoord"},
-  "errorNoActiveTab": {"message": "Er is geen actief tabblad."},
-  "errorRestrictedPage": {"message": "Deze pagina kan niet worden opgeslagen, omdat Chrome extensies geen toegang tot de pagina geeft."},
-  "errorDebuggerBusy": {"message": "De Chrome-debugger wordt al gebruikt voor dit tabblad. Sluit DevTools of de andere debugger en probeer het opnieuw."},
-  "errorPdfCouldNotBeGenerated": {"message": "De pdf kon niet worden gemaakt."},
-  "errorDownloadFailed": {"message": "De pdf kon niet worden gedownload."},
-  "errorExportAlreadyRunning": {"message": "Er loopt al een export voor dit tabblad."},
-  "errorExportRace": {"message": "Er is eerder een andere export gestart voor dit tabblad."},
-  "errorExportCanceled": {"message": "Export geannuleerd."},
-  "errorMissingDimensions": {"message": "De pagina gaf haar afmetingen niet door."},
-  "errorCancelUnavailable": {"message": "De export die je wilde annuleren is niet meer beschikbaar."},
-  "errorPreparationTimeout": {"message": "Deze pagina kon niet binnen de veilige tijdslimiet voor export worden voorbereid. Er is geen onvolledige pdf opgeslagen."},
-  "errorZhihuQuestionMissing": {"message": "Het vraaggedeelte van Zhihu kon niet worden herkend, dus er is geen pdf opgeslagen."},
-  "errorZhihuQuestionMultiple": {"message": "Er is meer dan één vraaggedeelte van Zhihu gevonden, dus er is geen pdf opgeslagen."},
-  "errorZhihuAnswerMissing": {"message": "Het gevraagde Zhihu-antwoord kon niet worden herkend. Open het volledige antwoord en probeer het opnieuw."},
-  "errorZhihuAnswerMultiple": {"message": "Het gevraagde Zhihu-antwoord komt overeen met meer dan één paginagedeelte, dus er is geen pdf opgeslagen."},
-  "errorZhihuAnswerCollapsed": {"message": "Dit Zhihu-antwoord is samengevouwen. Vouw het volledige antwoord uit voordat je het opslaat."},
-  "errorPageChanging": {"message": "Deze pagina bleef veranderen tijdens de voorbereiding. Wacht tot ze klaar is met laden en probeer het opnieuw."},
-  "errorPageSizeLimit": {"message": "Deze pagina overschrijdt de veilige groottelimiet voor de voorbereiding van een pdf-export."},
-  "errorPreparationLimit": {"message": "Deze pagina kon niet binnen de veilige exportlimiet worden voorbereid. Er is geen onvolledige pdf opgeslagen."},
-  "errorMeasureWebpage": {"message": "Chrome kon deze webpagina niet meten."},
-  "errorWebpageTooLarge": {"message": "Deze webpagina is te breed om veilig als pdf te exporteren ($WIDTH$ × $HEIGHT$ CSS px). De veilige maximale paginabreedte van Chrome is $LIMIT$ inch.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "De pagina-indeling veranderde opnieuw vlak voor het afdrukken. Wacht tot de pagina klaar is met laden en probeer het opnieuw."},
-  "errorMissingPdfStream": {"message": "Chrome gaf geen pdf-stream terug."},
-  "errorUnverifiedPageCount": {"message": "Chrome gaf een pdf terug waarvan het aantal pagina's niet kon worden gecontroleerd. Er is geen ongecontroleerd bestand opgeslagen."},
-  "errorPdfIdentifierMissing": {"message": "De pdf-ID ontbreekt."},
-  "errorPreviewExpired": {"message": "Dit pdf-voorbeeld is verlopen. Maak het opnieuw vanaf de webpagina."},
-  "settingsTitle": {"message": "Instellingen"},
-  "settingsBack": {"message": "Terug"},
-  "settingsLanguage": {"message": "Taal:"},
-  "settingsAutomatic": {"message": "Automatisch"},
-  "settingsHeader": {"message": "Koptekst:"},
-  "settingsFooter": {"message": "Voettekst:"},
-  "settingsNone": {"message": "Geen"},
-  "settingsUrl": {"message": "Bron-URL"},
-  "settingsTime": {"message": "Tijd"},
-  "settingsUrlTime": {"message": "Bron-URL + tijd"},
-  "settingsSaveFailed": {"message": "De instellingen konden niet worden opgeslagen. Probeer het opnieuw."},
-  "optimizingPdf": {"message": "Pdf-voorbeeld wordt voorbereid…"},
-  "optimizationUnchanged": {"message": "De paginahoogte is voor de zekerheid ongewijzigd gelaten."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Gratis, open-source Chrome-extensie die webpagina's opslaat als doorzoekbare pdf's, met behoud van opmaak, afbeeldingen en links."
+  },
+  "popupPrompt": {
+    "message": "Kies hoe je deze pagina wilt opslaan"
+  },
+  "supportThisProject": {
+    "message": "Steun dit project"
+  },
+  "rateThisExtension": {
+    "message": "Beoordeel deze extensie"
+  },
+  "openWebsite": {
+    "message": "Bezoek de website van Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Volledige pagina opslaan"
+  },
+  "editBeforeSaving": {
+    "message": "Bewerken vóór opslaan"
+  },
+  "cancelExport": {
+    "message": "Export annuleren"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Deze Zhihu-vraag en het gekozen antwoord worden voorbereid…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Momentopname van de geladen Zhihu-inhoud wordt voorbereid…"
+  },
+  "preparingFullPage": {
+    "message": "Volledige pagina wordt voorbereid…"
+  },
+  "openingEditor": {
+    "message": "Editor wordt geopend…"
+  },
+  "cancelingExport": {
+    "message": "Export wordt geannuleerd…"
+  },
+  "previewTitle": {
+    "message": "Pdf-voorbeeld — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Bestandsnaam"
+  },
+  "downloadPdf": {
+    "message": "Pdf downloaden"
+  },
+  "generatedPdfPreview": {
+    "message": "Voorbeeld van de gemaakte pdf"
+  },
+  "editorUndo": {
+    "message": "Ongedaan maken"
+  },
+  "editorRedo": {
+    "message": "Opnieuw"
+  },
+  "editorRestore": {
+    "message": "Herstellen"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ verwijderd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Pdf opslaan"
+  },
+  "editorExit": {
+    "message": "Afsluiten"
+  },
+  "editorRemoveTitle": {
+    "message": "Ongewenste elementen verwijderen"
+  },
+  "editorRemoveBody": {
+    "message": "Beweeg de muis over een onderdeel en klik om het te verwijderen. Je kunt wijzigingen ongedaan maken voordat je opslaat."
+  },
+  "gotIt": {
+    "message": "Begrepen"
+  },
+  "preparing": {
+    "message": "Voorbereiden…"
+  },
+  "canceling": {
+    "message": "Annuleren…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Momentopname van geladen inhoud"
+  },
+  "captureFullPage": {
+    "message": "Volledige pagina"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu-vraag en gekozen antwoord"
+  },
+  "errorNoActiveTab": {
+    "message": "Er is geen actief tabblad."
+  },
+  "errorRestrictedPage": {
+    "message": "Deze pagina kan niet worden opgeslagen, omdat Chrome extensies geen toegang tot de pagina geeft."
+  },
+  "errorDebuggerBusy": {
+    "message": "De Chrome-debugger wordt al gebruikt voor dit tabblad. Sluit DevTools of de andere debugger en probeer het opnieuw."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "De pdf kon niet worden gemaakt."
+  },
+  "errorDownloadFailed": {
+    "message": "De pdf kon niet worden gedownload."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Er loopt al een export voor dit tabblad."
+  },
+  "errorExportRace": {
+    "message": "Er is eerder een andere export gestart voor dit tabblad."
+  },
+  "errorExportCanceled": {
+    "message": "Export geannuleerd."
+  },
+  "errorMissingDimensions": {
+    "message": "De pagina gaf haar afmetingen niet door."
+  },
+  "errorCancelUnavailable": {
+    "message": "De export die je wilde annuleren is niet meer beschikbaar."
+  },
+  "errorPreparationTimeout": {
+    "message": "Deze pagina kon niet binnen de veilige tijdslimiet voor export worden voorbereid. Er is geen onvolledige pdf opgeslagen."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Het vraaggedeelte van Zhihu kon niet worden herkend, dus er is geen pdf opgeslagen."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Er is meer dan één vraaggedeelte van Zhihu gevonden, dus er is geen pdf opgeslagen."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Het gevraagde Zhihu-antwoord kon niet worden herkend. Open het volledige antwoord en probeer het opnieuw."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Het gevraagde Zhihu-antwoord komt overeen met meer dan één paginagedeelte, dus er is geen pdf opgeslagen."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Dit Zhihu-antwoord is samengevouwen. Vouw het volledige antwoord uit voordat je het opslaat."
+  },
+  "errorPageChanging": {
+    "message": "Deze pagina bleef veranderen tijdens de voorbereiding. Wacht tot ze klaar is met laden en probeer het opnieuw."
+  },
+  "errorPageSizeLimit": {
+    "message": "Deze pagina overschrijdt de veilige groottelimiet voor de voorbereiding van een pdf-export."
+  },
+  "errorPreparationLimit": {
+    "message": "Deze pagina kon niet binnen de veilige exportlimiet worden voorbereid. Er is geen onvolledige pdf opgeslagen."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome kon deze webpagina niet meten."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Deze webpagina is te breed om veilig als pdf te exporteren ($WIDTH$ × $HEIGHT$ CSS px). De veilige maximale paginabreedte van Chrome is $LIMIT$ inch.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "De pagina-indeling veranderde opnieuw vlak voor het afdrukken. Wacht tot de pagina klaar is met laden en probeer het opnieuw."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome gaf geen pdf-stream terug."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome gaf een pdf terug waarvan het aantal pagina's niet kon worden gecontroleerd. Er is geen ongecontroleerd bestand opgeslagen."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "De pdf-ID ontbreekt."
+  },
+  "errorPreviewExpired": {
+    "message": "Dit pdf-voorbeeld is verlopen. Maak het opnieuw vanaf de webpagina."
+  },
+  "settingsTitle": {
+    "message": "Instellingen"
+  },
+  "settingsBack": {
+    "message": "Terug"
+  },
+  "settingsLanguage": {
+    "message": "Taal:"
+  },
+  "settingsAutomatic": {
+    "message": "Automatisch"
+  },
+  "settingsHeader": {
+    "message": "Koptekst:"
+  },
+  "settingsFooter": {
+    "message": "Voettekst:"
+  },
+  "settingsNone": {
+    "message": "Geen"
+  },
+  "settingsUrl": {
+    "message": "Bron-URL"
+  },
+  "settingsTime": {
+    "message": "Tijd"
+  },
+  "settingsUrlTime": {
+    "message": "Bron-URL + tijd"
+  },
+  "settingsSaveFailed": {
+    "message": "De instellingen konden niet worden opgeslagen. Probeer het opnieuw."
+  },
+  "optimizingPdf": {
+    "message": "Pdf-voorbeeld wordt voorbereid…"
+  },
+  "optimizationUnchanged": {
+    "message": "De paginahoogte is voor de zekerheid ongewijzigd gelaten."
+  }
 }

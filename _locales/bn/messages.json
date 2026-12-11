@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "বিনামূল্যের ওপেন-সোর্স Chrome এক্সটেনশন যা ওয়েব পেজকে অনুসন্ধানযোগ্য PDF হিসেবে সংরক্ষণ করে; সম্ভব হলে লেআউট, ছবি ও লিংক রাখে।"},
-  "popupSubtitle": {"message": "সবচেয়ে দীর্ঘ ব্যবহারিক পৃষ্ঠাসহ অনুসন্ধানযোগ্য PDF।"},
-  "popupPrompt": {"message": "এই পৃষ্ঠাটি কীভাবে সংরক্ষণ করবেন তা বেছে নিন"},
-  "supportThisProject": {"message": "এই প্রকল্পকে সমর্থন করুন"},
-  "rateThisExtension": {"message": "এই এক্সটেনশনকে রেটিং দিন"},
-  "openWebsite": {"message": "Save Web as PDF ওয়েবসাইটে যান"},
-  "saveFullPage": {"message": "পুরো পৃষ্ঠা সংরক্ষণ করুন"},
-  "editBeforeSaving": {"message": "সংরক্ষণের আগে সম্পাদনা করুন"},
-  "cancelExport": {"message": "রপ্তানি বাতিল করুন"},
-  "preparingZhihuAnswer": {"message": "এই Zhihu প্রশ্ন ও নির্বাচিত উত্তর প্রস্তুত করা হচ্ছে…"},
-  "preparingZhihuSnapshot": {"message": "বর্তমানে লোড হওয়া Zhihu কনটেন্টের স্ন্যাপশট প্রস্তুত করা হচ্ছে…"},
-  "preparingFullPage": {"message": "পুরো পৃষ্ঠা প্রস্তুত করা হচ্ছে…"},
-  "openingEditor": {"message": "এডিটর খোলা হচ্ছে…"},
-  "cancelingExport": {"message": "রপ্তানি বাতিল করা হচ্ছে…"},
-  "previewTitle": {"message": "PDF প্রিভিউ — Save Web as PDF"},
-  "filenameLabel": {"message": "ফাইলের নাম"},
-  "downloadPdf": {"message": "PDF ডাউনলোড করুন"},
-  "loadingPreview": {"message": "প্রিভিউ লোড হচ্ছে…"},
-  "generatedPdfPreview": {"message": "তৈরি করা PDF-এর প্রিভিউ"},
-  "editorUndo": {"message": "পূর্বাবস্থায় ফেরান"},
-  "editorRedo": {"message": "আবার করুন"},
-  "editorRestore": {"message": "পুনরুদ্ধার করুন"},
-  "editorRemovedCount": {"message": "$COUNT$টি সরানো হয়েছে", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "PDF সংরক্ষণ করুন"},
-  "editorExit": {"message": "প্রস্থান"},
-  "editorRemoveTitle": {"message": "অপ্রয়োজনীয় উপাদান সরান"},
-  "editorRemoveBody": {"message": "যেকোনো অংশের ওপর পয়েন্টার রাখুন এবং সরাতে ক্লিক করুন। সংরক্ষণের আগে আপনি পরিবর্তনগুলো পূর্বাবস্থায় ফেরাতে পারবেন।"},
-  "gotIt": {"message": "বুঝেছি"},
-  "preparing": {"message": "প্রস্তুত করা হচ্ছে…"},
-  "canceling": {"message": "বাতিল করা হচ্ছে…"},
-  "captureLoadedSnapshot": {"message": "লোড হওয়া কনটেন্টের স্ন্যাপশট"},
-  "captureFullPage": {"message": "পুরো পৃষ্ঠা"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu প্রশ্ন ও নির্বাচিত উত্তর"},
-  "errorNoActiveTab": {"message": "কোনো সক্রিয় ট্যাব নেই।"},
-  "errorRestrictedPage": {"message": "এই পৃষ্ঠাটি সংরক্ষণ করা যাবে না, কারণ Chrome এক্সটেনশনকে এতে অ্যাক্সেসের অনুমতি দেয় না।"},
-  "errorDebuggerBusy": {"message": "এই ট্যাবের জন্য Chrome ডিবাগার আগে থেকেই ব্যবহৃত হচ্ছে। DevTools বা অন্য ডিবাগার বন্ধ করে আবার চেষ্টা করুন।"},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF তৈরি করা যায়নি।"},
-  "errorDownloadFailed": {"message": "PDF ডাউনলোড করা যায়নি।"},
-  "errorExportAlreadyRunning": {"message": "এই ট্যাবের জন্য একটি রপ্তানি ইতিমধ্যে চলছে।"},
-  "errorExportRace": {"message": "এই ট্যাবের জন্য অন্য একটি রপ্তানি আগে শুরু হয়েছে।"},
-  "errorExportCanceled": {"message": "রপ্তানি বাতিল করা হয়েছে।"},
-  "errorMissingDimensions": {"message": "পৃষ্ঠাটি তার মাপ জানায়নি।"},
-  "errorCancelUnavailable": {"message": "যে রপ্তানি বাতিল করার কথা, সেটি আর উপলব্ধ নেই।"},
-  "errorPreparationTimeout": {"message": "নিরাপদ রপ্তানির সময়সীমার মধ্যে এই পৃষ্ঠা প্রস্তুত করা যায়নি। কোনো অসম্পূর্ণ PDF সংরক্ষণ করা হয়নি।"},
-  "errorZhihuQuestionMissing": {"message": "Zhihu প্রশ্নের অংশ শনাক্ত করা যায়নি, তাই কোনো PDF সংরক্ষণ করা হয়নি।"},
-  "errorZhihuQuestionMultiple": {"message": "একাধিক Zhihu প্রশ্নের অংশ পাওয়া গেছে, তাই কোনো PDF সংরক্ষণ করা হয়নি।"},
-  "errorZhihuAnswerMissing": {"message": "অনুরোধ করা Zhihu উত্তরটি শনাক্ত করা যায়নি। পুরো উত্তর খুলে আবার চেষ্টা করুন।"},
-  "errorZhihuAnswerMultiple": {"message": "অনুরোধ করা Zhihu উত্তরটি পৃষ্ঠার একাধিক অংশের সঙ্গে মিলেছে, তাই কোনো PDF সংরক্ষণ করা হয়নি।"},
-  "errorZhihuAnswerCollapsed": {"message": "এই Zhihu উত্তরটি সংকুচিত। সংরক্ষণের আগে পুরো উত্তর প্রসারিত করুন।"},
-  "errorPageChanging": {"message": "প্রস্তুতির সময় পৃষ্ঠাটি বারবার বদলেছে। লোড শেষ হওয়া পর্যন্ত অপেক্ষা করে আবার চেষ্টা করুন।"},
-  "errorPageSizeLimit": {"message": "এই পৃষ্ঠাটি PDF রপ্তানির জন্য প্রস্তুতির নিরাপদ আকারসীমা ছাড়িয়ে গেছে।"},
-  "errorPreparationLimit": {"message": "নিরাপদ রপ্তানিসীমার মধ্যে এই পৃষ্ঠা প্রস্তুত করা যায়নি। কোনো অসম্পূর্ণ PDF সংরক্ষণ করা হয়নি।"},
-  "errorMeasureWebpage": {"message": "Chrome এই ওয়েব পেজটি মাপতে পারেনি।"},
-  "errorWebpageTooLarge": {"message": "এই ওয়েব পেজটি নিরাপদে PDF হিসেবে রপ্তানি করার জন্য খুব চওড়া ($WIDTH$ × $HEIGHT$ CSS px)। Chrome-এ পৃষ্ঠার নিরাপদ সর্বোচ্চ প্রস্থ $LIMIT$ ইঞ্চি।", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "প্রিন্ট করার ঠিক আগে পৃষ্ঠার লেআউট আবার বদলে গেছে। পৃষ্ঠা লোড শেষ হওয়া পর্যন্ত অপেক্ষা করে আবার চেষ্টা করুন।"},
-  "errorMissingPdfStream": {"message": "Chrome কোনো PDF স্ট্রিম ফেরত দেয়নি।"},
-  "errorUnverifiedPageCount": {"message": "Chrome এমন একটি PDF ফেরত দিয়েছে যার পৃষ্ঠাসংখ্যা যাচাই করা যায়নি। কোনো অযাচাইকৃত ফাইল সংরক্ষণ করা হয়নি।"},
-  "errorPdfIdentifierMissing": {"message": "PDF শনাক্তকারী নেই।"},
-  "errorPreviewExpired": {"message": "এই PDF প্রিভিউয়ের মেয়াদ শেষ হয়েছে। ওয়েব পেজ থেকে আবার তৈরি করুন।"},
-  "settingsTitle": {"message": "সেটিংস"},
-  "settingsBack": {"message": "ফিরে যান"},
-  "settingsLanguage": {"message": "ভাষা:"},
-  "settingsAutomatic": {"message": "স্বয়ংক্রিয়"},
-  "settingsHeader": {"message": "হেডার:"},
-  "settingsFooter": {"message": "ফুটার:"},
-  "settingsNone": {"message": "কিছু না"},
-  "settingsUrl": {"message": "উৎস URL"},
-  "settingsTime": {"message": "সময়"},
-  "settingsUrlTime": {"message": "উৎস URL + সময়"},
-  "settingsSaveFailed": {"message": "সেটিংস সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"},
-  "optimizingPdf": {"message": "PDF প্রিভিউ প্রস্তুত করা হচ্ছে…"},
-  "optimizationUnchanged": {"message": "নিরাপত্তার জন্য পৃষ্ঠার উচ্চতা অপরিবর্তিত রাখা হয়েছে।"}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "বিনামূল্যের ওপেন-সোর্স Chrome এক্সটেনশন যা ওয়েব পেজকে অনুসন্ধানযোগ্য PDF হিসেবে সংরক্ষণ করে; সম্ভব হলে লেআউট, ছবি ও লিংক রাখে।"
+  },
+  "popupPrompt": {
+    "message": "এই পৃষ্ঠাটি কীভাবে সংরক্ষণ করবেন তা বেছে নিন"
+  },
+  "supportThisProject": {
+    "message": "এই প্রকল্পকে সমর্থন করুন"
+  },
+  "rateThisExtension": {
+    "message": "এই এক্সটেনশনকে রেটিং দিন"
+  },
+  "openWebsite": {
+    "message": "Save Web as PDF ওয়েবসাইটে যান"
+  },
+  "saveFullPage": {
+    "message": "পুরো পৃষ্ঠা সংরক্ষণ করুন"
+  },
+  "editBeforeSaving": {
+    "message": "সংরক্ষণের আগে সম্পাদনা করুন"
+  },
+  "cancelExport": {
+    "message": "রপ্তানি বাতিল করুন"
+  },
+  "preparingZhihuAnswer": {
+    "message": "এই Zhihu প্রশ্ন ও নির্বাচিত উত্তর প্রস্তুত করা হচ্ছে…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "বর্তমানে লোড হওয়া Zhihu কনটেন্টের স্ন্যাপশট প্রস্তুত করা হচ্ছে…"
+  },
+  "preparingFullPage": {
+    "message": "পুরো পৃষ্ঠা প্রস্তুত করা হচ্ছে…"
+  },
+  "openingEditor": {
+    "message": "এডিটর খোলা হচ্ছে…"
+  },
+  "cancelingExport": {
+    "message": "রপ্তানি বাতিল করা হচ্ছে…"
+  },
+  "previewTitle": {
+    "message": "PDF প্রিভিউ — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "ফাইলের নাম"
+  },
+  "downloadPdf": {
+    "message": "PDF ডাউনলোড করুন"
+  },
+  "generatedPdfPreview": {
+    "message": "তৈরি করা PDF-এর প্রিভিউ"
+  },
+  "editorUndo": {
+    "message": "পূর্বাবস্থায় ফেরান"
+  },
+  "editorRedo": {
+    "message": "আবার করুন"
+  },
+  "editorRestore": {
+    "message": "পুনরুদ্ধার করুন"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$টি সরানো হয়েছে",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "PDF সংরক্ষণ করুন"
+  },
+  "editorExit": {
+    "message": "প্রস্থান"
+  },
+  "editorRemoveTitle": {
+    "message": "অপ্রয়োজনীয় উপাদান সরান"
+  },
+  "editorRemoveBody": {
+    "message": "যেকোনো অংশের ওপর পয়েন্টার রাখুন এবং সরাতে ক্লিক করুন। সংরক্ষণের আগে আপনি পরিবর্তনগুলো পূর্বাবস্থায় ফেরাতে পারবেন।"
+  },
+  "gotIt": {
+    "message": "বুঝেছি"
+  },
+  "preparing": {
+    "message": "প্রস্তুত করা হচ্ছে…"
+  },
+  "canceling": {
+    "message": "বাতিল করা হচ্ছে…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "লোড হওয়া কনটেন্টের স্ন্যাপশট"
+  },
+  "captureFullPage": {
+    "message": "পুরো পৃষ্ঠা"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu প্রশ্ন ও নির্বাচিত উত্তর"
+  },
+  "errorNoActiveTab": {
+    "message": "কোনো সক্রিয় ট্যাব নেই।"
+  },
+  "errorRestrictedPage": {
+    "message": "এই পৃষ্ঠাটি সংরক্ষণ করা যাবে না, কারণ Chrome এক্সটেনশনকে এতে অ্যাক্সেসের অনুমতি দেয় না।"
+  },
+  "errorDebuggerBusy": {
+    "message": "এই ট্যাবের জন্য Chrome ডিবাগার আগে থেকেই ব্যবহৃত হচ্ছে। DevTools বা অন্য ডিবাগার বন্ধ করে আবার চেষ্টা করুন।"
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF তৈরি করা যায়নি।"
+  },
+  "errorDownloadFailed": {
+    "message": "PDF ডাউনলোড করা যায়নি।"
+  },
+  "errorExportAlreadyRunning": {
+    "message": "এই ট্যাবের জন্য একটি রপ্তানি ইতিমধ্যে চলছে।"
+  },
+  "errorExportRace": {
+    "message": "এই ট্যাবের জন্য অন্য একটি রপ্তানি আগে শুরু হয়েছে।"
+  },
+  "errorExportCanceled": {
+    "message": "রপ্তানি বাতিল করা হয়েছে।"
+  },
+  "errorMissingDimensions": {
+    "message": "পৃষ্ঠাটি তার মাপ জানায়নি।"
+  },
+  "errorCancelUnavailable": {
+    "message": "যে রপ্তানি বাতিল করার কথা, সেটি আর উপলব্ধ নেই।"
+  },
+  "errorPreparationTimeout": {
+    "message": "নিরাপদ রপ্তানির সময়সীমার মধ্যে এই পৃষ্ঠা প্রস্তুত করা যায়নি। কোনো অসম্পূর্ণ PDF সংরক্ষণ করা হয়নি।"
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Zhihu প্রশ্নের অংশ শনাক্ত করা যায়নি, তাই কোনো PDF সংরক্ষণ করা হয়নি।"
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "একাধিক Zhihu প্রশ্নের অংশ পাওয়া গেছে, তাই কোনো PDF সংরক্ষণ করা হয়নি।"
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "অনুরোধ করা Zhihu উত্তরটি শনাক্ত করা যায়নি। পুরো উত্তর খুলে আবার চেষ্টা করুন।"
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "অনুরোধ করা Zhihu উত্তরটি পৃষ্ঠার একাধিক অংশের সঙ্গে মিলেছে, তাই কোনো PDF সংরক্ষণ করা হয়নি।"
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "এই Zhihu উত্তরটি সংকুচিত। সংরক্ষণের আগে পুরো উত্তর প্রসারিত করুন।"
+  },
+  "errorPageChanging": {
+    "message": "প্রস্তুতির সময় পৃষ্ঠাটি বারবার বদলেছে। লোড শেষ হওয়া পর্যন্ত অপেক্ষা করে আবার চেষ্টা করুন।"
+  },
+  "errorPageSizeLimit": {
+    "message": "এই পৃষ্ঠাটি PDF রপ্তানির জন্য প্রস্তুতির নিরাপদ আকারসীমা ছাড়িয়ে গেছে।"
+  },
+  "errorPreparationLimit": {
+    "message": "নিরাপদ রপ্তানিসীমার মধ্যে এই পৃষ্ঠা প্রস্তুত করা যায়নি। কোনো অসম্পূর্ণ PDF সংরক্ষণ করা হয়নি।"
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome এই ওয়েব পেজটি মাপতে পারেনি।"
+  },
+  "errorWebpageTooLarge": {
+    "message": "এই ওয়েব পেজটি নিরাপদে PDF হিসেবে রপ্তানি করার জন্য খুব চওড়া ($WIDTH$ × $HEIGHT$ CSS px)। Chrome-এ পৃষ্ঠার নিরাপদ সর্বোচ্চ প্রস্থ $LIMIT$ ইঞ্চি।",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "প্রিন্ট করার ঠিক আগে পৃষ্ঠার লেআউট আবার বদলে গেছে। পৃষ্ঠা লোড শেষ হওয়া পর্যন্ত অপেক্ষা করে আবার চেষ্টা করুন।"
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome কোনো PDF স্ট্রিম ফেরত দেয়নি।"
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome এমন একটি PDF ফেরত দিয়েছে যার পৃষ্ঠাসংখ্যা যাচাই করা যায়নি। কোনো অযাচাইকৃত ফাইল সংরক্ষণ করা হয়নি।"
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "PDF শনাক্তকারী নেই।"
+  },
+  "errorPreviewExpired": {
+    "message": "এই PDF প্রিভিউয়ের মেয়াদ শেষ হয়েছে। ওয়েব পেজ থেকে আবার তৈরি করুন।"
+  },
+  "settingsTitle": {
+    "message": "সেটিংস"
+  },
+  "settingsBack": {
+    "message": "ফিরে যান"
+  },
+  "settingsLanguage": {
+    "message": "ভাষা:"
+  },
+  "settingsAutomatic": {
+    "message": "স্বয়ংক্রিয়"
+  },
+  "settingsHeader": {
+    "message": "হেডার:"
+  },
+  "settingsFooter": {
+    "message": "ফুটার:"
+  },
+  "settingsNone": {
+    "message": "কিছু না"
+  },
+  "settingsUrl": {
+    "message": "উৎস URL"
+  },
+  "settingsTime": {
+    "message": "সময়"
+  },
+  "settingsUrlTime": {
+    "message": "উৎস URL + সময়"
+  },
+  "settingsSaveFailed": {
+    "message": "সেটিংস সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
+  },
+  "optimizingPdf": {
+    "message": "PDF প্রিভিউ প্রস্তুত করা হচ্ছে…"
+  },
+  "optimizationUnchanged": {
+    "message": "নিরাপত্তার জন্য পৃষ্ঠার উচ্চতা অপরিবর্তিত রাখা হয়েছে।"
+  }
 }

@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "افزونهٔ رایگان و متن‌باز Chrome که صفحه‌های وب را به‌صورت PDF قابل جست‌وجو ذخیره می‌کند و چیدمان، تصاویر و پیوندها را حفظ می‌کند."},
-  "popupSubtitle": {"message": "PDF قابل جست‌وجو با بلندترین صفحه‌های ممکن."},
-  "popupPrompt": {"message": "روش ذخیرهٔ این صفحه را انتخاب کنید"},
-  "supportThisProject": {"message": "از این پروژه حمایت کنید"},
-  "rateThisExtension": {"message": "به این افزونه امتیاز دهید"},
-  "openWebsite": {"message": "بازدید از وب‌سایت Save Web as PDF"},
-  "saveFullPage": {"message": "ذخیرهٔ کل صفحه"},
-  "editBeforeSaving": {"message": "ویرایش پیش از ذخیره"},
-  "cancelExport": {"message": "لغو صدور"},
-  "preparingZhihuAnswer": {"message": "در حال آماده‌سازی این پرسش Zhihu و پاسخ انتخاب‌شده…"},
-  "preparingZhihuSnapshot": {"message": "در حال آماده‌سازی تصویری از محتوای بارشدهٔ Zhihu…"},
-  "preparingFullPage": {"message": "در حال آماده‌سازی کل صفحه…"},
-  "openingEditor": {"message": "در حال باز کردن ویرایشگر…"},
-  "cancelingExport": {"message": "در حال لغو صدور…"},
-  "previewTitle": {"message": "پیش‌نمایش PDF — Save Web as PDF"},
-  "filenameLabel": {"message": "نام فایل"},
-  "downloadPdf": {"message": "بارگیری PDF"},
-  "loadingPreview": {"message": "در حال بارکردن پیش‌نمایش…"},
-  "generatedPdfPreview": {"message": "پیش‌نمایش PDF ساخته‌شده"},
-  "editorUndo": {"message": "واگرد"},
-  "editorRedo": {"message": "ازنو"},
-  "editorRestore": {"message": "بازیابی"},
-  "editorRemovedCount": {"message": "$COUNT$ مورد حذف شد", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "ذخیرهٔ PDF"},
-  "editorExit": {"message": "خروج"},
-  "editorRemoveTitle": {"message": "حذف عناصر ناخواسته"},
-  "editorRemoveBody": {"message": "نشانگر را روی هر بخش ببرید و برای حذف آن کلیک کنید. پیش از ذخیره می‌توانید تغییرات را واگرد کنید."},
-  "gotIt": {"message": "متوجه شدم"},
-  "preparing": {"message": "در حال آماده‌سازی…"},
-  "canceling": {"message": "در حال لغو…"},
-  "captureLoadedSnapshot": {"message": "تصویری از محتوای بارشده"},
-  "captureFullPage": {"message": "کل صفحه"},
-  "captureZhihuQuestionAnswer": {"message": "پرسش Zhihu و پاسخ انتخاب‌شده"},
-  "errorNoActiveTab": {"message": "هیچ برگهٔ فعالی وجود ندارد."},
-  "errorRestrictedPage": {"message": "این صفحه ذخیره نمی‌شود، چون Chrome به افزونه‌ها اجازهٔ دسترسی به آن را نمی‌دهد."},
-  "errorDebuggerBusy": {"message": "اشکال‌زدای Chrome هم‌اکنون برای این برگه در حال استفاده است. DevTools یا اشکال‌زدای دیگر را ببندید و دوباره امتحان کنید."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF ساخته نشد."},
-  "errorDownloadFailed": {"message": "PDF بارگیری نشد."},
-  "errorExportAlreadyRunning": {"message": "برای این برگه یک صدور در حال انجام است."},
-  "errorExportRace": {"message": "صدور دیگری زودتر برای این برگه آغاز شده است."},
-  "errorExportCanceled": {"message": "صدور لغو شد."},
-  "errorMissingDimensions": {"message": "صفحه ابعاد خود را برنگرداند."},
-  "errorCancelUnavailable": {"message": "صدوری که باید لغو شود دیگر در دسترس نیست."},
-  "errorPreparationTimeout": {"message": "این صفحه در محدودهٔ زمانی امن صدور آماده نشد. هیچ PDF ناقصی ذخیره نشد."},
-  "errorZhihuQuestionMissing": {"message": "بخش پرسش Zhihu شناسایی نشد، بنابراین هیچ PDF ذخیره نشد."},
-  "errorZhihuQuestionMultiple": {"message": "بیش از یک بخش پرسش Zhihu پیدا شد، بنابراین هیچ PDF ذخیره نشد."},
-  "errorZhihuAnswerMissing": {"message": "پاسخ درخواستی Zhihu شناسایی نشد. پاسخ کامل را باز کنید و دوباره امتحان کنید."},
-  "errorZhihuAnswerMultiple": {"message": "پاسخ درخواستی Zhihu با بیش از یک بخش صفحه مطابقت داشت، بنابراین هیچ PDF ذخیره نشد."},
-  "errorZhihuAnswerCollapsed": {"message": "این پاسخ Zhihu جمع شده است. پیش از ذخیره، پاسخ کامل را باز کنید."},
-  "errorPageChanging": {"message": "این صفحه در طول آماده‌سازی مدام تغییر می‌کرد. صبر کنید تا بارگذاری تمام شود و دوباره امتحان کنید."},
-  "errorPageSizeLimit": {"message": "این صفحه از حد اندازهٔ امن آماده‌سازی برای صدور PDF بزرگ‌تر است."},
-  "errorPreparationLimit": {"message": "این صفحه در محدودهٔ امن صدور آماده نشد. هیچ PDF ناقصی ذخیره نشد."},
-  "errorMeasureWebpage": {"message": "Chrome نتوانست این صفحهٔ وب را اندازه بگیرد."},
-  "errorWebpageTooLarge": {"message": "این صفحهٔ وب برای صدور امن به PDF بیش از حد عریض است ‏($WIDTH$ × $HEIGHT$ CSS px). حداکثر عرض امن صفحه در Chrome برابر $LIMIT$ اینچ است.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "چیدمان صفحه درست پیش از چاپ دوباره تغییر کرد. صبر کنید تا بارگذاری صفحه تمام شود و دوباره امتحان کنید."},
-  "errorMissingPdfStream": {"message": "Chrome جریان PDF را برنگرداند."},
-  "errorUnverifiedPageCount": {"message": "Chrome فایل PDF‌ای برگرداند که تعداد صفحه‌هایش تأیید نشد. هیچ فایل تأییدنشده‌ای ذخیره نشد."},
-  "errorPdfIdentifierMissing": {"message": "شناسهٔ PDF وجود ندارد."},
-  "errorPreviewExpired": {"message": "مهلت این پیش‌نمایش PDF به پایان رسیده است. آن را دوباره از صفحهٔ وب بسازید."},
-  "settingsTitle": {"message": "تنظیمات"},
-  "settingsBack": {"message": "بازگشت"},
-  "settingsLanguage": {"message": "زبان:"},
-  "settingsAutomatic": {"message": "خودکار"},
-  "settingsHeader": {"message": "سرصفحه:"},
-  "settingsFooter": {"message": "پاصفحه:"},
-  "settingsNone": {"message": "هیچ"},
-  "settingsUrl": {"message": "نشانی منبع"},
-  "settingsTime": {"message": "زمان"},
-  "settingsUrlTime": {"message": "نشانی منبع + زمان"},
-  "settingsSaveFailed": {"message": "تنظیمات ذخیره نشد. لطفاً دوباره امتحان کنید."},
-  "optimizingPdf": {"message": "در حال آماده‌سازی پیش‌نمایش PDF…"},
-  "optimizationUnchanged": {"message": "برای حفظ محتوا، ارتفاع صفحه تغییر داده نشد."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "افزونهٔ رایگان و متن‌باز Chrome که صفحه‌های وب را به‌صورت PDF قابل جست‌وجو ذخیره می‌کند و چیدمان، تصاویر و پیوندها را حفظ می‌کند."
+  },
+  "popupPrompt": {
+    "message": "روش ذخیرهٔ این صفحه را انتخاب کنید"
+  },
+  "supportThisProject": {
+    "message": "از این پروژه حمایت کنید"
+  },
+  "rateThisExtension": {
+    "message": "به این افزونه امتیاز دهید"
+  },
+  "openWebsite": {
+    "message": "بازدید از وب‌سایت Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "ذخیرهٔ کل صفحه"
+  },
+  "editBeforeSaving": {
+    "message": "ویرایش پیش از ذخیره"
+  },
+  "cancelExport": {
+    "message": "لغو صدور"
+  },
+  "preparingZhihuAnswer": {
+    "message": "در حال آماده‌سازی این پرسش Zhihu و پاسخ انتخاب‌شده…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "در حال آماده‌سازی تصویری از محتوای بارشدهٔ Zhihu…"
+  },
+  "preparingFullPage": {
+    "message": "در حال آماده‌سازی کل صفحه…"
+  },
+  "openingEditor": {
+    "message": "در حال باز کردن ویرایشگر…"
+  },
+  "cancelingExport": {
+    "message": "در حال لغو صدور…"
+  },
+  "previewTitle": {
+    "message": "پیش‌نمایش PDF — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "نام فایل"
+  },
+  "downloadPdf": {
+    "message": "بارگیری PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "پیش‌نمایش PDF ساخته‌شده"
+  },
+  "editorUndo": {
+    "message": "واگرد"
+  },
+  "editorRedo": {
+    "message": "ازنو"
+  },
+  "editorRestore": {
+    "message": "بازیابی"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ مورد حذف شد",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "ذخیرهٔ PDF"
+  },
+  "editorExit": {
+    "message": "خروج"
+  },
+  "editorRemoveTitle": {
+    "message": "حذف عناصر ناخواسته"
+  },
+  "editorRemoveBody": {
+    "message": "نشانگر را روی هر بخش ببرید و برای حذف آن کلیک کنید. پیش از ذخیره می‌توانید تغییرات را واگرد کنید."
+  },
+  "gotIt": {
+    "message": "متوجه شدم"
+  },
+  "preparing": {
+    "message": "در حال آماده‌سازی…"
+  },
+  "canceling": {
+    "message": "در حال لغو…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "تصویری از محتوای بارشده"
+  },
+  "captureFullPage": {
+    "message": "کل صفحه"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "پرسش Zhihu و پاسخ انتخاب‌شده"
+  },
+  "errorNoActiveTab": {
+    "message": "هیچ برگهٔ فعالی وجود ندارد."
+  },
+  "errorRestrictedPage": {
+    "message": "این صفحه ذخیره نمی‌شود، چون Chrome به افزونه‌ها اجازهٔ دسترسی به آن را نمی‌دهد."
+  },
+  "errorDebuggerBusy": {
+    "message": "اشکال‌زدای Chrome هم‌اکنون برای این برگه در حال استفاده است. DevTools یا اشکال‌زدای دیگر را ببندید و دوباره امتحان کنید."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF ساخته نشد."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF بارگیری نشد."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "برای این برگه یک صدور در حال انجام است."
+  },
+  "errorExportRace": {
+    "message": "صدور دیگری زودتر برای این برگه آغاز شده است."
+  },
+  "errorExportCanceled": {
+    "message": "صدور لغو شد."
+  },
+  "errorMissingDimensions": {
+    "message": "صفحه ابعاد خود را برنگرداند."
+  },
+  "errorCancelUnavailable": {
+    "message": "صدوری که باید لغو شود دیگر در دسترس نیست."
+  },
+  "errorPreparationTimeout": {
+    "message": "این صفحه در محدودهٔ زمانی امن صدور آماده نشد. هیچ PDF ناقصی ذخیره نشد."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "بخش پرسش Zhihu شناسایی نشد، بنابراین هیچ PDF ذخیره نشد."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "بیش از یک بخش پرسش Zhihu پیدا شد، بنابراین هیچ PDF ذخیره نشد."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "پاسخ درخواستی Zhihu شناسایی نشد. پاسخ کامل را باز کنید و دوباره امتحان کنید."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "پاسخ درخواستی Zhihu با بیش از یک بخش صفحه مطابقت داشت، بنابراین هیچ PDF ذخیره نشد."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "این پاسخ Zhihu جمع شده است. پیش از ذخیره، پاسخ کامل را باز کنید."
+  },
+  "errorPageChanging": {
+    "message": "این صفحه در طول آماده‌سازی مدام تغییر می‌کرد. صبر کنید تا بارگذاری تمام شود و دوباره امتحان کنید."
+  },
+  "errorPageSizeLimit": {
+    "message": "این صفحه از حد اندازهٔ امن آماده‌سازی برای صدور PDF بزرگ‌تر است."
+  },
+  "errorPreparationLimit": {
+    "message": "این صفحه در محدودهٔ امن صدور آماده نشد. هیچ PDF ناقصی ذخیره نشد."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome نتوانست این صفحهٔ وب را اندازه بگیرد."
+  },
+  "errorWebpageTooLarge": {
+    "message": "این صفحهٔ وب برای صدور امن به PDF بیش از حد عریض است ‏($WIDTH$ × $HEIGHT$ CSS px). حداکثر عرض امن صفحه در Chrome برابر $LIMIT$ اینچ است.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "چیدمان صفحه درست پیش از چاپ دوباره تغییر کرد. صبر کنید تا بارگذاری صفحه تمام شود و دوباره امتحان کنید."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome جریان PDF را برنگرداند."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome فایل PDF‌ای برگرداند که تعداد صفحه‌هایش تأیید نشد. هیچ فایل تأییدنشده‌ای ذخیره نشد."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "شناسهٔ PDF وجود ندارد."
+  },
+  "errorPreviewExpired": {
+    "message": "مهلت این پیش‌نمایش PDF به پایان رسیده است. آن را دوباره از صفحهٔ وب بسازید."
+  },
+  "settingsTitle": {
+    "message": "تنظیمات"
+  },
+  "settingsBack": {
+    "message": "بازگشت"
+  },
+  "settingsLanguage": {
+    "message": "زبان:"
+  },
+  "settingsAutomatic": {
+    "message": "خودکار"
+  },
+  "settingsHeader": {
+    "message": "سرصفحه:"
+  },
+  "settingsFooter": {
+    "message": "پاصفحه:"
+  },
+  "settingsNone": {
+    "message": "هیچ"
+  },
+  "settingsUrl": {
+    "message": "نشانی منبع"
+  },
+  "settingsTime": {
+    "message": "زمان"
+  },
+  "settingsUrlTime": {
+    "message": "نشانی منبع + زمان"
+  },
+  "settingsSaveFailed": {
+    "message": "تنظیمات ذخیره نشد. لطفاً دوباره امتحان کنید."
+  },
+  "optimizingPdf": {
+    "message": "در حال آماده‌سازی پیش‌نمایش PDF…"
+  },
+  "optimizationUnchanged": {
+    "message": "برای حفظ محتوا، ارتفاع صفحه تغییر داده نشد."
+  }
 }

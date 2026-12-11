@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Bezmaksas atvērtā koda Chrome paplašinājums, kas saglabā tīmekļa lapas kā meklējamus PDF, saglabājot izkārtojumu, attēlus un saites."},
-  "popupSubtitle": {"message": "Meklējams PDF ar iespējami garām lapām."},
-  "popupPrompt": {"message": "Izvēlieties, kā saglabāt šo lapu"},
-  "supportThisProject": {"message": "Atbalstīt projektu"},
-  "rateThisExtension": {"message": "Novērtēt paplašinājumu"},
-  "openWebsite": {"message": "Apmeklēt Save Web as PDF vietni"},
-  "saveFullPage": {"message": "Saglabāt visu lapu"},
-  "editBeforeSaving": {"message": "Rediģēt pirms saglabāšanas"},
-  "cancelExport": {"message": "Atcelt eksportu"},
-  "preparingZhihuAnswer": {"message": "Notiek Zhihu jautājuma un izvēlētās atbildes sagatavošana…"},
-  "preparingZhihuSnapshot": {"message": "Notiek ielādētā Zhihu satura momentuzņēmuma sagatavošana…"},
-  "preparingFullPage": {"message": "Notiek visas lapas sagatavošana…"},
-  "openingEditor": {"message": "Notiek redaktora atvēršana…"},
-  "cancelingExport": {"message": "Notiek eksporta atcelšana…"},
-  "previewTitle": {"message": "PDF priekšskatījums — Save Web as PDF"},
-  "filenameLabel": {"message": "Faila nosaukums"},
-  "downloadPdf": {"message": "Lejupielādēt PDF"},
-  "loadingPreview": {"message": "Notiek priekšskatījuma ielāde…"},
-  "generatedPdfPreview": {"message": "Izveidotā PDF priekšskatījums"},
-  "editorUndo": {"message": "Atsaukt"},
-  "editorRedo": {"message": "Atcelt atsaukšanu"},
-  "editorRestore": {"message": "Atjaunot"},
-  "editorRemovedCount": {"message": "Noņemti: $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Saglabāt PDF"},
-  "editorExit": {"message": "Iziet"},
-  "editorRemoveTitle": {"message": "Noņemiet nevēlamos elementus"},
-  "editorRemoveBody": {"message": "Novietojiet rādītāju virs jebkuras daļas un noklikšķiniet, lai to noņemtu. Pirms saglabāšanas izmaiņas var atsaukt."},
-  "gotIt": {"message": "Skaidrs"},
-  "preparing": {"message": "Notiek sagatavošana…"},
-  "canceling": {"message": "Notiek atcelšana…"},
-  "captureLoadedSnapshot": {"message": "Ielādētā satura momentuzņēmums"},
-  "captureFullPage": {"message": "Visa lapa"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu jautājums un izvēlētā atbilde"},
-  "errorNoActiveTab": {"message": "Nav aktīvas cilnes."},
-  "errorRestrictedPage": {"message": "Šo lapu nevar saglabāt, jo Chrome neļauj paplašinājumiem tai piekļūt."},
-  "errorDebuggerBusy": {"message": "Chrome atkļūdotājs jau tiek izmantots šai cilnei. Aizveriet DevTools vai otru atkļūdotāju un mēģiniet vēlreiz."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF nevarēja izveidot."},
-  "errorDownloadFailed": {"message": "PDF nevarēja lejupielādēt."},
-  "errorExportAlreadyRunning": {"message": "Šai cilnei jau notiek eksports."},
-  "errorExportRace": {"message": "Šai cilnei vispirms tika sākts cits eksports."},
-  "errorExportCanceled": {"message": "Eksports atcelts."},
-  "errorMissingDimensions": {"message": "Lapa neatgrieza savus izmērus."},
-  "errorCancelUnavailable": {"message": "Atceļamais eksports vairs nav pieejams."},
-  "errorPreparationTimeout": {"message": "Lapu nevarēja sagatavot drošā eksporta laika ierobežojumā. Nepilnīgs PDF netika saglabāts."},
-  "errorZhihuQuestionMissing": {"message": "Zhihu jautājuma sadaļu nevarēja noteikt, tāpēc PDF netika saglabāts."},
-  "errorZhihuQuestionMultiple": {"message": "Atrasta vairāk nekā viena Zhihu jautājuma sadaļa, tāpēc PDF netika saglabāts."},
-  "errorZhihuAnswerMissing": {"message": "Pieprasīto Zhihu atbildi nevarēja noteikt. Atveriet visu atbildi un mēģiniet vēlreiz."},
-  "errorZhihuAnswerMultiple": {"message": "Pieprasītā Zhihu atbilde atbilda vairākām lapas daļām, tāpēc PDF netika saglabāts."},
-  "errorZhihuAnswerCollapsed": {"message": "Šī Zhihu atbilde ir sakļauta. Pirms saglabāšanas izvērsiet visu atbildi."},
-  "errorPageChanging": {"message": "Lapa sagatavošanas laikā turpināja mainīties. Uzgaidiet, līdz tā ielādējas, un mēģiniet vēlreiz."},
-  "errorPageSizeLimit": {"message": "Lapa pārsniedz drošo izmēra ierobežojumu PDF eksporta sagatavošanai."},
-  "errorPreparationLimit": {"message": "Lapu nevarēja sagatavot drošās eksporta robežās. Nepilnīgs PDF netika saglabāts."},
-  "errorMeasureWebpage": {"message": "Chrome nevarēja izmērīt šo tīmekļa lapu."},
-  "errorWebpageTooLarge": {"message": "Šī tīmekļa lapa ir pārāk plata, lai to droši eksportētu kā PDF ($WIDTH$ × $HEIGHT$ CSS px). Chrome drošais maksimālais lapas platums ir $LIMIT$ collas.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Lapas izkārtojums atkal mainījās tieši pirms drukāšanas. Uzgaidiet, līdz lapa ielādējas, un mēģiniet vēlreiz."},
-  "errorMissingPdfStream": {"message": "Chrome neatgrieza PDF straumi."},
-  "errorUnverifiedPageCount": {"message": "Chrome atgrieza PDF, kura lappušu skaitu nevarēja pārbaudīt. Nepārbaudīts fails netika saglabāts."},
-  "errorPdfIdentifierMissing": {"message": "Trūkst PDF identifikatora."},
-  "errorPreviewExpired": {"message": "Šī PDF priekšskatījuma derīgums ir beidzies. Izveidojiet to vēlreiz no tīmekļa lapas."},
-  "settingsTitle": {"message": "Iestatījumi"},
-  "settingsBack": {"message": "Atpakaļ"},
-  "settingsLanguage": {"message": "Valoda:"},
-  "settingsAutomatic": {"message": "Automātiski"},
-  "settingsHeader": {"message": "Galvene:"},
-  "settingsFooter": {"message": "Kājene:"},
-  "settingsNone": {"message": "Nav"},
-  "settingsUrl": {"message": "Avota URL"},
-  "settingsTime": {"message": "Laiks"},
-  "settingsUrlTime": {"message": "Avota URL + laiks"},
-  "settingsSaveFailed": {"message": "Iestatījumus nevarēja saglabāt. Mēģiniet vēlreiz."},
-  "optimizingPdf": {"message": "Notiek PDF priekšskatījuma sagatavošana…"},
-  "optimizationUnchanged": {"message": "Drošības nolūkos lapas augstums netika mainīts."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Bezmaksas atvērtā koda Chrome paplašinājums, kas saglabā tīmekļa lapas kā meklējamus PDF, saglabājot izkārtojumu, attēlus un saites."
+  },
+  "popupPrompt": {
+    "message": "Izvēlieties, kā saglabāt šo lapu"
+  },
+  "supportThisProject": {
+    "message": "Atbalstīt projektu"
+  },
+  "rateThisExtension": {
+    "message": "Novērtēt paplašinājumu"
+  },
+  "openWebsite": {
+    "message": "Apmeklēt Save Web as PDF vietni"
+  },
+  "saveFullPage": {
+    "message": "Saglabāt visu lapu"
+  },
+  "editBeforeSaving": {
+    "message": "Rediģēt pirms saglabāšanas"
+  },
+  "cancelExport": {
+    "message": "Atcelt eksportu"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Notiek Zhihu jautājuma un izvēlētās atbildes sagatavošana…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Notiek ielādētā Zhihu satura momentuzņēmuma sagatavošana…"
+  },
+  "preparingFullPage": {
+    "message": "Notiek visas lapas sagatavošana…"
+  },
+  "openingEditor": {
+    "message": "Notiek redaktora atvēršana…"
+  },
+  "cancelingExport": {
+    "message": "Notiek eksporta atcelšana…"
+  },
+  "previewTitle": {
+    "message": "PDF priekšskatījums — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Faila nosaukums"
+  },
+  "downloadPdf": {
+    "message": "Lejupielādēt PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Izveidotā PDF priekšskatījums"
+  },
+  "editorUndo": {
+    "message": "Atsaukt"
+  },
+  "editorRedo": {
+    "message": "Atcelt atsaukšanu"
+  },
+  "editorRestore": {
+    "message": "Atjaunot"
+  },
+  "editorRemovedCount": {
+    "message": "Noņemti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Saglabāt PDF"
+  },
+  "editorExit": {
+    "message": "Iziet"
+  },
+  "editorRemoveTitle": {
+    "message": "Noņemiet nevēlamos elementus"
+  },
+  "editorRemoveBody": {
+    "message": "Novietojiet rādītāju virs jebkuras daļas un noklikšķiniet, lai to noņemtu. Pirms saglabāšanas izmaiņas var atsaukt."
+  },
+  "gotIt": {
+    "message": "Skaidrs"
+  },
+  "preparing": {
+    "message": "Notiek sagatavošana…"
+  },
+  "canceling": {
+    "message": "Notiek atcelšana…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Ielādētā satura momentuzņēmums"
+  },
+  "captureFullPage": {
+    "message": "Visa lapa"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu jautājums un izvēlētā atbilde"
+  },
+  "errorNoActiveTab": {
+    "message": "Nav aktīvas cilnes."
+  },
+  "errorRestrictedPage": {
+    "message": "Šo lapu nevar saglabāt, jo Chrome neļauj paplašinājumiem tai piekļūt."
+  },
+  "errorDebuggerBusy": {
+    "message": "Chrome atkļūdotājs jau tiek izmantots šai cilnei. Aizveriet DevTools vai otru atkļūdotāju un mēģiniet vēlreiz."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF nevarēja izveidot."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF nevarēja lejupielādēt."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Šai cilnei jau notiek eksports."
+  },
+  "errorExportRace": {
+    "message": "Šai cilnei vispirms tika sākts cits eksports."
+  },
+  "errorExportCanceled": {
+    "message": "Eksports atcelts."
+  },
+  "errorMissingDimensions": {
+    "message": "Lapa neatgrieza savus izmērus."
+  },
+  "errorCancelUnavailable": {
+    "message": "Atceļamais eksports vairs nav pieejams."
+  },
+  "errorPreparationTimeout": {
+    "message": "Lapu nevarēja sagatavot drošā eksporta laika ierobežojumā. Nepilnīgs PDF netika saglabāts."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Zhihu jautājuma sadaļu nevarēja noteikt, tāpēc PDF netika saglabāts."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Atrasta vairāk nekā viena Zhihu jautājuma sadaļa, tāpēc PDF netika saglabāts."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Pieprasīto Zhihu atbildi nevarēja noteikt. Atveriet visu atbildi un mēģiniet vēlreiz."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Pieprasītā Zhihu atbilde atbilda vairākām lapas daļām, tāpēc PDF netika saglabāts."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Šī Zhihu atbilde ir sakļauta. Pirms saglabāšanas izvērsiet visu atbildi."
+  },
+  "errorPageChanging": {
+    "message": "Lapa sagatavošanas laikā turpināja mainīties. Uzgaidiet, līdz tā ielādējas, un mēģiniet vēlreiz."
+  },
+  "errorPageSizeLimit": {
+    "message": "Lapa pārsniedz drošo izmēra ierobežojumu PDF eksporta sagatavošanai."
+  },
+  "errorPreparationLimit": {
+    "message": "Lapu nevarēja sagatavot drošās eksporta robežās. Nepilnīgs PDF netika saglabāts."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome nevarēja izmērīt šo tīmekļa lapu."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Šī tīmekļa lapa ir pārāk plata, lai to droši eksportētu kā PDF ($WIDTH$ × $HEIGHT$ CSS px). Chrome drošais maksimālais lapas platums ir $LIMIT$ collas.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Lapas izkārtojums atkal mainījās tieši pirms drukāšanas. Uzgaidiet, līdz lapa ielādējas, un mēģiniet vēlreiz."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome neatgrieza PDF straumi."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome atgrieza PDF, kura lappušu skaitu nevarēja pārbaudīt. Nepārbaudīts fails netika saglabāts."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "Trūkst PDF identifikatora."
+  },
+  "errorPreviewExpired": {
+    "message": "Šī PDF priekšskatījuma derīgums ir beidzies. Izveidojiet to vēlreiz no tīmekļa lapas."
+  },
+  "settingsTitle": {
+    "message": "Iestatījumi"
+  },
+  "settingsBack": {
+    "message": "Atpakaļ"
+  },
+  "settingsLanguage": {
+    "message": "Valoda:"
+  },
+  "settingsAutomatic": {
+    "message": "Automātiski"
+  },
+  "settingsHeader": {
+    "message": "Galvene:"
+  },
+  "settingsFooter": {
+    "message": "Kājene:"
+  },
+  "settingsNone": {
+    "message": "Nav"
+  },
+  "settingsUrl": {
+    "message": "Avota URL"
+  },
+  "settingsTime": {
+    "message": "Laiks"
+  },
+  "settingsUrlTime": {
+    "message": "Avota URL + laiks"
+  },
+  "settingsSaveFailed": {
+    "message": "Iestatījumus nevarēja saglabāt. Mēģiniet vēlreiz."
+  },
+  "optimizingPdf": {
+    "message": "Notiek PDF priekšskatījuma sagatavošana…"
+  },
+  "optimizationUnchanged": {
+    "message": "Drošības nolūkos lapas augstums netika mainīts."
+  }
 }

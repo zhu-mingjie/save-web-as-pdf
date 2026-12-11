@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Web sayfalarını aranabilir PDF olarak kaydeden ücretsiz, açık kaynak Chrome uzantısı; düzeni, görselleri ve bağlantıları korur."},
-  "popupSubtitle": {"message": "Mümkün olan en uzun sayfalara sahip aranabilir PDF."},
-  "popupPrompt": {"message": "Bu sayfanın nasıl kaydedileceğini seçin"},
-  "supportThisProject": {"message": "Bu projeyi destekleyin"},
-  "rateThisExtension": {"message": "Bu uzantıyı değerlendirin"},
-  "openWebsite": {"message": "Save Web as PDF web sitesini ziyaret edin"},
-  "saveFullPage": {"message": "Tüm Sayfayı Kaydet"},
-  "editBeforeSaving": {"message": "Kaydetmeden Önce Düzenle"},
-  "cancelExport": {"message": "Dışa Aktarmayı İptal Et"},
-  "preparingZhihuAnswer": {"message": "Bu Zhihu sorusu ve seçilen yanıt hazırlanıyor…"},
-  "preparingZhihuSnapshot": {"message": "Yüklenmiş Zhihu içeriğinin anlık görüntüsü hazırlanıyor…"},
-  "preparingFullPage": {"message": "Tüm sayfa hazırlanıyor…"},
-  "openingEditor": {"message": "Düzenleyici açılıyor…"},
-  "cancelingExport": {"message": "Dışa aktarma iptal ediliyor…"},
-  "previewTitle": {"message": "PDF Önizleme — Save Web as PDF"},
-  "filenameLabel": {"message": "Dosya adı"},
-  "downloadPdf": {"message": "PDF'yi İndir"},
-  "loadingPreview": {"message": "Önizleme yükleniyor…"},
-  "generatedPdfPreview": {"message": "Oluşturulan PDF önizlemesi"},
-  "editorUndo": {"message": "Geri al"},
-  "editorRedo": {"message": "Yinele"},
-  "editorRestore": {"message": "Geri yükle"},
-  "editorRemovedCount": {"message": "$COUNT$ kaldırıldı", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "PDF Kaydet"},
-  "editorExit": {"message": "Çık"},
-  "editorRemoveTitle": {"message": "İstenmeyen öğeleri kaldırın"},
-  "editorRemoveBody": {"message": "Herhangi bir bölümün üzerine gelin ve kaldırmak için tıklayın. Kaydetmeden önce değişikliklerinizi geri alabilirsiniz."},
-  "gotIt": {"message": "Anladım"},
-  "preparing": {"message": "Hazırlanıyor…"},
-  "canceling": {"message": "İptal ediliyor…"},
-  "captureLoadedSnapshot": {"message": "Yüklenen içeriğin anlık görüntüsü"},
-  "captureFullPage": {"message": "Tüm sayfa"},
-  "captureZhihuQuestionAnswer": {"message": "Zhihu sorusu ve seçilen yanıt"},
-  "errorNoActiveTab": {"message": "Etkin sekme yok."},
-  "errorRestrictedPage": {"message": "Chrome uzantıların bu sayfaya erişmesine izin vermediği için sayfa kaydedilemiyor."},
-  "errorDebuggerBusy": {"message": "Chrome hata ayıklayıcısı bu sekme için zaten kullanılıyor. DevTools'u veya diğer hata ayıklayıcıyı kapatıp tekrar deneyin."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF oluşturulamadı."},
-  "errorDownloadFailed": {"message": "PDF indirilemedi."},
-  "errorExportAlreadyRunning": {"message": "Bu sekme için zaten bir dışa aktarma çalışıyor."},
-  "errorExportRace": {"message": "Bu sekme için önce başka bir dışa aktarma başladı."},
-  "errorExportCanceled": {"message": "Dışa aktarma iptal edildi."},
-  "errorMissingDimensions": {"message": "Sayfa boyutlarını bildirmedi."},
-  "errorCancelUnavailable": {"message": "İptal edilecek dışa aktarma artık mevcut değil."},
-  "errorPreparationTimeout": {"message": "Bu sayfa güvenli dışa aktarma süresi içinde hazırlanamadı. Eksik bir PDF kaydedilmedi."},
-  "errorZhihuQuestionMissing": {"message": "Zhihu soru bölümü belirlenemediği için PDF kaydedilmedi."},
-  "errorZhihuQuestionMultiple": {"message": "Birden fazla Zhihu soru bölümü bulunduğu için PDF kaydedilmedi."},
-  "errorZhihuAnswerMissing": {"message": "İstenen Zhihu yanıtı belirlenemedi. Yanıtın tamamını açıp tekrar deneyin."},
-  "errorZhihuAnswerMultiple": {"message": "İstenen Zhihu yanıtı sayfanın birden fazla bölümüyle eşleştiği için PDF kaydedilmedi."},
-  "errorZhihuAnswerCollapsed": {"message": "Bu Zhihu yanıtı daraltılmış. Kaydetmeden önce yanıtın tamamını genişletin."},
-  "errorPageChanging": {"message": "Sayfa hazırlık sırasında değişmeye devam etti. Yüklenmesinin bitmesini bekleyip tekrar deneyin."},
-  "errorPageSizeLimit": {"message": "Bu sayfa, PDF dışa aktarma için güvenli hazırlık boyutu sınırını aşıyor."},
-  "errorPreparationLimit": {"message": "Bu sayfa güvenli dışa aktarma sınırları içinde hazırlanamadı. Eksik bir PDF kaydedilmedi."},
-  "errorMeasureWebpage": {"message": "Chrome bu web sayfasını ölçemedi."},
-  "errorWebpageTooLarge": {"message": "Bu web sayfası PDF olarak güvenle dışa aktarılamayacak kadar geniş ($WIDTH$ × $HEIGHT$ CSS px). Chrome'un güvenli maksimum sayfa genişliği $LIMIT$ inçtir.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Sayfa düzeni yazdırmadan hemen önce yeniden değişti. Sayfanın yüklenmesinin bitmesini bekleyip tekrar deneyin."},
-  "errorMissingPdfStream": {"message": "Chrome bir PDF akışı döndürmedi."},
-  "errorUnverifiedPageCount": {"message": "Chrome, sayfa sayısı doğrulanamayan bir PDF döndürdü. Doğrulanmamış dosya kaydedilmedi."},
-  "errorPdfIdentifierMissing": {"message": "PDF tanımlayıcısı eksik."},
-  "errorPreviewExpired": {"message": "Bu PDF önizlemesinin süresi doldu. Web sayfasından yeniden oluşturun."},
-  "settingsTitle": {"message": "Ayarlar"},
-  "settingsBack": {"message": "Geri"},
-  "settingsLanguage": {"message": "Dil:"},
-  "settingsAutomatic": {"message": "Otomatik"},
-  "settingsHeader": {"message": "Üst bilgi:"},
-  "settingsFooter": {"message": "Alt bilgi:"},
-  "settingsNone": {"message": "Yok"},
-  "settingsUrl": {"message": "Kaynak URL"},
-  "settingsTime": {"message": "Saat"},
-  "settingsUrlTime": {"message": "Kaynak URL + saat"},
-  "settingsSaveFailed": {"message": "Ayarlar kaydedilemedi. Lütfen tekrar deneyin."},
-  "optimizingPdf": {"message": "PDF önizlemesi hazırlanıyor…"},
-  "optimizationUnchanged": {"message": "Güvenlik için sayfa yüksekliği değiştirilmedi."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Web sayfalarını aranabilir PDF olarak kaydeden ücretsiz, açık kaynak Chrome uzantısı; düzeni, görselleri ve bağlantıları korur."
+  },
+  "popupPrompt": {
+    "message": "Bu sayfanın nasıl kaydedileceğini seçin"
+  },
+  "supportThisProject": {
+    "message": "Bu projeyi destekleyin"
+  },
+  "rateThisExtension": {
+    "message": "Bu uzantıyı değerlendirin"
+  },
+  "openWebsite": {
+    "message": "Save Web as PDF web sitesini ziyaret edin"
+  },
+  "saveFullPage": {
+    "message": "Tüm Sayfayı Kaydet"
+  },
+  "editBeforeSaving": {
+    "message": "Kaydetmeden Önce Düzenle"
+  },
+  "cancelExport": {
+    "message": "Dışa Aktarmayı İptal Et"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Bu Zhihu sorusu ve seçilen yanıt hazırlanıyor…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Yüklenmiş Zhihu içeriğinin anlık görüntüsü hazırlanıyor…"
+  },
+  "preparingFullPage": {
+    "message": "Tüm sayfa hazırlanıyor…"
+  },
+  "openingEditor": {
+    "message": "Düzenleyici açılıyor…"
+  },
+  "cancelingExport": {
+    "message": "Dışa aktarma iptal ediliyor…"
+  },
+  "previewTitle": {
+    "message": "PDF Önizleme — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Dosya adı"
+  },
+  "downloadPdf": {
+    "message": "PDF'yi İndir"
+  },
+  "generatedPdfPreview": {
+    "message": "Oluşturulan PDF önizlemesi"
+  },
+  "editorUndo": {
+    "message": "Geri al"
+  },
+  "editorRedo": {
+    "message": "Yinele"
+  },
+  "editorRestore": {
+    "message": "Geri yükle"
+  },
+  "editorRemovedCount": {
+    "message": "$COUNT$ kaldırıldı",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "PDF Kaydet"
+  },
+  "editorExit": {
+    "message": "Çık"
+  },
+  "editorRemoveTitle": {
+    "message": "İstenmeyen öğeleri kaldırın"
+  },
+  "editorRemoveBody": {
+    "message": "Herhangi bir bölümün üzerine gelin ve kaldırmak için tıklayın. Kaydetmeden önce değişikliklerinizi geri alabilirsiniz."
+  },
+  "gotIt": {
+    "message": "Anladım"
+  },
+  "preparing": {
+    "message": "Hazırlanıyor…"
+  },
+  "canceling": {
+    "message": "İptal ediliyor…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Yüklenen içeriğin anlık görüntüsü"
+  },
+  "captureFullPage": {
+    "message": "Tüm sayfa"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Zhihu sorusu ve seçilen yanıt"
+  },
+  "errorNoActiveTab": {
+    "message": "Etkin sekme yok."
+  },
+  "errorRestrictedPage": {
+    "message": "Chrome uzantıların bu sayfaya erişmesine izin vermediği için sayfa kaydedilemiyor."
+  },
+  "errorDebuggerBusy": {
+    "message": "Chrome hata ayıklayıcısı bu sekme için zaten kullanılıyor. DevTools'u veya diğer hata ayıklayıcıyı kapatıp tekrar deneyin."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF oluşturulamadı."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF indirilemedi."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Bu sekme için zaten bir dışa aktarma çalışıyor."
+  },
+  "errorExportRace": {
+    "message": "Bu sekme için önce başka bir dışa aktarma başladı."
+  },
+  "errorExportCanceled": {
+    "message": "Dışa aktarma iptal edildi."
+  },
+  "errorMissingDimensions": {
+    "message": "Sayfa boyutlarını bildirmedi."
+  },
+  "errorCancelUnavailable": {
+    "message": "İptal edilecek dışa aktarma artık mevcut değil."
+  },
+  "errorPreparationTimeout": {
+    "message": "Bu sayfa güvenli dışa aktarma süresi içinde hazırlanamadı. Eksik bir PDF kaydedilmedi."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Zhihu soru bölümü belirlenemediği için PDF kaydedilmedi."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Birden fazla Zhihu soru bölümü bulunduğu için PDF kaydedilmedi."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "İstenen Zhihu yanıtı belirlenemedi. Yanıtın tamamını açıp tekrar deneyin."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "İstenen Zhihu yanıtı sayfanın birden fazla bölümüyle eşleştiği için PDF kaydedilmedi."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Bu Zhihu yanıtı daraltılmış. Kaydetmeden önce yanıtın tamamını genişletin."
+  },
+  "errorPageChanging": {
+    "message": "Sayfa hazırlık sırasında değişmeye devam etti. Yüklenmesinin bitmesini bekleyip tekrar deneyin."
+  },
+  "errorPageSizeLimit": {
+    "message": "Bu sayfa, PDF dışa aktarma için güvenli hazırlık boyutu sınırını aşıyor."
+  },
+  "errorPreparationLimit": {
+    "message": "Bu sayfa güvenli dışa aktarma sınırları içinde hazırlanamadı. Eksik bir PDF kaydedilmedi."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome bu web sayfasını ölçemedi."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Bu web sayfası PDF olarak güvenle dışa aktarılamayacak kadar geniş ($WIDTH$ × $HEIGHT$ CSS px). Chrome'un güvenli maksimum sayfa genişliği $LIMIT$ inçtir.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Sayfa düzeni yazdırmadan hemen önce yeniden değişti. Sayfanın yüklenmesinin bitmesini bekleyip tekrar deneyin."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome bir PDF akışı döndürmedi."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome, sayfa sayısı doğrulanamayan bir PDF döndürdü. Doğrulanmamış dosya kaydedilmedi."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "PDF tanımlayıcısı eksik."
+  },
+  "errorPreviewExpired": {
+    "message": "Bu PDF önizlemesinin süresi doldu. Web sayfasından yeniden oluşturun."
+  },
+  "settingsTitle": {
+    "message": "Ayarlar"
+  },
+  "settingsBack": {
+    "message": "Geri"
+  },
+  "settingsLanguage": {
+    "message": "Dil:"
+  },
+  "settingsAutomatic": {
+    "message": "Otomatik"
+  },
+  "settingsHeader": {
+    "message": "Üst bilgi:"
+  },
+  "settingsFooter": {
+    "message": "Alt bilgi:"
+  },
+  "settingsNone": {
+    "message": "Yok"
+  },
+  "settingsUrl": {
+    "message": "Kaynak URL"
+  },
+  "settingsTime": {
+    "message": "Saat"
+  },
+  "settingsUrlTime": {
+    "message": "Kaynak URL + saat"
+  },
+  "settingsSaveFailed": {
+    "message": "Ayarlar kaydedilemedi. Lütfen tekrar deneyin."
+  },
+  "optimizingPdf": {
+    "message": "PDF önizlemesi hazırlanıyor…"
+  },
+  "optimizationUnchanged": {
+    "message": "Güvenlik için sayfa yüksekliği değiştirilmedi."
+  }
 }

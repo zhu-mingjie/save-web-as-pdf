@@ -1,75 +1,235 @@
 {
-  "extensionName": {"message": "Save Web as PDF"},
-  "extensionDescription": {"message": "Besplatno proširenje za Chrome otvorenog koda koje sprema web-stranice kao pretraživi PDF, uz očuvan izgled, slike i poveznice."},
-  "popupSubtitle": {"message": "Pretraživi PDF sa što duljim stranicama."},
-  "popupPrompt": {"message": "Odaberite kako spremiti ovu stranicu"},
-  "supportThisProject": {"message": "Podržite projekt"},
-  "rateThisExtension": {"message": "Ocijenite proširenje"},
-  "openWebsite": {"message": "Posjetite web-mjesto Save Web as PDF"},
-  "saveFullPage": {"message": "Spremi cijelu stranicu"},
-  "editBeforeSaving": {"message": "Uredi prije spremanja"},
-  "cancelExport": {"message": "Otkaži izvoz"},
-  "preparingZhihuAnswer": {"message": "Priprema se pitanje sa Zhihua i odabrani odgovor…"},
-  "preparingZhihuSnapshot": {"message": "Priprema se snimka učitanog sadržaja sa Zhihua…"},
-  "preparingFullPage": {"message": "Priprema se cijela stranica…"},
-  "openingEditor": {"message": "Otvaranje uređivača…"},
-  "cancelingExport": {"message": "Otkazivanje izvoza…"},
-  "previewTitle": {"message": "Pregled PDF-a — Save Web as PDF"},
-  "filenameLabel": {"message": "Naziv datoteke"},
-  "downloadPdf": {"message": "Preuzmi PDF"},
-  "loadingPreview": {"message": "Učitavanje pregleda…"},
-  "generatedPdfPreview": {"message": "Pregled izrađenog PDF-a"},
-  "editorUndo": {"message": "Poništi"},
-  "editorRedo": {"message": "Ponovi"},
-  "editorRestore": {"message": "Vrati"},
-  "editorRemovedCount": {"message": "Uklonjeno: $COUNT$", "placeholders": {"count": {"content": "$1", "example": "3"}}},
-  "editorSavePdf": {"message": "Spremi PDF"},
-  "editorExit": {"message": "Izađi"},
-  "editorRemoveTitle": {"message": "Uklonite neželjene elemente"},
-  "editorRemoveBody": {"message": "Zadržite pokazivač iznad bilo kojeg dijela i kliknite da biste ga uklonili. Promjene možete poništiti prije spremanja."},
-  "gotIt": {"message": "Shvaćam"},
-  "preparing": {"message": "Priprema…"},
-  "canceling": {"message": "Otkazivanje…"},
-  "captureLoadedSnapshot": {"message": "Snimka učitanog sadržaja"},
-  "captureFullPage": {"message": "Cijela stranica"},
-  "captureZhihuQuestionAnswer": {"message": "Pitanje sa Zhihua i odabrani odgovor"},
-  "errorNoActiveTab": {"message": "Nema aktivne kartice."},
-  "errorRestrictedPage": {"message": "Ova se stranica ne može spremiti jer Chrome proširenjima ne dopušta pristup njoj."},
-  "errorDebuggerBusy": {"message": "Chromeov program za otklanjanje pogrešaka već se upotrebljava za ovu karticu. Zatvorite DevTools ili drugi program i pokušajte ponovno."},
-  "errorPdfCouldNotBeGenerated": {"message": "PDF nije moguće izraditi."},
-  "errorDownloadFailed": {"message": "PDF nije moguće preuzeti."},
-  "errorExportAlreadyRunning": {"message": "Za ovu je karticu izvoz već u tijeku."},
-  "errorExportRace": {"message": "Za ovu je karticu prvi pokrenut drugi izvoz."},
-  "errorExportCanceled": {"message": "Izvoz je otkazan."},
-  "errorMissingDimensions": {"message": "Stranica nije vratila svoje dimenzije."},
-  "errorCancelUnavailable": {"message": "Izvoz koji treba otkazati više nije dostupan."},
-  "errorPreparationTimeout": {"message": "Stranicu nije bilo moguće pripremiti u sigurnom vremenskom ograničenju izvoza. Nepotpuni PDF nije spremljen."},
-  "errorZhihuQuestionMissing": {"message": "Odjeljak s pitanjem na Zhihuu nije prepoznat, pa PDF nije spremljen."},
-  "errorZhihuQuestionMultiple": {"message": "Pronađeno je više odjeljaka s pitanjem na Zhihuu, pa PDF nije spremljen."},
-  "errorZhihuAnswerMissing": {"message": "Traženi odgovor sa Zhihua nije prepoznat. Otvorite cijeli odgovor i pokušajte ponovno."},
-  "errorZhihuAnswerMultiple": {"message": "Traženi odgovor sa Zhihua odgovara više dijelova stranice, pa PDF nije spremljen."},
-  "errorZhihuAnswerCollapsed": {"message": "Ovaj je odgovor sa Zhihua sažet. Proširite cijeli odgovor prije spremanja."},
-  "errorPageChanging": {"message": "Stranica se stalno mijenjala tijekom pripreme. Pričekajte da se učita i pokušajte ponovno."},
-  "errorPageSizeLimit": {"message": "Stranica premašuje sigurno ograničenje veličine za pripremu izvoza u PDF."},
-  "errorPreparationLimit": {"message": "Stranicu nije bilo moguće pripremiti u sigurnim granicama izvoza. Nepotpuni PDF nije spremljen."},
-  "errorMeasureWebpage": {"message": "Chrome nije mogao izmjeriti ovu web-stranicu."},
-  "errorWebpageTooLarge": {"message": "Ova je web-stranica preširoka za siguran izvoz u PDF ($WIDTH$ × $HEIGHT$ CSS px). Sigurna najveća širina stranice u Chromeu je $LIMIT$ inča.", "placeholders": {"width": {"content": "$1", "example": "1280"}, "height": {"content": "$2", "example": "18000"}, "limit": {"content": "$3", "example": "200"}}},
-  "errorLayoutChanged": {"message": "Izgled stranice ponovno se promijenio neposredno prije ispisa. Pričekajte da se stranica učita i pokušajte ponovno."},
-  "errorMissingPdfStream": {"message": "Chrome nije vratio PDF tok."},
-  "errorUnverifiedPageCount": {"message": "Chrome je vratio PDF čiji broj stranica nije bilo moguće provjeriti. Neprovjerena datoteka nije spremljena."},
-  "errorPdfIdentifierMissing": {"message": "Nedostaje identifikator PDF-a."},
-  "errorPreviewExpired": {"message": "Ovaj je pregled PDF-a istekao. Ponovno ga izradite s web-stranice."},
-  "settingsTitle": {"message": "Postavke"},
-  "settingsBack": {"message": "Natrag"},
-  "settingsLanguage": {"message": "Jezik:"},
-  "settingsAutomatic": {"message": "Automatski"},
-  "settingsHeader": {"message": "Zaglavlje:"},
-  "settingsFooter": {"message": "Podnožje:"},
-  "settingsNone": {"message": "Ništa"},
-  "settingsUrl": {"message": "URL izvora"},
-  "settingsTime": {"message": "Vrijeme"},
-  "settingsUrlTime": {"message": "URL izvora + vrijeme"},
-  "settingsSaveFailed": {"message": "Postavke nije bilo moguće spremiti. Pokušajte ponovno."},
-  "optimizingPdf": {"message": "Priprema se pregled PDF-a…"},
-  "optimizationUnchanged": {"message": "Visina stranice zadržana je nepromijenjena radi sigurnosti."}
+  "extensionName": {
+    "message": "Save Web as PDF"
+  },
+  "extensionDescription": {
+    "message": "Besplatno proširenje za Chrome otvorenog koda koje sprema web-stranice kao pretraživi PDF, uz očuvan izgled, slike i poveznice."
+  },
+  "popupPrompt": {
+    "message": "Odaberite kako spremiti ovu stranicu"
+  },
+  "supportThisProject": {
+    "message": "Podržite projekt"
+  },
+  "rateThisExtension": {
+    "message": "Ocijenite proširenje"
+  },
+  "openWebsite": {
+    "message": "Posjetite web-mjesto Save Web as PDF"
+  },
+  "saveFullPage": {
+    "message": "Spremi cijelu stranicu"
+  },
+  "editBeforeSaving": {
+    "message": "Uredi prije spremanja"
+  },
+  "cancelExport": {
+    "message": "Otkaži izvoz"
+  },
+  "preparingZhihuAnswer": {
+    "message": "Priprema se pitanje sa Zhihua i odabrani odgovor…"
+  },
+  "preparingZhihuSnapshot": {
+    "message": "Priprema se snimka učitanog sadržaja sa Zhihua…"
+  },
+  "preparingFullPage": {
+    "message": "Priprema se cijela stranica…"
+  },
+  "openingEditor": {
+    "message": "Otvaranje uređivača…"
+  },
+  "cancelingExport": {
+    "message": "Otkazivanje izvoza…"
+  },
+  "previewTitle": {
+    "message": "Pregled PDF-a — Save Web as PDF"
+  },
+  "filenameLabel": {
+    "message": "Naziv datoteke"
+  },
+  "downloadPdf": {
+    "message": "Preuzmi PDF"
+  },
+  "generatedPdfPreview": {
+    "message": "Pregled izrađenog PDF-a"
+  },
+  "editorUndo": {
+    "message": "Poništi"
+  },
+  "editorRedo": {
+    "message": "Ponovi"
+  },
+  "editorRestore": {
+    "message": "Vrati"
+  },
+  "editorRemovedCount": {
+    "message": "Uklonjeno: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "editorSavePdf": {
+    "message": "Spremi PDF"
+  },
+  "editorExit": {
+    "message": "Izađi"
+  },
+  "editorRemoveTitle": {
+    "message": "Uklonite neželjene elemente"
+  },
+  "editorRemoveBody": {
+    "message": "Zadržite pokazivač iznad bilo kojeg dijela i kliknite da biste ga uklonili. Promjene možete poništiti prije spremanja."
+  },
+  "gotIt": {
+    "message": "Shvaćam"
+  },
+  "preparing": {
+    "message": "Priprema…"
+  },
+  "canceling": {
+    "message": "Otkazivanje…"
+  },
+  "captureLoadedSnapshot": {
+    "message": "Snimka učitanog sadržaja"
+  },
+  "captureFullPage": {
+    "message": "Cijela stranica"
+  },
+  "captureZhihuQuestionAnswer": {
+    "message": "Pitanje sa Zhihua i odabrani odgovor"
+  },
+  "errorNoActiveTab": {
+    "message": "Nema aktivne kartice."
+  },
+  "errorRestrictedPage": {
+    "message": "Ova se stranica ne može spremiti jer Chrome proširenjima ne dopušta pristup njoj."
+  },
+  "errorDebuggerBusy": {
+    "message": "Chromeov program za otklanjanje pogrešaka već se upotrebljava za ovu karticu. Zatvorite DevTools ili drugi program i pokušajte ponovno."
+  },
+  "errorPdfCouldNotBeGenerated": {
+    "message": "PDF nije moguće izraditi."
+  },
+  "errorDownloadFailed": {
+    "message": "PDF nije moguće preuzeti."
+  },
+  "errorExportAlreadyRunning": {
+    "message": "Za ovu je karticu izvoz već u tijeku."
+  },
+  "errorExportRace": {
+    "message": "Za ovu je karticu prvi pokrenut drugi izvoz."
+  },
+  "errorExportCanceled": {
+    "message": "Izvoz je otkazan."
+  },
+  "errorMissingDimensions": {
+    "message": "Stranica nije vratila svoje dimenzije."
+  },
+  "errorCancelUnavailable": {
+    "message": "Izvoz koji treba otkazati više nije dostupan."
+  },
+  "errorPreparationTimeout": {
+    "message": "Stranicu nije bilo moguće pripremiti u sigurnom vremenskom ograničenju izvoza. Nepotpuni PDF nije spremljen."
+  },
+  "errorZhihuQuestionMissing": {
+    "message": "Odjeljak s pitanjem na Zhihuu nije prepoznat, pa PDF nije spremljen."
+  },
+  "errorZhihuQuestionMultiple": {
+    "message": "Pronađeno je više odjeljaka s pitanjem na Zhihuu, pa PDF nije spremljen."
+  },
+  "errorZhihuAnswerMissing": {
+    "message": "Traženi odgovor sa Zhihua nije prepoznat. Otvorite cijeli odgovor i pokušajte ponovno."
+  },
+  "errorZhihuAnswerMultiple": {
+    "message": "Traženi odgovor sa Zhihua odgovara više dijelova stranice, pa PDF nije spremljen."
+  },
+  "errorZhihuAnswerCollapsed": {
+    "message": "Ovaj je odgovor sa Zhihua sažet. Proširite cijeli odgovor prije spremanja."
+  },
+  "errorPageChanging": {
+    "message": "Stranica se stalno mijenjala tijekom pripreme. Pričekajte da se učita i pokušajte ponovno."
+  },
+  "errorPageSizeLimit": {
+    "message": "Stranica premašuje sigurno ograničenje veličine za pripremu izvoza u PDF."
+  },
+  "errorPreparationLimit": {
+    "message": "Stranicu nije bilo moguće pripremiti u sigurnim granicama izvoza. Nepotpuni PDF nije spremljen."
+  },
+  "errorMeasureWebpage": {
+    "message": "Chrome nije mogao izmjeriti ovu web-stranicu."
+  },
+  "errorWebpageTooLarge": {
+    "message": "Ova je web-stranica preširoka za siguran izvoz u PDF ($WIDTH$ × $HEIGHT$ CSS px). Sigurna najveća širina stranice u Chromeu je $LIMIT$ inča.",
+    "placeholders": {
+      "width": {
+        "content": "$1",
+        "example": "1280"
+      },
+      "height": {
+        "content": "$2",
+        "example": "18000"
+      },
+      "limit": {
+        "content": "$3",
+        "example": "200"
+      }
+    }
+  },
+  "errorLayoutChanged": {
+    "message": "Izgled stranice ponovno se promijenio neposredno prije ispisa. Pričekajte da se stranica učita i pokušajte ponovno."
+  },
+  "errorMissingPdfStream": {
+    "message": "Chrome nije vratio PDF tok."
+  },
+  "errorUnverifiedPageCount": {
+    "message": "Chrome je vratio PDF čiji broj stranica nije bilo moguće provjeriti. Neprovjerena datoteka nije spremljena."
+  },
+  "errorPdfIdentifierMissing": {
+    "message": "Nedostaje identifikator PDF-a."
+  },
+  "errorPreviewExpired": {
+    "message": "Ovaj je pregled PDF-a istekao. Ponovno ga izradite s web-stranice."
+  },
+  "settingsTitle": {
+    "message": "Postavke"
+  },
+  "settingsBack": {
+    "message": "Natrag"
+  },
+  "settingsLanguage": {
+    "message": "Jezik:"
+  },
+  "settingsAutomatic": {
+    "message": "Automatski"
+  },
+  "settingsHeader": {
+    "message": "Zaglavlje:"
+  },
+  "settingsFooter": {
+    "message": "Podnožje:"
+  },
+  "settingsNone": {
+    "message": "Ništa"
+  },
+  "settingsUrl": {
+    "message": "URL izvora"
+  },
+  "settingsTime": {
+    "message": "Vrijeme"
+  },
+  "settingsUrlTime": {
+    "message": "URL izvora + vrijeme"
+  },
+  "settingsSaveFailed": {
+    "message": "Postavke nije bilo moguće spremiti. Pokušajte ponovno."
+  },
+  "optimizingPdf": {
+    "message": "Priprema se pregled PDF-a…"
+  },
+  "optimizationUnchanged": {
+    "message": "Visina stranice zadržana je nepromijenjena radi sigurnosti."
+  }
 }
