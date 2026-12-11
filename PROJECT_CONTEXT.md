@@ -2,7 +2,7 @@
 
 > Primary source of truth for project context across AI tools and development sessions.
 >
-> Last reviewed: 2026-10-10. Current 0.5.5 layout/metadata fix builds on the 0.5.4 UI and 0.5.3 implementation; controlled verification supersedes the 0.5.2 compatibility/deadline findings below. Previous review: 2026-10-08. Evidence was taken from a fresh development clone of GitHub `main` at `0072dc8`, the surviving project mirror/test ZIP, and accessible prior chat records; see sections 12–14 and the newest handoff entry. Historical browser tests remain explicitly historical.
+> Last reviewed: 2026-12-10. `main` holds 0.5.9 (52 interface languages, captured-range export, bounded feed capture), not yet published; the latest published GitHub Release is `v0.5.8`. Section 12 has the current state; the handoff log (section 16) keeps dated history, and earlier entries describe their own time.
 
 ## 1. Project Overview
 
@@ -10,7 +10,7 @@ Save Web as PDF is a local-first Chrome extension for saving the current webpage
 
 - Primary users: desktop Google Chrome users who want a clean archival PDF of a webpage.
 - Product goals: remain free and open source under MIT, preserve readable page content, avoid screenshot-only output, require no backend or account, and work without Node.js or build tools on the end user's computer.
-- Current maturity: released beta. GitHub Release `v0.5.5` is published with the current metadata/settings and PDF fixes; Chrome Web Store submission remains maintainer-owned.
+- Current maturity: released beta. GitHub Releases are published by the maintainer (latest `v0.5.8`); `main` is ahead with the unpublished 0.5.9. Chrome Web Store submission remains maintainer-owned.
 - Repository: `https://github.com/zhu-mingjie/save-web-as-pdf`
 - Default branch: `main`
 
@@ -103,7 +103,7 @@ The popup can enter an injected editor mode. The user selects page elements to r
 - **Unicode-safe filenames.** Titles and the current preview input are decoded, common mojibake is repaired, normalized to NFC, stripped of Windows-forbidden characters/reserved names, capped at 180 UTF-8 bytes, and given exactly one `.pdf` suffix before the save request.
 - **Native save dialog before `chrome.downloads`.** When any other extension (typically a download manager) listens to `downloads.onDeterminingFilename`, Chrome drops the `filename` passed to `downloads.download()`; the most recently installed listener wins even when it suggests nothing, so the Save As dialog shows the blob URL's UUID. An own `onDeterminingFilename` listener (page or service worker) was tested and does not override a later-installed one. The native save dialog takes `suggestedName` directly and bypasses extension filename hooks. Trade-off: files saved this way do not appear in Chrome's download list. `downloads` stays declared for the fallback path.
 - **No runtime UI framework; two scoped PDF dependencies.** Plain DOM/CSS and bundled TypeScript remain in use. PDF.js is bundled only for local PDF parsing/rendering and pdf-lib only for last-page box updates. Their license texts ship in `dist/licenses/`; no remote code, Node runtime, optional native canvas package, or additional Chrome permission is included.
-- **Conservative final-page shortening.** Normal adaptive single-page PDFs are unchanged; oversized single pages produced by maximum-height fallback now opt in. All eligible inputs are limited to 64 MiB, four million render pixels, a 12-second render timeout within one hard 20-second total budget. The outer worker is terminated on every result/error/timeout/cancel, including synchronous parsing/rewrite work. Empty space is judged per pixel column against that column's colour just above the partly covered bottom edge, so solid page colours (Wikipedia's `#f8f9fa`) and columns stretched to the sheet height in print are trimmable; content touching the bottom strip, gradients (the trimmed band must be flat within 1 level), rotations, nonmatching MediaBox/CropBox values, small savings, and all failed validations preserve the original page.
+- **Conservative final-page shortening (rarely used since 0.5.9).** It runs only when a multi-page print gains an extra page from page breaks (`optimizeLastPage: true`); single-page PDFs and pages that end at the captured range are left unchanged. All eligible inputs are limited to 64 MiB, four million render pixels, a 12-second render timeout within one hard 20-second total budget. The outer worker is terminated on every result/error/timeout/cancel, including synchronous parsing/rewrite work. Empty space is judged per pixel column against that column's colour just above the partly covered bottom edge, so solid page colours (Wikipedia's `#f8f9fa`) and columns stretched to the sheet height in print are trimmable; content touching the bottom strip, gradients (the trimmed band must be flat within 1 level), rotations, nonmatching MediaBox/CropBox values, small savings, and all failed validations preserve the original page.
 - **Persistent settings and document metadata.** The supplied gear opens a three-row native-select view, with automatic/manual language and independently optional header/footer. Both default to none. Storage change events update runtime popup/editor/preview localization; native manifest localization still follows Chrome. Export snapshots choices and one local timestamp with UTC offset. Isolated metadata hosts occupy normal document flow before/after the prepared body and enter the common measurement/pagination and final-boundary pipeline. Canonical URL encoding preserves Unicode paths without requiring metadata CJK fonts, strips only query/fragment, and remains clickable. Noto Sans and PDF resources are local and licensed.
 - **Popup resource links are explicit and local-first.** Website, support, and GitHub destinations are configured in `src/popup/links.ts` and open only after a user click. `CHROME_WEB_STORE_REVIEW_URL` is intentionally empty until a stable store review URL exists; the visible rating entry remains disabled without navigation or export side effects.
 
@@ -211,31 +211,27 @@ npm run verify:release  # Validate an existing release artifact
 
 ## 12. Current Development Status
 
-### Confirmed on GitHub
+### Published
 
-- Before the 0.4.6 popup work, the authoritative checkout and `origin/main` were aligned at `f98fa0667ad776b4604969d02eecb8bd801f2aee` (`feat: sync 0.4.5 beta source and AI handoff docs`).
-- Published tags/releases include `v0.3.1`, `v0.4.1`, `v0.4.2`, `v0.5.1`, and `v0.5.5`; `v0.5.5` is the latest published release.
-- Release `v0.5.1` was created from source commit `5d7b98bae2a9bc21c4f89704b56721994bb0b650` with the verified `save-web-as-pdf-v0.5.1.zip` asset. Its local release artifact SHA-256 was `09730c1b499c2558b2e0f41ceaf60ceac7a2be081b047ed518618d259f786e26`.
+- GitHub Releases are created by the maintainer; coding sessions are refused tag pushes and Release creation (HTTP 403) and hand those steps over with exact text.
+- Latest published release: `v0.5.8` (0.5.6 native save dialog, 0.5.7 per-column last-page trimming, 0.5.8 store summary and review link). Older tags include `v0.3.1`, `v0.4.1`, `v0.4.2`, `v0.5.1` and `v0.5.5`.
+- The retired `fix/pdf-height-settings` branch was deleted by the maintainer; `main` is the only branch.
 
-### Current local snapshot
+### On `main`, not yet published (0.5.9)
 
-- The candidate version is `0.5.5` (layout/metadata test fix following the 0.5.4 UI revision). On 2026-10-09, GitHub `main` was fetched/confirmed at `a249118`; the actual local checkout had clean branch `docs/cloud-handoff-2026-10-08` at `7c2467c`, containing one unpushed documentation commit. That work was preserved by starting `fix/pdf-height-settings` from it. No reset/pull or overwrite was performed.
-- The ChatGPT project root is a non-Git mirror still containing 0.5.0 source/context plus later delivery artifacts. Do not use its source or build output as the current development baseline. The development clone is now `repositories/save-web-as-pdf/` relative to that mirror. Work inside the clone and read its `AGENTS.md` and this file. Preserve synchronized mirror files.
-- Both earlier temporary development directories were found with incomplete `.git` remnants and no surviving source files. Their current uncommitted/unpushed state cannot be reconstructed or certified clean. The new clone started clean and aligned with `origin/main`; it does not prove that all historical local work was pushed. Surviving mirror source/script/locale differences match sampled historical commits; its globe SVG differs only in surrounding whitespace. No unique unbacked source change was found in that comparison.
-- Branch policy (maintainer, 2026-12-03): Work on and push to `main` only. Create or use another branch only in a special situation, after telling the maintainer why and getting their confirmation. Coding sessions may be refused tag pushes, GitHub Release edits and remote branch deletion by their environment's policy; then hand those steps to the maintainer with exact instructions instead of working around the refusal. `fix/pdf-height-settings` (0.5.3–0.5.7 development branch, identical to `main` at `011c006`) is retired; its remote deletion was refused for the coding session and is left to the maintainer.
-- The 0.5.3 candidate fixes fallback-single-page eligibility and minimum-browser initialization, moves optional PDF processing into one terminable worker, and adds the requested local language/header/footer settings while retaining the common capture, filename, preview/download and editor pipeline. Earlier 0.5.2 behavior and historical tests follow for provenance.
-- Controlled real-PDF tests on 2026-10-02 covered two and three pages; text, image, table, SVG, link, shallow-color, and shadow endings; full-page gradient fallback; a nearly full last page; and a single-page no-op. The representative last page changed from 14,400 pt to 203.677 pt with about 15 pt measured bottom whitespace, while page count, page 1, extracted text, annotations, and visual top content remained unchanged.
-- `pdfjs-dist` 6.3.289 and `pdf-lib` 1.17.1 are exact runtime dependencies. The former 0.5.2 `dist/` was approximately 2.2 MiB. The 0.5.3 build includes legacy parser/display code, local CMaps/standard fonts, Noto Sans, and their license texts, and contains no detected Node-only runtime imports or calls.
-- The popup website, support, and GitHub destinations are active. The rating text is present but intentionally disabled because `CHROME_WEB_STORE_REVIEW_URL` remains empty.
-- The approved AI handoff files and minimal secret/local-file ignore patterns are included with this beta source sync.
-- Local prompt and analysis Markdown files were intentionally excluded from the public repository.
+- 52 interface languages with right-to-left support for Arabic, Hebrew and Persian, and runtime catalog loading (section 5).
+- Captured-range export: equal-height pages ending at the captured range, viewport-length pinning when a print is longer than the screen layout, and a DOM-measured cut of long blank tails (section 5).
+- Bounded feed capture with rebuilt lists for feeds that drop or recycle items (section 4).
+- Cleanup after the 2026-12-10 review: two unused messages removed (71 keys per catalog), catalogs formatted alike, the "too wide" error aligned in eight older catalogs, unused exports removed.
+- `README.md` and `CHROMEWEBSTORE.md` still describe `v0.5.8` on purpose (section 15); update them when the maintainer publishes 0.5.9.
+- Verified with `npm run check`, `test:page-layout`, `test:pdf-integration`, `test:extension-runtime`, `test:capture-range`, `npm run package` and `verify:release` in Chrome 158 on Linux.
 
 ### Next recommended steps
 
-1. The maintainer accepted 0.5.7 on 2026-12-03 and approved its GitHub Release. The coding session could not create the tag/Release (policy 403); the maintainer publishes `v0.5.7` targeting `011c006841240efac57d68ee91d522d6ad58a138` with the tested ZIP (SHA-256 `a43ea98c…138f`) and deletes the retired `fix/pdf-height-settings` branch. Afterwards update section 12's published-release lines.
-1. Have the maintainer install the 0.5.5 test ZIP and retest the reported failing Wikipedia pages with their original header/footer choices. The new bug report authorizes targeted Wikipedia diagnosis; it does not require repeating the broader maintainer-owned site list or the Windows acceptance matrix. Exact failing URLs/settings and browser build remain unconfirmed. Preserve the pending Windows full-save/edit-save, preview/download and height acceptance from 0.5.3.
-2. Keep the prior 0.5.1/0.5.2 evidence and the new controlled Mac/Chrome 120/current matrix distinct from Windows/Linux installed acceptance. Recheck actual minimum-browser behavior whenever the PDF dependency changes; upstream's general legacy baseline remains newer than Chrome 120.
-3. Before a separately approved Chrome Web Store submission, synchronize the website privacy policy and refresh the store screenshot/settings disclosures. GitHub v0.5.5 was explicitly authorized and published on 2026-10-10; store submission remains unauthorized.
+1. The maintainer tests the 0.5.9 ZIP, especially the Michelin Guide Japan page that showed the bottom blank, X/Instagram/Weibo feeds, and a right-to-left language.
+2. After acceptance and the maintainer's approval: publish `v0.5.9`, then update the README features line (52 interface languages) and the store listing text.
+3. Remaining review items awaiting a decision: retire the pixel-based last-page optimizer and its PDF.js/pdf-lib payload (about 4.9 MB of `dist/`) once 0.5.9 shows it is rarely needed; split `src/page/page-preparer.ts`; record feed items only after a list is seen dropping items; add CI running `npm run check`; move popup tests out of `scripts/test-last-page-integration.mjs`.
+4. Before a separately approved Chrome Web Store submission, refresh the store screenshot (it shows 0.5.1) and the settings disclosures.
 
 ## 13. Known Issues and Technical Debt
 
@@ -243,7 +239,6 @@ npm run verify:release  # Validate an existing release artifact
 - **Feed capture limits (0.5.9):** item copies are static (canvas pixels, video frames and script state are not copied); a feed whose list container itself is replaced while scrolling is captured only from the replacement on; skeleton boxes already present in an append-only list stay in the export. Real X, Instagram and Weibo pages were not tested (they need sign-in and are unreachable from the development container); only synthetic fixtures and a real non-feed page (Michelin Guide Japan, no false feed detection, content end equal to document height) were checked.
 - **Print-only overflow is cut at the range end:** if pinning finds nothing and a single-page print still overflows, content that printing alone pushes below the captured range is not exported. Earlier versions exported it on 200-inch sheets with a large blank instead.
 - **0.5.2 compatibility/deadline findings resolved in the 0.5.3 candidate:** the prior modern PDF.js build failed a missing-`Promise.withResolvers` probe and initialized outside the fallback `try`. Legacy initializes bundled core-js before PDF API use; actual Chrome 120 additionally reproduced `TypeError: ... is not async iterable`, resolved by a local feature-detected ReadableStream iterator in the optimization context. Actual Chrome 120 controlled PDF tests establish a narrower project baseline than upstream's advertised Chrome 125+ legacy support; they do not establish every site or OS. Dependency versions and manifest minimum are unchanged.
-- **Height regression evidence:** old preview logic unconditionally skipped single-page PDFs, including a maximum-height fallback whose final page count became one. The new print result explicitly carries fallback eligibility. A mock debugger reproduces three rejected adaptive two-page attempts followed by a valid maximum-height one-page result, and actual browser PDFs verify it shortens without losing text/links. This does not prove it is the sole cause on the user's Windows machine.
 - **Deadline scope:** the prior 20-second loop-boundary budget was cooperative only. The new client deadline starts before worker construction and terminates its complete parser/render/scan/rewrite/validation context; no nested parsing worker is created. Timeout keeps the original PDF with a visible notice; user cancellation creates no object URL. The budget is for optional optimization, not Chrome printing or webpage preparation.
 - **Conservative limitations:** gradients/full-page backgrounds, unusual boxes/rotation, unsupported nonidentity transfer filters, resource limits and failed validation keep the complete original with diagnostics. Worker raster detection does not rewrite body text/images. Full image extents and annotations are included even for soft masks.
 - There is now a controlled real-Chrome PDF/settings/lifecycle suite, but it does not replace installed full-flow, manual website and OS acceptance.
@@ -251,12 +246,10 @@ npm run verify:release  # Validate an existing release artifact
 - The public privacy-policy URL is selected and verified; Developer Dashboard entry remains maintainer-owned.
 - The 640×400 store screenshot is a real capture from the installed 0.5.1 build. Future UI changes must refresh it before store submission.
 - Actual VoiceOver announcement and a reliable navigation/tab-close interruption test were not completed in the current automation environment. Docked DevTools did not reproduce a debugger conflict because the tested Chrome build allowed the export to complete.
-- `README.md` and `RELEASING.md` now distinguish routine beta source commits/pushes from explicitly approved public tags and Releases.
 - Chrome printing remains sensitive to cross-origin stylesheet access, canvas/media content, virtualized lists, viewport-dependent layouts, lazy resources, and site DOM changes.
 - The editor's pointer-driven selection needs continued keyboard/accessibility review.
-- The local mirror is not a Git checkout. Treat content comparisons as an audit aid, not a substitute for `git status` in the actual working clone.
 - Local-only prompt/analysis Markdown files must be reviewed intentionally before any future commit; do not assume they belong in the public repository.
-- The source beta version and latest published GitHub tag are `0.5.5`. Chrome Web Store publication has not been performed by the agent.
+- Version on `main`: `0.5.9` (unpublished). Latest published GitHub Release: `v0.5.8`. Chrome Web Store publication has not been performed by the agent.
 
 ## 14. Git Workflow
 
@@ -295,6 +288,11 @@ This section is the default authorization model for future AI-assisted work in t
 - At handoff, summarize changed files, validation, Git status, remaining risks, and the safest next action. Update the handoff log below when the information will help the next session.
 
 ## 16. Handoff Log
+
+### 2026-12-10 — Claude (review cleanup items 3, 5, 6, 7, 8, 9)
+
+- Approved by the maintainer from the 2026-12-10 review: removed `popupSubtitle` and `loadingPreview` from all catalogs; formatted all 52 catalogs as two-space JSON; aligned `errorWebpageTooLarge` with English in de, it, es, pt_BR, pt_PT, fr, ja and ko (they still described a one-page length limit); removed a generated non-English layer id from `icons/popup-brand.svg`; removed the unused `getPdf` and the export keyword from internal-only values; rewrote the stale parts of this file (header, section 12, outdated section 13 items).
+- Validation for the code and catalog changes: `npm run check`, `test:page-layout`, `test:pdf-integration`, `test:extension-runtime`, `test:capture-range`, `npm run package`, `verify:release` (263 files) pass. Not yet decided: retiring the last-page optimizer, splitting the preparer, lighter feed recording, CI.
 
 ### 2026-12-10 — Claude (0.5.9: 52 interface languages, captured-range export, bounded feed capture)
 
