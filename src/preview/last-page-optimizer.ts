@@ -1,7 +1,7 @@
 import type { LastPageOptimizationResult } from "./last-page-processor";
 export type { LastPageOptimizationResult } from "./last-page-processor";
 export interface OptimizationOptions { allowSinglePage?: boolean; signal?: AbortSignal; timeoutMs?: number }
-export const OPTIMIZATION_TIMEOUT_MS = 20_000;
+const OPTIMIZATION_TIMEOUT_MS = 20_000;
 
 export function optimizeLastPageHeight(pdf: Uint8Array, options: OptimizationOptions = {}): Promise<LastPageOptimizationResult> {
   const startedAt = performance.now();

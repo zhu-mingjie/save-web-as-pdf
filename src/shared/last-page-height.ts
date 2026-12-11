@@ -1,8 +1,8 @@
-export const PDF_POINTS_PER_INCH = 72;
+const PDF_POINTS_PER_INCH = 72;
 export const LAST_PAGE_BOTTOM_PADDING_MM = 4;
 export const LAST_PAGE_BOTTOM_PADDING_POINTS =
   (PDF_POINTS_PER_INCH * LAST_PAGE_BOTTOM_PADDING_MM) / 25.4;
-export const LAST_PAGE_MIN_SAVINGS_POINTS = 36;
+const LAST_PAGE_MIN_SAVINGS_POINTS = 36;
 
 export type LastPageTrim = {
   bottomTrimPoints: number;

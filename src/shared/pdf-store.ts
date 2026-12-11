@@ -54,15 +54,6 @@ export async function deletePdf(id: string): Promise<void> {
   } finally { db.close(); }
 }
 
-export async function getPdf(id: string): Promise<PdfRecord | undefined> {
-  const db = await openDb();
-  try {
-    return await requestResult(db.transaction(PDF_STORE_NAME).objectStore(PDF_STORE_NAME).get(id));
-  } finally {
-    db.close();
-  }
-}
-
 export async function takePdf(id: string): Promise<PdfRecord | undefined> {
   const db = await openDb();
   try {

@@ -18,7 +18,7 @@ function browserLanguage(): string {
 }
 
 // "auto" follows Chrome's interface language through resolveLocale.
-export function resolveLanguage(language: Language): LocaleCode {
+function resolveLanguage(language: Language): LocaleCode {
   return language === "auto" ? resolveLocale(browserLanguage()) : language;
 }
 
