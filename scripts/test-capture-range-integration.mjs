@@ -14,12 +14,12 @@ const root = process.cwd();
 const fixtures = path.join(root, 'scripts/fixtures/capture-range');
 const bundle = await build({
   stdin: { contents: `
-    import { preparePage, cleanupPage, freezeViewportSizes } from './src/page/page-preparer';
+    import { preparePage, cleanupPage, freezeViewportSizes, describeHorizontalOverflow, neutralizeHorizontalOverflow, undoHorizontalOverflow } from './src/page/page-preparer';
     import { generatePdf } from './src/background/pdf-generator';
     globalThis.testCapture = async () => {
       const prepared = await preparePage(new AbortController().signal, { header: 'none', footer: 'none', timestamp: '' });
       let generated, failure;
-      try { generated = await generatePdf(1, prepared, { pinViewportSizes: async () => freezeViewportSizes() }); }
+      try { generated = await generatePdf(1, prepared, { pinViewportSizes: async () => freezeViewportSizes(), horizontalOverflow: async action => action === 'describe' ? describeHorizontalOverflow() : action === 'undo' ? (undoHorizontalOverflow(), 0) : neutralizeHorizontalOverflow(action === 'step1' ? 1 : 2) }); }
       catch (error) { failure = error.message; }
       finally { await cleanupPage(); }
       let base64 = '';
@@ -120,7 +120,7 @@ try {
   const run = async file => {
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/${file}` });
     for (let n = 0; n < 100; n++) { if (await evaluate("document.readyState==='complete'")) break; await wait(50); }
-    if (file.startsWith('cross-origin')) {
+    if (file.startsWith('cross-origin') || file.startsWith('absolute-viewport')) {
       await evaluate(`new Promise(resolve => { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'http://localhost:${port}/cross-origin-viewport-height.css'; link.onload = resolve; document.head.append(link); })`);
     }
     await wait(200);
@@ -201,6 +201,17 @@ try {
     assert.ok(diagnostics.viewportRulesFrozen > 0, 'viewport-height width must be frozen');
     assert.ok(pdf.text.includes('END_MARKER'));
     console.log('viewport-height-width.html OK', { frozen: diagnostics.viewportRulesFrozen, pdf: Math.round(pdf.total) });
+  }
+  {
+    // A box placed by viewport-height units from an unreadable stylesheet,
+    // positioned against the page itself, escapes the root/body clip. Chrome
+    // shrank the first print to two thirds; the export detects that from the
+    // PDF, pins the moved lengths and prints again at full scale.
+    const { pdf, result } = await run('absolute-viewport-left.html');
+    assert.ok(result.diagnostics.shrink.measured < 0.6, 'first print must have been shrunk');
+    assert.deepEqual(result.diagnostics.shrink.steps.map(step => [step.step, step.kept]), [[0, true]]);
+    assert.ok(pdf.text.includes('FOOTER_END'));
+    console.log('absolute-viewport-left.html OK', { firstScale: result.diagnostics.shrink.measured, pinned: result.diagnostics.pinnedViewportSizes });
   }
   console.log('Capture range integration: OK');
 } finally {

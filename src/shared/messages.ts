@@ -11,6 +11,7 @@ export type RuntimeRequest =
   | { type: "CANCEL_PAGE_PREPARATION" }
   | { type: "CLEANUP_PAGE" }
   | { type: "PIN_VIEWPORT_SIZES" }
+  | { type: "HORIZONTAL_OVERFLOW"; action: "describe" | "step1" | "step2" | "undo" }
   | { type: "EDITOR_START"; metadata: SourcePageMetadata }
   | { type: "EDITOR_HIDE_FOR_EXPORT" }
   | { type: "EDITOR_FINISH" }

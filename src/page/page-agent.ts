@@ -1,6 +1,8 @@
 import type { RuntimeRequest } from "../shared/messages";
 import { initializeI18n, visibleError } from "../shared/i18n";
-import { cleanupPage, freezeViewportSizes, preparePage } from "./page-preparer";
+import {
+  cleanupPage, describeHorizontalOverflow, freezeViewportSizes, neutralizeHorizontalOverflow, preparePage, undoHorizontalOverflow
+} from "./page-preparer";
 
 declare global {
   interface Window {
@@ -37,6 +39,17 @@ if (!window.__swpPageAgentInstalled) {
     if (message.type === "PIN_VIEWPORT_SIZES") {
       try {
         sendResponse({ ok: true, data: freezeViewportSizes() });
+      } catch (error) {
+        sendResponse({ ok: false, error: visibleError(error) });
+      }
+      return undefined;
+    }
+    if (message.type === "HORIZONTAL_OVERFLOW") {
+      try {
+        const data = message.action === "describe" ? describeHorizontalOverflow()
+          : message.action === "undo" ? (undoHorizontalOverflow(), 0)
+          : neutralizeHorizontalOverflow(message.action === "step1" ? 1 : 2);
+        sendResponse({ ok: true, data });
       } catch (error) {
         sendResponse({ ok: false, error: visibleError(error) });
       }

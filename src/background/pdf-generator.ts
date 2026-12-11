@@ -1,4 +1,5 @@
 import { MAX_PAPER_INCHES, PDF_DPI } from "../shared/constants";
+import { FULL_SCALE_POINTS_PER_CSS_PX, pdfDrawingScale } from "./pdf-scale";
 import { userError } from "../shared/i18n";
 import type { PageMetrics, PrepareResult } from "../shared/types";
 import { DebuggerSession } from "./debugger-session";
@@ -198,6 +199,9 @@ export interface PrintHooks {
   // Asks the page to pin lengths that moved away from their prepared screen
   // values back to them; answers how many it pinned.
   pinViewportSizes(): Promise<number>;
+  // Describes, neutralizes (in two steps) or restores horizontal overflow
+  // that can make Chrome shrink the printed page.
+  horizontalOverflow?(action: "describe" | "step1" | "step2" | "undo"): Promise<unknown>;
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -275,16 +279,76 @@ export async function generatePdf(
     };
 
     let pinnedViewportSizes = 0;
-    const done = (pdf: Uint8Array, pageCount: number, clipped: boolean) => {
+    const shrink: { measured?: number; overflow?: unknown; overflowAtPaperSize?: unknown; steps: Array<{ step: number; changed: unknown; scale?: number; kept: boolean }> } = { steps: [] };
+    const isFullScale = (scale: number | undefined) =>
+      scale === undefined || scale >= FULL_SCALE_POINTS_PER_CSS_PX * 0.99;
+
+    // Chrome scales the whole page down (up to 1.5 times) when the printed
+    // layout reaches past the paper width, leaving the lower part of the sheet
+    // blank. Check the drawing scale; if it shrank, neutralize horizontal
+    // overflow step by step, print again and keep the first full-scale result.
+    const restoreFullScale = async (pdf: Uint8Array, pageCount: number, paperHeight: number, pageRanges?: string) => {
+      shrink.measured = await pdfDrawingScale(pdf);
+      if (isFullScale(shrink.measured) || !hooks) return { pdf, pageCount };
+      // First pin lengths that follow the viewport (a width or position in
+      // viewport-height units from a stylesheet that cannot be read).
+      if (await pinViewportSizes().catch(() => false)) {
+        const retry = await print(paperHeight, pageRanges);
+        const scale = await pdfDrawingScale(retry.pdf);
+        shrink.steps.push({ step: 0, changed: pinnedViewportSizes, scale, kept: false });
+        if (retry.pageCount === pageCount && isFullScale(scale) && scale !== undefined) {
+          shrink.steps.at(-1)!.kept = true;
+          return retry;
+        }
+      }
+      if (!hooks.horizontalOverflow) return { pdf, pageCount };
+      shrink.overflow = await hooks.horizontalOverflow("describe").catch((error) => String(error));
+      // Also describe it with a viewport as tall as the paper, the size the
+      // printed layout uses, to reveal what only grows there.
+      const viewport = prepared.diagnostics.viewport;
+      try {
+        await session.send("Emulation.setDeviceMetricsOverride", {
+          width: viewport.width, height: Math.min(100_000, Math.round(paperHeight * PDF_DPI)), deviceScaleFactor: 0, mobile: false
+        });
+        await wait(250);
+        shrink.overflowAtPaperSize = await hooks.horizontalOverflow("describe").catch((error) => String(error));
+      } finally {
+        await session.send("Emulation.clearDeviceMetricsOverride");
+        await wait(150);
+      }
+      for (const step of [1, 2] as const) {
+        const changed = await hooks.horizontalOverflow(step === 1 ? "step1" : "step2");
+        const attempt: { step: number; changed: unknown; scale?: number; kept: boolean } = { step, changed, kept: false };
+        shrink.steps.push(attempt);
+        try {
+          await validatePreparedMetrics(tabId, metrics, prepared);
+        } catch {
+          break;
+        }
+        const retry = await print(paperHeight, pageRanges);
+        attempt.scale = await pdfDrawingScale(retry.pdf);
+        if (retry.pageCount === pageCount && isFullScale(attempt.scale) && attempt.scale !== undefined) {
+          attempt.kept = true;
+          return retry;
+        }
+      }
+      await hooks.horizontalOverflow("undo");
+      return { pdf, pageCount };
+    };
+
+    const done = async (printed: Uint8Array, printedPages: number, clipped: boolean, paperHeight: number, pageRanges?: string) => {
+      const { pdf, pageCount } = await restoreFullScale(printed, printedPages, paperHeight, pageRanges);
       // Preparation figures travel with the PDF so the preview's console shows
       // the whole export in one record.
       const diagnostics = {
-        plan, metrics, viewports, exportRatio, shortened, clipped, pinnedViewportSizes, attempts,
+        plan, metrics, viewports, exportRatio, shortened, clipped, pinnedViewportSizes, shrink, attempts,
         preparation: prepared.diagnostics
       };
-      if (clipped || pinnedViewportSizes > 0 || pageCount > plan.estimatedPageCount) console.info("Save Web as PDF print attempts", {
-        ...diagnostics, captureMode: prepared.captureMode, prepared: prepared.diagnostics.prepared
-      });
+      if (clipped || pinnedViewportSizes > 0 || !isFullScale(shrink.measured) || pageCount > plan.estimatedPageCount) {
+        console.info("Save Web as PDF print attempts", {
+          ...diagnostics, captureMode: prepared.captureMode, prepared: prepared.diagnostics.prepared
+        });
+      }
       return {
         pdf, metrics, optimizeSinglePage: false,
         // Pages end exactly at the captured range unless printing moved content
@@ -323,7 +387,7 @@ export async function generatePdf(
           ({ pdf, pageCount } = await print(paperHeight));
         }
         first = false;
-        if (isAcceptablePageCount(plan, pageCount)) return done(pdf, pageCount, false);
+        if (isAcceptablePageCount(plan, pageCount)) return await done(pdf, pageCount, false, paperHeight);
       }
     }
     // Single page: the whole captured range is on the first page. Whatever the
@@ -331,7 +395,7 @@ export async function generatePdf(
     // out of the range) is not exported.
     if (plan.mode === "single-page") {
       const { pdf, pageCount } = await print(plan.paperHeights[0]!, "1");
-      if (pageCount === 1) return done(pdf, pageCount, true);
+      if (pageCount === 1) return await done(pdf, pageCount, true, plan.paperHeights[0]!, "1");
     }
     throw userError("errorUnverifiedPageCount");
   } finally {

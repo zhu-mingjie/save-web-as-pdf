@@ -148,6 +148,11 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
         const response = await sendToTab<{ ok: boolean; data?: number; error?: string }>(tabId, { type: "PIN_VIEWPORT_SIZES" });
         if (!response?.ok) throw new UserFacingError(response?.error ?? "");
         return response.data ?? 0;
+      },
+      horizontalOverflow: async (action) => {
+        const response = await sendToTab<{ ok: boolean; data?: unknown; error?: string }>(tabId, { type: "HORIZONTAL_OVERFLOW", action });
+        if (!response?.ok) throw new UserFacingError(response?.error ?? "");
+        return response.data;
       }
     });
     await assertExportActive(tabId, operationId);

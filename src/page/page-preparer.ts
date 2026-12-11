@@ -688,7 +688,12 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
 // the viewport. Preparation records the screen lengths; when a print comes out
 // longer than the page, the background lays the page out with a taller
 // viewport and every length that moved is pinned to its screen value.
-const VIEWPORT_SIZED_PROPERTIES = ["height", "padding-top", "padding-bottom", "margin-top", "margin-bottom"] as const;
+const VIEWPORT_SIZED_PROPERTIES = [
+  "height", "padding-top", "padding-bottom", "margin-top", "margin-bottom",
+  // Horizontal lengths too: one that grows with the paper height widens the
+  // printed layout, and Chrome then scales the whole page down.
+  "width", "left", "right", "padding-left", "padding-right", "margin-left", "margin-right"
+] as const;
 let viewportSizeSnapshot: WeakMap<Element, string[]> | null = null;
 
 function elementsForViewportSizes(): HTMLElement[] {
@@ -726,8 +731,87 @@ export function freezeViewportSizes(): number {
   return changes.length;
 }
 
+// Content that the screen clips horizontally can still widen the printed
+// layout in some Chrome versions, which then shrinks the whole page. When a
+// print comes out shrunk, the background asks for these steps in turn and
+// keeps the first one that prints at full scale:
+//   1: paint containment on every box that clips horizontal overflow;
+//   2: also remove from layout what lies entirely right of such a box (it is
+//      never visible on screen and, in a left-to-right row, moves nothing).
+interface OverflowChange { element: HTMLElement; property: string; value: string; priority: string }
+let overflowChanges: OverflowChange[] = [];
+
+function clippingBoxes(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) => {
+    if (!(element instanceof HTMLElement) || element.scrollWidth <= element.clientWidth + 1) return false;
+    const overflow = getComputedStyle(element).overflowX;
+    return overflow !== "visible";
+  });
+}
+
+export function describeHorizontalOverflow(): string[] {
+  const width = document.documentElement.clientWidth;
+  const label = (element: Element) => `${element.tagName.toLowerCase()}.${String(element.className).trim().split(/\s+/).slice(0, 2).join(".")}`;
+  const reaching = Array.from(document.querySelectorAll("body *"))
+    .map((element) => ({ element, right: element.getBoundingClientRect().right }))
+    .filter(({ right }) => right > width + 1)
+    .sort((a, b) => b.right - a.right);
+  const groups = new Map<string, { count: number; right: number }>();
+  for (const { element, right } of reaching) {
+    let clip: Element | null = element.parentElement;
+    while (clip && clip !== document.body && getComputedStyle(clip).overflowX === "visible") clip = clip.parentElement;
+    const fixed = getComputedStyle(element).position === "fixed";
+    const key = `${label(element)} in ${clip && clip !== document.body ? label(clip) : "page"}${fixed ? " (fixed)" : ""}`;
+    const group = groups.get(key) ?? { count: 0, right: right };
+    group.count += 1;
+    groups.set(key, group);
+  }
+  return Array.from(groups, ([key, group]) => `${key}: ${group.count}, right ${Math.round(group.right)}`).slice(0, 12);
+}
+
+export function neutralizeHorizontalOverflow(step: 1 | 2): number {
+  const state = peekPageState();
+  if (!state) return 0;
+  const apply = (element: HTMLElement, property: string, value: string) => {
+    overflowChanges.push({
+      element, property,
+      value: element.style.getPropertyValue(property),
+      priority: element.style.getPropertyPriority(property)
+    });
+    applyTemporaryStyle(state, element, property, value);
+  };
+  const boxes = clippingBoxes();
+  const before = overflowChanges.length;
+  for (const box of boxes) {
+    if (step === 1) {
+      apply(box, "contain", "paint");
+      continue;
+    }
+    const right = box.getBoundingClientRect().right;
+    const visit = (element: Element) => {
+      for (const child of Array.from(element.children)) {
+        if (!(child instanceof HTMLElement)) continue;
+        const rect = child.getBoundingClientRect();
+        if (rect.width > 0 && rect.left >= right - 0.5) apply(child, "display", "none");
+        else if (rect.right > right + 0.5) visit(child);
+      }
+    };
+    visit(box);
+  }
+  return overflowChanges.length - before;
+}
+
+export function undoHorizontalOverflow(): void {
+  for (const change of overflowChanges.reverse()) {
+    if (change.value) change.element.style.setProperty(change.property, change.value, change.priority);
+    else change.element.style.removeProperty(change.property);
+  }
+  overflowChanges = [];
+}
+
 export async function cleanupPage(): Promise<void> {
   viewportSizeSnapshot = null;
+  overflowChanges = [];
   const state = takePageState();
   if (!state) return;
   for (const node of state.nodes) node.remove();
