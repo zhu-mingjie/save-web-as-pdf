@@ -36,7 +36,9 @@ Node.js, npm, TypeScript, and esbuild are development/build tools only. A built 
 ├── manifest.json                 # MV3 manifest and permission declarations
 ├── src/
 │   ├── background/               # Service worker, debugger session, PDF generation
-│   ├── page/                     # Page preparation, capture rules, state restoration
+│   ├── page/                     # Page preparation (page-preparer.ts orchestrates; capture-plan, page-scroll,
+│   │                             #   viewport-units, horizontal-overflow, feed-capture, content-bounds,
+│   │                             #   preparation-support, decorations), capture rules, state restoration
 │   ├── editor/                   # Interactive element-removal mode and history
 │   ├── popup/                    # Toolbar popup UI and operation controls
 │   ├── preview/                  # Local PDF preview and final download

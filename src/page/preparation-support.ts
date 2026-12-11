@@ -1,0 +1,149 @@
+// Shared helpers for page preparation: cancellation, timing, temporary
+// changes recorded for cleanup, and waiting for resources and layout.
+import {
+  LAYOUT_STABILITY_SAMPLE_MS,
+  LAYOUT_STABILITY_TOLERANCE_PX,
+  LAYOUT_STABLE_SAMPLE_COUNT,
+  PREPARATION_TIMEOUT_MS
+} from "../shared/constants";
+import { userError } from "../shared/i18n";
+import { pageMetrics } from "../shared/page-metrics";
+import type { PageMetrics } from "../shared/types";
+import type { PagePreparationState } from "./page-state";
+
+export interface StabilityResult {
+  stable: boolean;
+  stableSamples: number;
+  metrics: PageMetrics;
+}
+
+export function throwIfCanceled(signal: AbortSignal): void {
+  if (signal.aborted) throw userError("errorExportCanceled");
+}
+
+export function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(userError("errorExportCanceled"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+export async function yieldToBrowser(signal: AbortSignal): Promise<void> {
+  throwIfCanceled(signal);
+  const schedulerApi = (globalThis as typeof globalThis & { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (schedulerApi?.yield) {
+    await schedulerApi.yield();
+    return;
+  }
+  await sleep(0, signal);
+}
+
+export async function withTimeout<T>(promise: Promise<T>, ms: number, signal: AbortSignal): Promise<T | undefined> {
+  return Promise.race([promise, sleep(ms, signal).then(() => undefined)]);
+}
+
+export function remainingPreparationTime(startedAt: number): number {
+  return Math.max(0, PREPARATION_TIMEOUT_MS - (performance.now() - startedAt));
+}
+
+export function throwIfPreparationTimedOut(startedAt: number): void {
+  if (remainingPreparationTime(startedAt) <= 0) {
+    throw userError("errorPreparationTimeout");
+  }
+}
+
+export function elementDocumentBottom(element: Element): number {
+  const rect = element.getBoundingClientRect();
+  return Math.max(0, rect.bottom + window.scrollY);
+}
+
+export function applyTemporaryStyle(
+  state: PagePreparationState,
+  element: HTMLElement,
+  property: string,
+  value: string
+): void {
+  const existing = state.styleChanges.find((change) => change.element === element && change.property === property);
+  if (existing) {
+    element.style.setProperty(property, value, "important");
+    existing.appliedValue = value;
+    return;
+  }
+  state.styleChanges.push({
+    element,
+    property,
+    originalValue: element.style.getPropertyValue(property),
+    originalPriority: element.style.getPropertyPriority(property),
+    appliedValue: value,
+    appliedPriority: "important"
+  });
+  element.style.setProperty(property, value, "important");
+}
+
+export function applyTemporaryAttribute(
+  state: PagePreparationState,
+  element: Element,
+  name: string,
+  value: string
+): void {
+  const existing = state.attributeChanges.find((change) => change.element === element && change.name === name);
+  if (existing) {
+    element.setAttribute(name, value);
+    existing.appliedValue = value;
+    return;
+  }
+  state.attributeChanges.push({ element, name, originalValue: element.getAttribute(name), appliedValue: value });
+  element.setAttribute(name, value);
+}
+
+export function imagesInRoots(roots: ParentNode[]): HTMLImageElement[] {
+  return Array.from(new Set(roots.flatMap((root) => Array.from(root.querySelectorAll<HTMLImageElement>("img")))));
+}
+
+export function eagerLoadImages(state: PagePreparationState, roots: ParentNode[]): void {
+  for (const image of imagesInRoots(roots)) {
+    applyTemporaryAttribute(state, image, "loading", "eager");
+  }
+}
+
+export async function waitForResources(roots: ParentNode[], signal: AbortSignal, timeoutMs: number): Promise<boolean> {
+  const fonts = "fonts" in document ? document.fonts.ready.then(() => undefined) : Promise.resolve();
+  const images = imagesInRoots(roots)
+    .filter((image) => !image.complete)
+    .map(
+      (image) =>
+        new Promise<void>((resolve) => {
+          image.addEventListener("load", () => resolve(), { once: true });
+          image.addEventListener("error", () => resolve(), { once: true });
+        })
+    );
+  const completed = await withTimeout(Promise.all([fonts, ...images]).then(() => true), timeoutMs, signal);
+  throwIfCanceled(signal);
+  return completed !== true;
+}
+
+export async function waitForStableLayout(signal: AbortSignal, timeoutMs: number): Promise<StabilityResult> {
+  const startedAt = performance.now();
+  let previous = pageMetrics();
+  let stableSamples = 0;
+  while (performance.now() - startedAt < timeoutMs) {
+    await sleep(LAYOUT_STABILITY_SAMPLE_MS, signal);
+    const current = pageMetrics();
+    const stable =
+      Math.abs(current.width - previous.width) <= LAYOUT_STABILITY_TOLERANCE_PX &&
+      Math.abs(current.height - previous.height) <= LAYOUT_STABILITY_TOLERANCE_PX;
+    stableSamples = stable ? stableSamples + 1 : 0;
+    if (stableSamples >= LAYOUT_STABLE_SAMPLE_COUNT) {
+      return { stable: true, stableSamples, metrics: current };
+    }
+    previous = current;
+  }
+  return { stable: false, stableSamples, metrics: pageMetrics() };
+}
