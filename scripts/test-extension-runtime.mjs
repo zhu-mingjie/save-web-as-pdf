@@ -108,8 +108,14 @@ try{
    await wait(250);const state=await send('Runtime.evaluate',{expression:"({ready:!document.getElementById('download')?.disabled,label:document.getElementById('download')?.textContent,src:document.getElementById('preview')?.src})",returnByValue:true},editedSession.sessionId);editedState=state.result.value;if(editedState?.ready&&editedState.src?.startsWith('blob:'))break;
  }
  if(!editedState?.ready||editedState.label!=='Download PDF')throw Error(JSON.stringify(editedState));
- await wait(500);
- const editorClean=await send('Runtime.evaluate',{expression:"({editor:!!document.getElementById('__swp_editor_host__'),fonts:[...document.fonts].filter(f=>f.family.startsWith('SWP_Metadata')).length})",returnByValue:true},page.sessionId);
+ // Cleanup of the source tab finishes after the preview opens; slower machines
+ // (CI runners) need more than a fixed half second.
+ let editorClean;
+ for(let attempt=0;attempt<40;attempt++){
+   await wait(250);
+   editorClean=await send('Runtime.evaluate',{expression:"({editor:!!document.getElementById('__swp_editor_host__'),fonts:[...document.fonts].filter(f=>f.family.startsWith('SWP_Metadata')).length})",returnByValue:true},page.sessionId);
+   if(!editorClean.result.value.editor&&!editorClean.result.value.fonts)break;
+ }
  if(editorClean.result.value.editor||editorClean.result.value.fonts)throw Error('Editor/page resources leaked: '+JSON.stringify(editorClean.result.value));
  console.log('Installed edit-save/language/cleanup OK',editorClean.result.value);
 
