@@ -162,7 +162,7 @@
     "message": "O Chrome não conseguiu medir esta página."
   },
   "errorWebpageTooLarge": {
-    "message": "Esta página é demasiado longa ou larga para ser exportada como uma única página PDF contínua ($WIDTH$ × $HEIGHT$ px CSS). O limite seguro do Chrome é de $LIMIT$ polegadas por página.",
+    "message": "Esta página é demasiado larga para ser exportada com segurança como PDF ($WIDTH$ × $HEIGHT$ px CSS). A largura máxima segura de página do Chrome é de $LIMIT$ polegadas.",
     "placeholders": {
       "width": {
         "content": "$1",

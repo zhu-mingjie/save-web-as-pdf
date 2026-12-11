@@ -162,7 +162,7 @@
     "message": "Chrome konnte diese Webseite nicht vermessen."
   },
   "errorWebpageTooLarge": {
-    "message": "Diese Webseite ist zu lang oder zu breit für eine durchgehende PDF-Seite ($WIDTH$ × $HEIGHT$ CSS-Pixel). Chromes sichere Einzelseitenbegrenzung beträgt $LIMIT$ Zoll.",
+    "message": "Diese Webseite ist zu breit, um sicher als PDF exportiert zu werden ($WIDTH$ × $HEIGHT$ CSS-Pixel). Chromes sichere maximale Seitenbreite beträgt $LIMIT$ Zoll.",
     "placeholders": {
       "width": {
         "content": "$1",

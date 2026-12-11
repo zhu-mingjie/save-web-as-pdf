@@ -162,7 +162,7 @@
     "message": "Chrome에서 이 웹페이지의 크기를 측정하지 못했습니다."
   },
   "errorWebpageTooLarge": {
-    "message": "이 웹페이지는 너무 길거나 넓어 하나의 연속된 PDF 페이지로 내보낼 수 없습니다($WIDTH$ × $HEIGHT$ CSS px). Chrome의 안전한 단일 페이지 제한은 $LIMIT$인치입니다.",
+    "message": "이 웹페이지는 너무 넓어 PDF로 안전하게 내보낼 수 없습니다($WIDTH$ × $HEIGHT$ CSS px). Chrome의 안전한 최대 페이지 너비는 $LIMIT$인치입니다.",
     "placeholders": {
       "width": {
         "content": "$1",

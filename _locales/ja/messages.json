@@ -162,7 +162,7 @@
     "message": "Chromeでこのページのサイズを測定できませんでした。"
   },
   "errorWebpageTooLarge": {
-    "message": "このページは長すぎるか幅が広すぎるため、連続した1ページのPDFとして書き出せません（$WIDTH$ × $HEIGHT$ CSS px）。Chromeの安全な1ページ上限は$LIMIT$インチです。",
+    "message": "このページは幅が広すぎるため、PDFとして安全に書き出せません（$WIDTH$ × $HEIGHT$ CSS px）。Chromeの安全なページ幅の上限は$LIMIT$インチです。",
     "placeholders": {
       "width": {
         "content": "$1",
