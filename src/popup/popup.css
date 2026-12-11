@@ -36,15 +36,15 @@ main { display: grid; gap: 11px; padding: 15px 16px 0; }
 .prompt { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
 .actions { display: grid; gap: 7px; }
 #home-view { display: grid; gap: 11px; }
-.icon-button { margin-left: auto; min-height: 28px; width: 28px; flex: 0 0 28px; padding: 4px; border: 0; border-radius: 5px; background: transparent; }
+.icon-button { margin-inline-start: auto; min-height: 28px; width: 28px; flex: 0 0 28px; padding: 4px; border: 0; border-radius: 5px; background: transparent; }
 .icon-button img { display: block; }
 #settings-view { display: grid; grid-template-columns: max-content minmax(max-content, 1fr); gap: 12px; align-items: center; padding-bottom: 15px; font-size: 13px; line-height: 1.4; }
 .settings-row { display: contents; }
 .settings-row label { white-space: nowrap; }
 .select-field { position: relative; display: block; min-width: max-content; }
-.select-caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.select-caret { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 select:disabled + .select-caret { opacity: .55; }
-select { appearance: none; width: 100%; min-width: max-content; min-height: 32px; border: 1px solid var(--border); border-radius: 5px; padding: 5px 34px 5px 10px; background: var(--surface); color: var(--text); font: inherit; }
+select { appearance: none; width: 100%; min-width: max-content; min-height: 32px; border: 1px solid var(--border); border-radius: 5px; padding-block: 5px; padding-inline: 10px 34px; background: var(--surface); color: var(--text); font: inherit; }
 select:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 #settings-status { grid-column: 1 / -1; min-width: 0; margin: 0; color: var(--error); font-size: 11px; overflow-wrap: anywhere; }
 button {
@@ -71,6 +71,8 @@ button.danger { border-color: var(--error); background: transparent; color: var(
 button:focus-visible, a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 button:disabled { cursor: wait; opacity: .55; }
 [hidden], #status[hidden] { display: none !important; }
+/* Right-to-left interface languages: mirror only icons that point a direction. */
+[dir="rtl"] #settings-back img { transform: scaleX(-1); }
 #status { max-height: 120px; margin: 0; overflow-wrap: anywhere; overflow-y: auto; color: var(--error); font-size: 11px; line-height: 1.4; }
 #status.busy { color: var(--text-muted); }
 

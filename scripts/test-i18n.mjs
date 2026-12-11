@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { build } from "esbuild";
 
 const root = process.cwd();
 const localeRoot = path.join(root, "_locales");
-const expectedLocales = ["de", "en", "es", "fr", "it", "ja", "ko", "pt_BR", "pt_PT", "zh_CN", "zh_TW"];
+const bundled = await build({ entryPoints: ["src/shared/locales.ts"], bundle: true, format: "esm", platform: "neutral", write: false });
+const locales = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString("base64")}`);
+const expectedLocales = Object.keys(locales.LOCALES).sort();
+assert.equal(expectedLocales.length, 52, "52 interface locales");
 const actualLocales = (await readdir(localeRoot, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -72,34 +76,27 @@ for (const value of [manifest.name, manifest.description, manifest.action.defaul
   assert.ok(english[match[1]], `Missing manifest message: ${match[1]}`);
 }
 
-function chromeLocaleCandidates(language) {
-  const [lang, region] = language.replace(/_/g, "-").toLowerCase().split("-", 2);
-  if (lang === "pt") return [region === "br" || !region ? "pt_BR" : "pt_PT", "en"];
-  if (lang === "zh") return [region === "tw" || region === "hk" || region === "mo" ? "zh_TW" : "zh_CN", "en"];
-  return [region ? `${lang}_${region.toUpperCase()}` : lang, lang, "en"];
-}
-
-function resolveMessage(language, key, overrideCatalogs = catalogs) {
-  for (const locale of chromeLocaleCandidates(language)) {
-    const message = overrideCatalogs.get(locale)?.[key]?.message;
-    if (message) return { locale, message };
-  }
-  return undefined;
-}
-
+// Chrome-language matching: full tag, then base language, then English.
 const cases = {
-  "en-US": "en", "de-AT": "de", "it-CH": "it", "es-MX": "es", "fr-CA": "fr",
-  "ja-JP": "ja", "ko-KR": "ko", "pt-BR": "pt_BR", "pt-PT": "pt_PT",
-  "zh-CN": "zh_CN", "zh-SG": "zh_CN", "zh-TW": "zh_TW", "zh-HK": "zh_TW", "nl-NL": "en"
+  "en": "en", "en-US": "en", "en-GB": "en", "en-AU": "en", "EN_in": "en",
+  "es": "es", "es-ES": "es", "es-MX": "es", "es-419": "es_419", "es_419": "es_419",
+  "pt-BR": "pt_BR", "pt-PT": "pt_PT", "pt": "pt_BR",
+  "zh-CN": "zh_CN", "zh-SG": "zh_CN", "zh-Hans-CN": "zh_CN", "zh": "zh_CN",
+  "zh-TW": "zh_TW", "zh-HK": "zh_TW", "zh-MO": "zh_TW", "zh-Hant": "zh_TW", "zh-Hant-HK": "zh_TW",
+  "de-AT": "de", "fr-CA": "fr", "it-CH": "it", "ja-JP": "ja", "ko-KR": "ko",
+  "ru-RU": "ru", "uk": "uk", "ar-EG": "ar", "he-IL": "he", "iw": "he", "fa-IR": "fa",
+  "nb": "no", "nn": "no", "no": "no", "fil": "fil", "tl": "fil", "in": "id", "id-ID": "id",
+  "sr-Latn-RS": "sr", "sw-KE": "sw", "am-ET": "am", "ml-IN": "ml", "ca-ES-valencia": "ca",
+  "ur": "en", "xx": "en", "": "en", "und": "en"
 };
 for (const [language, locale] of Object.entries(cases)) {
-  assert.equal(resolveMessage(language, "saveFullPage")?.locale, locale, language);
+  assert.equal(locales.resolveLocale(language), locale, `resolveLocale(${JSON.stringify(language)})`);
 }
-
-const missingGerman = new Map(catalogs);
-missingGerman.set("de", { ...catalogs.get("de"), saveFullPage: undefined });
-assert.equal(resolveMessage("de-DE", "saveFullPage", missingGerman)?.locale, "en");
-assert.equal(resolveMessage("de-DE", "saveFullPage", missingGerman)?.message, english.saveFullPage.message);
+assert.equal(locales.resolveLocale(undefined), "en");
+for (const locale of expectedLocales) {
+  assert.equal(locales.resolveLocale(locales.localeTag(locale)), locale, `${locale} matches its own tag`);
+  assert.equal(locales.localeDirection(locale), ["ar", "he", "fa"].includes(locale) ? "rtl" : "ltr", `${locale} direction`);
+}
 
 for (const filename of ["README.md", "PRIVACY.md"]) {
   const content = await readFile(path.join(root, filename), "utf8");

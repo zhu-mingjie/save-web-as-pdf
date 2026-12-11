@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { readdir,mkdtemp,writeFile,rm } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
+import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {validateDist} from './release-utils.mjs';
 async function load(contents) {
@@ -10,25 +11,36 @@ async function load(contents) {
 }
 let saved, readOverride, fail=false;
 const listeners=[];
+const catalogFile=locale=>JSON.parse(readFileSync(path.join('_locales',locale,'messages.json'),'utf8'));
+globalThis.location={protocol:'chrome-extension:'};
+globalThis.fetch=async url=>({ok:true,json:async()=>catalogFile(url.split('/')[2])});
 globalThis.chrome={storage:{local:{get:async()=>readOverride?await readOverride():{'settings-v1':saved},set:async value=>{
   if(fail)throw Error('storage failed');saved=value['settings-v1'];listeners.forEach(fn=>fn({'settings-v1':{newValue:saved}},'local'));
-}},onChanged:{addListener:fn=>listeners.push(fn)}},i18n:{getMessage:key=>'native:'+key,getUILanguage:()=> 'en-US'}};
-const settings=await load('export * from "./src/shared/settings.ts"; export * from "./src/shared/catalogs.ts"; export * from "./src/shared/i18n.ts";');
+}},onChanged:{addListener:fn=>listeners.push(fn)}},i18n:{getMessage:key=>'native:'+key,getUILanguage:()=> uiLanguage},runtime:{getURL:p=>'extension:/'+p}};
+let uiLanguage='en-US';
+const settings=await load('export * from "./src/shared/settings.ts"; export {formatMessage} from "./src/shared/catalogs.ts"; export * from "./src/shared/i18n.ts";');
 assert.deepEqual(Object.keys(settings.LOCALES).sort(),(await readdir('_locales')).sort());
 assert.deepEqual(await settings.readSettings(),{language:'auto',header:'none',footer:'none'});
 assert.deepEqual(settings.normalizeSettings({language:'__proto__',header:'invalid',footer:null}),settings.DEFAULT_SETTINGS);
-await settings.initializeI18n();assert.equal(settings.t('settingsTitle'),'native:settingsTitle');
+await settings.initializeI18n();assert.equal(settings.t('settingsTitle'),'Settings');assert.equal(settings.currentLocale(),'en');
 await settings.writeSettings({language:'zh_CN',header:'url-time'});
+await new Promise(resolve=>setTimeout(resolve,0));
 assert.equal(settings.t('settingsTitle'),'设置');
 assert.equal((await settings.readSettings()).header,'url-time');
-assert.equal(settings.t('editorRemovedCount','7'),settings.formatMessage(settings.catalogs.zh_CN.editorRemovedCount,'7'));
+assert.equal(settings.t('editorRemovedCount','7'),settings.formatMessage(catalogFile('zh_CN').editorRemovedCount,'7'));
 fail=true;await assert.rejects(settings.writeSettings({footer:'time'}));assert.equal(saved.footer,'none');fail=false;
-await settings.writeSettings({language:'auto'});assert.equal(settings.t('settingsTitle'),'native:settingsTitle');
+await settings.writeSettings({language:'auto'});await new Promise(resolve=>setTimeout(resolve,0));assert.equal(settings.t('settingsTitle'),'Settings');
+// Automatic language follows Chrome's interface language; unsupported languages use English.
+for(const [ui,expected,title] of [['es-419','es_419',catalogFile('es_419').settingsTitle.message],['ar-EG','ar',catalogFile('ar').settingsTitle.message],['ur-PK','en','Settings']]){
+  uiLanguage=ui;await settings.initializeI18n();assert.equal(settings.currentLocale(),expected,ui);assert.equal(settings.t('settingsTitle'),title,ui);
+}
+uiLanguage='en-US';await settings.initializeI18n();
 let finishRead;readOverride=()=>new Promise(resolve=>{finishRead=resolve});
 const initializing=settings.initializeI18n();
 listeners.forEach(fn=>fn({'settings-v1':{newValue:{language:'ja'}}},'local'));
 finishRead({'settings-v1':{language:'auto'}});await initializing;readOverride=null;
-assert.equal(settings.t('settingsTitle'),settings.catalogs.ja.settingsTitle.message,'stale initialization must not overwrite new selection');
+await new Promise(resolve=>setTimeout(resolve,0));
+assert.equal(settings.t('settingsTitle'),catalogFile('ja').settingsTitle.message,'stale initialization must not overwrite new selection');
 const oldTimezone=process.env.TZ;
 process.env.TZ="Asia/Kathmandu";assert.ok(settings.exportTimestamp(Date.UTC(2026,0,1)).endsWith("UTC+05:45"));
 process.env.TZ="America/St_Johns";assert.ok(settings.exportTimestamp(Date.UTC(2026,0,1)).endsWith("UTC-03:30"));

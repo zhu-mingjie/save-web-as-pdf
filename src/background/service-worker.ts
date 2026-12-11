@@ -1,6 +1,8 @@
 import type { MessageResponse, PrepareResponse, RuntimeRequest } from "../shared/messages";
 import { createLiveSourcePageMetadata } from "../shared/filename";
 import { initializeI18n, t, userError, UserFacingError, visibleError } from "../shared/i18n";
+import { loadCatalog } from "../shared/catalogs";
+import { isLocale } from "../shared/locales";
 import { readSettings, exportTimestamp, type ExportDecorations } from "../shared/settings";
 import { deleteExpiredPdfs, deletePdf, putPdf } from "../shared/pdf-store";
 import type { ExportMode, ExportSession, PrepareResult, SourcePageMetadata } from "../shared/types";
@@ -212,10 +214,15 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
-  const run = async (): Promise<MessageResponse> => {
+  const run = async (): Promise<MessageResponse<unknown>> => {
     try {
-      await initializeI18n();
       if (!isRuntimeRequest(message)) throw new Error("Invalid request.");
+      // Content scripts cannot read extension files; serve them one catalog.
+      if (message.type === "GET_CATALOG") {
+        if (sender.id !== chrome.runtime.id || !isLocale(message.locale)) throw new Error("Invalid catalog request.");
+        return { ok: true, data: await loadCatalog(message.locale) };
+      }
+      await initializeI18n();
       if (message.type === "START_EXPORT") {
         if (!isPopupSender(sender)) throw new Error("Export requests must come from the extension popup.");
         await exportTab(message.tabId, "full", message.metadata);

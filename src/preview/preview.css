@@ -7,7 +7,9 @@ header > * { min-width: 0; }
 .preview-actions { display: flex; gap: 8px; }
 [hidden] { display: none !important; }
 h1 { margin: 0; font-size: 20px; }
-#source { max-width: 48vw; margin: 3px 0 0; overflow: hidden; color: #5f6368; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+#source { max-width: 48vw; margin: 3px 0 0; overflow: hidden; color: #5f6368; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: left; }
+/* The source URL always reads left to right; in right-to-left languages it aligns to the start side. */
+[dir="rtl"] #source { text-align: right; }
 label { display: grid; gap: 4px; color: #5f6368; font-size: 11px; font-weight: 650; }
 input { min-height: 38px; border: 1px solid #c7cbd1; border-radius: 8px; padding: 0 11px; background: #fff; color: #202124; font: 14px system-ui, sans-serif; }
 button { min-height: 40px; border: 0; border-radius: 8px; padding: 8px 18px; background: var(--brand); color: #fff; font: 650 14px/1.25 system-ui, sans-serif; cursor: pointer; }

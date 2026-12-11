@@ -46,7 +46,7 @@ assert.equal(createPdfDownloadFilename("A/B:C*D?.pdf"), "A_B_C_D_.pdf");
 
 const previewHtml = await readFile("src/preview/preview.html", "utf8");
 const previewSource = await readFile("src/preview/preview.ts", "utf8");
-assert.match(previewHtml, /<input id="filename" type="text" autocomplete="off" \/>/);
+assert.match(previewHtml, /<input id="filename" type="text" autocomplete="off" dir="auto" \/>/);
 assert.doesNotMatch(previewHtml, /id="filename"[^>]*\breadonly\b/);
 assert.match(previewSource, /const filename = createPdfDownloadFilename\(filenameInput\.value\);/);
 // The native save dialog is the primary path because Chrome drops downloads.download()

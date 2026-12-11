@@ -1,5 +1,6 @@
 import type { PrepareResult, SourcePageMetadata } from "./types";
 import type { ExportDecorations } from "./settings";
+import type { LocaleCode } from "./locales";
 
 export type RuntimeRequest =
   | { type: "START_EXPORT"; tabId: number; metadata: SourcePageMetadata }
@@ -11,7 +12,8 @@ export type RuntimeRequest =
   | { type: "CLEANUP_PAGE" }
   | { type: "EDITOR_START"; metadata: SourcePageMetadata }
   | { type: "EDITOR_HIDE_FOR_EXPORT" }
-  | { type: "EDITOR_FINISH" };
+  | { type: "EDITOR_FINISH" }
+  | { type: "GET_CATALOG"; locale: LocaleCode };
 
 export interface SuccessResponse<T = undefined> {
   ok: true;

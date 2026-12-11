@@ -1,9 +1,7 @@
-export const LOCALES = {
-  en: "English", zh_CN: "简体中文", zh_TW: "繁體中文", de: "Deutsch",
-  it: "Italiano", es: "Español", pt_BR: "Português (Brasil)",
-  pt_PT: "Português (Portugal)", fr: "Français", ja: "日本語", ko: "한국어"
-} as const;
-export type Language = "auto" | keyof typeof LOCALES;
+import { isLocale, LOCALES, type LocaleCode } from "./locales";
+
+export { LOCALES };
+export type Language = "auto" | LocaleCode;
 export type Decoration = "none" | "url" | "time" | "url-time";
 export interface Settings { language: Language; header: Decoration; footer: Decoration }
 export const SETTINGS_KEY = "settings-v1";
@@ -14,8 +12,7 @@ export function normalizeSettings(value: unknown): Settings {
   const decoration = (v: unknown): Decoration =>
     v === "url" || v === "time" || v === "url-time" ? v : "none";
   return {
-    language: typeof data.language === "string" && Object.hasOwn(LOCALES, data.language)
-      ? data.language as Language : "auto",
+    language: isLocale(data.language) ? data.language : "auto",
     header: decoration(data.header), footer: decoration(data.footer)
   };
 }
