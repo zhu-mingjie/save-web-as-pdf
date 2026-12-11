@@ -16,6 +16,29 @@ const bundle = await build({
   stdin: { contents: `
     import { preparePage, cleanupPage, freezeViewportSizes, describeHorizontalOverflow, neutralizeHorizontalOverflow, undoHorizontalOverflow } from './src/page/page-preparer';
     import { generatePdf } from './src/background/pdf-generator';
+    globalThis.testOverflowSteps = async () => {
+      const measure = () => {
+        const pageWidth = document.documentElement.clientWidth;
+        const rendered = [...document.querySelectorAll('.row > .slide, .row > .slide *')].filter(element => element.getBoundingClientRect().width > 0);
+        const outside = rendered.filter(element => {
+          const clip = element.closest('.carousel, .bleed').getBoundingClientRect();
+          return element.getBoundingClientRect().left >= clip.right - 0.5;
+        }).length;
+        const crossing = rendered.filter(element => element.getBoundingClientRect().right > pageWidth + 0.5).length;
+        return { outside, crossing, height: document.documentElement.scrollHeight, visible: rendered.length };
+      };
+      await preparePage(new AbortController().signal, { header: 'none', footer: 'none', timestamp: '' });
+      const before = measure();
+      const step1 = neutralizeHorizontalOverflow(1);
+      const after1 = measure();
+      undoHorizontalOverflow();
+      const step2 = neutralizeHorizontalOverflow(2);
+      const after2 = measure();
+      undoHorizontalOverflow();
+      const restored = measure();
+      await cleanupPage();
+      return { before, step1, after1, step2, after2, restored, describe: describeHorizontalOverflow() };
+    };
     globalThis.testCapture = async () => {
       const prepared = await preparePage(new AbortController().signal, { header: 'none', footer: 'none', timestamp: '' });
       let generated, failure;
@@ -212,6 +235,25 @@ try {
     assert.deepEqual(result.diagnostics.shrink.steps.map(step => [step.step, step.kept]), [[0, true]]);
     assert.ok(pdf.text.includes('FOOTER_END'));
     console.log('absolute-viewport-left.html OK', { firstScale: result.diagnostics.shrink.measured, pinned: result.diagnostics.pinnedViewportSizes });
+  }
+  {
+    // Chrome 159 counted content clipped by carousels when deciding to
+    // shrink the printed page (Michelin Guide Japan). Chrome here does not, so
+    // the steps that remove that overflow are checked on the layout directly.
+    await send('Page.navigate', { url: `http://127.0.0.1:${port}/clipped-carousels.html` });
+    for (let n = 0; n < 100; n++) { if (await evaluate("document.readyState==='complete'")) break; await wait(50); }
+    await wait(200);
+    await evaluate(bundle.outputFiles[0].text);
+    const steps = await evaluate('testOverflowSteps()');
+    assert.ok(steps.before.outside > 0 && steps.before.crossing > 0, 'fixture must clip overflow past the page edge');
+    assert.equal(steps.after1.outside, 0, 'step 1 removes what lies entirely outside the clip');
+    assert.equal(steps.after2.outside, 0);
+    assert.equal(steps.after2.crossing, 0, 'step 2 leaves nothing past the page edge');
+    for (const state of [steps.after1, steps.after2, steps.restored]) assert.equal(state.height, steps.before.height, 'page height unchanged');
+    assert.deepEqual(steps.restored, steps.before, 'undo restores the page');
+    const { pdf } = await run('clipped-carousels.html');
+    assert.ok(pdf.text.includes('FOOTER_END'));
+    console.log('clipped-carousels.html OK', { before: steps.before, after1: steps.after1, after2: steps.after2 });
   }
   console.log('Capture range integration: OK');
 } finally {

@@ -731,21 +731,23 @@ export function freezeViewportSizes(): number {
   return changes.length;
 }
 
-// Content that the screen clips horizontally can still widen the printed
-// layout in some Chrome versions, which then shrinks the whole page. When a
+// Chrome 159 counts content that a box clips horizontally (carousel rows
+// under overflow: hidden) when it decides whether the printed layout is wider
+// than the paper, and then shrinks the whole page up to 1.5 times. When a
 // print comes out shrunk, the background asks for these steps in turn and
 // keeps the first one that prints at full scale:
-//   1: paint containment on every box that clips horizontal overflow;
-//   2: also remove from layout what lies entirely right of such a box (it is
-//      never visible on screen and, in a left-to-right row, moves nothing).
+//   1: take out of layout what lies entirely beyond the right edge of a box
+//      that clips it (never visible on screen; in a left-to-right row nothing
+//      before it moves);
+//   2: also narrow what still crosses the page's right edge inside such a box
+//      to the part inside the page (the cut-off card at a carousel edge).
 interface OverflowChange { element: HTMLElement; property: string; value: string; priority: string }
 let overflowChanges: OverflowChange[] = [];
 
 function clippingBoxes(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) => {
     if (!(element instanceof HTMLElement) || element.scrollWidth <= element.clientWidth + 1) return false;
-    const overflow = getComputedStyle(element).overflowX;
-    return overflow !== "visible";
+    return getComputedStyle(element).overflowX !== "visible";
   });
 }
 
@@ -769,6 +771,8 @@ export function describeHorizontalOverflow(): string[] {
   return Array.from(groups, ([key, group]) => `${key}: ${group.count}, right ${Math.round(group.right)}`).slice(0, 12);
 }
 
+const REPLACED_ELEMENTS = new Set(["IMG", "VIDEO", "CANVAS", "SVG", "PICTURE", "IFRAME", "OBJECT", "EMBED"]);
+
 export function neutralizeHorizontalOverflow(step: 1 | 2): number {
   const state = peekPageState();
   if (!state) return 0;
@@ -780,23 +784,57 @@ export function neutralizeHorizontalOverflow(step: 1 | 2): number {
     });
     applyTemporaryStyle(state, element, property, value);
   };
-  const boxes = clippingBoxes();
   const before = overflowChanges.length;
-  for (const box of boxes) {
-    if (step === 1) {
-      apply(box, "contain", "paint");
-      continue;
-    }
+  const pageWidth = document.documentElement.clientWidth;
+  for (const box of clippingBoxes()) {
     const right = box.getBoundingClientRect().right;
+    // Children that overflow without being wider (a flex row as wide as its
+    // container) are entered too, to reach the items that stick out.
     const visit = (element: Element) => {
       for (const child of Array.from(element.children)) {
-        if (!(child instanceof HTMLElement)) continue;
+        if (!(child instanceof HTMLElement) || getComputedStyle(child).display === "none") continue;
         const rect = child.getBoundingClientRect();
         if (rect.width > 0 && rect.left >= right - 0.5) apply(child, "display", "none");
-        else if (rect.right > right + 0.5) visit(child);
+        else if (rect.right > right + 0.5 || child.scrollWidth > child.clientWidth + 1) visit(child);
       }
     };
     visit(box);
+  }
+  if (step === 2) {
+    // Narrow the outermost boxes that still cross the page edge, then look
+    // again for their children, a few levels deep.
+    const insideClip = (element: Element) => {
+      for (let ancestor = element.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+        if (getComputedStyle(ancestor).overflowX !== "visible") return true;
+      }
+      return false;
+    };
+    for (let pass = 0; pass < 8; pass += 1) {
+      const crossing = Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.left < pageWidth && rect.right > pageWidth + 0.5 && insideClip(element);
+      });
+      const outermost = crossing.filter((element) => !crossing.some((other) => other !== element && other.contains(element)));
+      if (outermost.length === 0) break;
+      for (const element of outermost) {
+        const width = Math.max(0, Math.floor(pageWidth - element.getBoundingClientRect().left));
+        // Keep the height, so text that wraps in the narrower box cannot make
+        // the row taller.
+        const height = getComputedStyle(element).height;
+        if (/^\d*\.?\d+px$/.test(height)) {
+          apply(element, "height", height);
+          apply(element, "max-height", height);
+        }
+        apply(element, "overflow", "hidden");
+        apply(element, "max-width", `${width}px`);
+        apply(element, "min-width", "0px");
+        if (REPLACED_ELEMENTS.has(element.tagName.toUpperCase())) {
+          apply(element, "object-fit", "cover");
+          apply(element, "object-position", "left top");
+        }
+      }
+    }
   }
   return overflowChanges.length - before;
 }

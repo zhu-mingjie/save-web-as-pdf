@@ -279,7 +279,7 @@ export async function generatePdf(
     };
 
     let pinnedViewportSizes = 0;
-    const shrink: { measured?: number; overflow?: unknown; overflowAtPaperSize?: unknown; steps: Array<{ step: number; changed: unknown; scale?: number; kept: boolean }> } = { steps: [] };
+    const shrink: { measured?: number; overflow?: unknown; overflowAtPaperSize?: unknown; steps: Array<{ step: number; changed: unknown; scale?: number; kept: boolean; overflowAfter?: unknown }> } = { steps: [] };
     const isFullScale = (scale: number | undefined) =>
       scale === undefined || scale >= FULL_SCALE_POINTS_PER_CSS_PX * 0.99;
 
@@ -317,8 +317,10 @@ export async function generatePdf(
         await wait(150);
       }
       for (const step of [1, 2] as const) {
+        await hooks.horizontalOverflow("undo");
         const changed = await hooks.horizontalOverflow(step === 1 ? "step1" : "step2");
-        const attempt: { step: number; changed: unknown; scale?: number; kept: boolean } = { step, changed, kept: false };
+        const attempt: { step: number; changed: unknown; scale?: number; kept: boolean; overflowAfter?: unknown } = { step, changed, kept: false };
+        attempt.overflowAfter = await hooks.horizontalOverflow("describe").catch((error) => String(error));
         shrink.steps.push(attempt);
         try {
           await validatePreparedMetrics(tabId, metrics, prepared);
