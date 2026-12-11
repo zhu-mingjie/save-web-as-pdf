@@ -7,6 +7,19 @@ import { pageMetrics } from "../shared/page-metrics";
 interface LayoutMetricsResponse {
   cssContentSize?: { width: number; height: number };
   contentSize?: { width: number; height: number };
+  cssLayoutViewport?: { clientWidth: number; clientHeight: number };
+}
+
+// The layout viewport in the page's own CSS pixels (the visual viewport is not
+// affected by a CSS zoom on the root). Recorded next to Chrome's figure so a
+// unit mismatch between them shows in the diagnostics.
+function pageViewport(): { width: number; height: number; devicePixelRatio: number } {
+  const viewport = window.visualViewport;
+  return {
+    width: viewport ? viewport.width * viewport.scale : document.documentElement.clientWidth,
+    height: viewport ? viewport.height * viewport.scale : document.documentElement.clientHeight,
+    devicePixelRatio: window.devicePixelRatio
+  };
 }
 
 interface PrintResponse {
@@ -207,8 +220,13 @@ export async function generatePdf(
     await session.attach();
     await session.send("Page.enable");
     await session.send("Emulation.setEmulatedMedia", { media: "screen" });
-    const metrics = normalizeMetrics(await session.send<LayoutMetricsResponse>("Page.getLayoutMetrics"));
+    const layout = await session.send<LayoutMetricsResponse>("Page.getLayoutMetrics");
+    const metrics = normalizeMetrics(layout);
     await validatePreparedMetrics(tabId, metrics, prepared);
+    const viewports = {
+      chrome: layout.cssLayoutViewport,
+      page: (await chrome.scripting.executeScript({ target: { tabId }, func: pageViewport })).find((entry) => entry.frameId === 0)?.result
+    };
     const tooLarge = () => userError("errorWebpageTooLarge", [
       String(Math.round(metrics.width)),
       String(Math.round(metrics.height)),
@@ -258,7 +276,12 @@ export async function generatePdf(
 
     let pinnedViewportSizes = 0;
     const done = (pdf: Uint8Array, pageCount: number, clipped: boolean) => {
-      const diagnostics = { plan, metrics, exportRatio, shortened, clipped, pinnedViewportSizes, attempts };
+      // Preparation figures travel with the PDF so the preview's console shows
+      // the whole export in one record.
+      const diagnostics = {
+        plan, metrics, viewports, exportRatio, shortened, clipped, pinnedViewportSizes, attempts,
+        preparation: prepared.diagnostics
+      };
       if (clipped || pinnedViewportSizes > 0 || pageCount > plan.estimatedPageCount) console.info("Save Web as PDF print attempts", {
         ...diagnostics, captureMode: prepared.captureMode, prepared: prepared.diagnostics.prepared
       });

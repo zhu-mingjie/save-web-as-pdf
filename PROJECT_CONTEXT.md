@@ -289,6 +289,12 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 16. Handoff Log
 
+### 2026-12-10 — Claude (Michelin bottom blank persists on the maintainer's 0.5.9 test)
+
+- Maintainer report: `https://guide.michelin.com/jp/ja` still ends with a large blank in a single-page PDF; Weibo, X and Zhihu tested fine. From the screenshot, the print was laid out about 3,200 CSS px wide and the sheet is about 1.45 times the content height.
+- Checked in the maintainer's built-in browser at 1009, 1920 and 3072 px widths and a 9,999 px tall viewport: the document is 10,005 px tall and ends at the footer, with nothing painted below it. The screen-side capture is therefore correct, and the blank comes from the sheet size or the printed layout. Headless Chrome 158 reports CDP CSS sizes equal to page CSS pixels under display scaling 1.5 and `chrome.tabs.setZoom(1.5)`, so a unit mismatch is not confirmed.
+- Not reproduced. The print diagnostics now also carry Chrome's and the page's layout viewport and the preparation figures, so the preview tab console line `PDF print diagnostics:` holds everything needed; awaiting that line from the maintainer.
+
 ### 2026-12-10 — Claude (review cleanup items 3, 5, 6, 7, 8, 9)
 
 - Approved by the maintainer from the 2026-12-10 review: removed `popupSubtitle` and `loadingPreview` from all catalogs; formatted all 52 catalogs as two-space JSON; aligned `errorWebpageTooLarge` with English in de, it, es, pt_BR, pt_PT, fr, ja and ko (they still described a one-page length limit); removed a generated non-English layer id from `icons/popup-brand.svg`; removed the unused `getPdf` and the export keyword from internal-only values; rewrote the stale parts of this file (header, section 12, outdated section 13 items).
