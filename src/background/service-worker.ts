@@ -143,7 +143,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     await assertExportActive(tabId, operationId);
     const metadata = createLiveSourcePageMetadata(capturedMetadata, page.title, page.url);
     if (mode === "edit") await hideEditorForExport(tabId);
-    const { pdf, optimizeSinglePage, optimizeLastPage, diagnostics } = await generatePdf(tabId, page, {
+    const { pdf, optimizeLastPage, diagnostics } = await generatePdf(tabId, page, {
       pinViewportSizes: async () => {
         const response = await sendToTab<{ ok: boolean; data?: number; error?: string }>(tabId, { type: "PIN_VIEWPORT_SIZES" });
         if (!response?.ok) throw new UserFacingError(response?.error ?? "");
@@ -165,7 +165,6 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
         { type: "application/pdf" }
       ),
       metadata,
-      optimizeSinglePage,
       optimizeLastPage,
       printDiagnostics: diagnostics,
       createdAt: Date.now()

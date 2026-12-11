@@ -210,7 +210,7 @@ export async function generatePdf(
   tabId: number,
   prepared: PrepareResult,
   hooks?: PrintHooks
-): Promise<{ pdf: Uint8Array; metrics: PageMetrics; optimizeSinglePage: boolean; optimizeLastPage: boolean; diagnostics: Record<string, unknown> }> {
+): Promise<{ pdf: Uint8Array; metrics: PageMetrics; optimizeLastPage: boolean; diagnostics: Record<string, unknown> }> {
   const session = new DebuggerSession(tabId);
   const attempts: Array<{
     scale: number;
@@ -377,7 +377,7 @@ export async function generatePdf(
         });
       }
       return {
-        pdf, metrics, optimizeSinglePage: false,
+        pdf, metrics,
         // Pages end exactly at the captured range unless printing moved content
         // onto an extra page; only then is the last page's height still open.
         optimizeLastPage: pageCount > plan.estimatedPageCount,

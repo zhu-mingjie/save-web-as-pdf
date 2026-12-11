@@ -30,7 +30,7 @@ async function load(): Promise<void> {
   console.info("PDF print diagnostics:", record.printDiagnostics);
   const result = record.optimizeLastPage === false
     ? { pdf: originalPdf, status: "unchanged" as const, reason: "pages-end-at-captured-range" }
-    : await optimizeLastPageHeight(originalPdf, { allowSinglePage: record.optimizeSinglePage, signal: controller.signal });
+    : await optimizeLastPageHeight(originalPdf, { signal: controller.signal });
   controller.signal.throwIfAborted();
   console.info("Last-page height optimization:", {
     status: result.status,

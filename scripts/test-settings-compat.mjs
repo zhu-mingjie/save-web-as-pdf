@@ -73,7 +73,7 @@ chrome.debugger={attach:async()=>{},detach:async()=>{detached++;},sendCommand:as
 }};
 const generated=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{}}});
 // Three single-page attempts overflow; the fourth exports the captured range (page 1).
-assert.equal(printNumber,4);assert.equal(generated.optimizeSinglePage,false);assert.equal(generated.optimizeLastPage,false);
+assert.equal(printNumber,4);assert.equal("optimizeSinglePage" in generated,false);assert.equal(generated.optimizeLastPage,false);
 assert.equal(generated.diagnostics.clipped,true);assert.equal(generated.diagnostics.attempts.at(-1).pageRanges,'1');assert.equal(detached,1);
 currentDom={width:960,height:1600};
 const beforeRejectedPrint=printNumber;

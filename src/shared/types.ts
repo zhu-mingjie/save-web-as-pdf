@@ -10,7 +10,6 @@ export interface PdfRecord {
   blob: Blob;
   metadata: SourcePageMetadata;
   createdAt: number;
-  optimizeSinglePage?: boolean;
   // false when every page already ends at the captured range; absent in
   // records written by older versions, which are optimized as before.
   optimizeLastPage?: boolean;
