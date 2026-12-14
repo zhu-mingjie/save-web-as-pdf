@@ -9,7 +9,8 @@ A free, open-source Chrome extension that saves web pages as searchable PDFs, pr
 Save the full webpage for offline reading, or remove the parts you don’t need before saving.
 
 - Search, select, and copy text in the PDF. Keep the page layout, images, colors, and links where supported.
-- Save shorter webpages as one continuous PDF page. Longer webpages split automatically when needed, and the extension trims blank space from the last page when possible.
+- Save shorter webpages as one continuous PDF page. Longer webpages are split into equal pages, so the PDF ends where the webpage ends.
+- Save infinite-scroll pages such as social media feeds. The extension saves what loads within a set range and stops when no new content appears.
 - Remove unwanted page elements before export. Undo or redo individual edits, or restore everything you removed.
 - Preview the PDF and choose where to save it. The suggested filename comes from the webpage title, and you can edit it before downloading.
 - Optionally add the source URL, save time, or both to the first-page header, the last-page footer, or both.
