@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Save Web as PDF
 
-> Last Updated: 2026-12-09 (0.5.7 published on the Chrome Web Store; 0.5.8 prepared)
+> Last Updated: 2026-12-13 (0.5.9 published on GitHub by the maintainer; store update by the maintainer)
 
 ## Store Listing
 
@@ -29,7 +29,7 @@ FEATURES
 • Undo, redo, or restore edits before export
 • Preview the generated PDF before downloading
 • Keep page processing and temporary PDF data on your device
-• Automatically match Chrome or choose one of 11 interface locales, with English fallback
+• Automatically match Chrome or choose one of 52 interface languages, including right-to-left layouts for Arabic, Hebrew, and Persian, with English fallback
 • Optionally add the source URL and export time once at the document start/end
 
 HOW TO USE
@@ -133,6 +133,15 @@ The repository privacy policy now includes persistent preferences. The public we
 - [x] MIT License added for the source code and original project assets
 
 ## Version History
+
+### 0.5.9 — 2026-12-13 (published on GitHub by the maintainer; store update by the maintainer)
+
+- Interface in 52 languages, including Latin American Spanish, with right-to-left layouts for Arabic, Hebrew and Persian
+- PDFs end where the webpage ends; long webpages are split into equal pages
+- Webpages that Chrome would print scaled down, such as pages with wide carousels, are saved at full size
+- Infinite-scroll and masonry pages are saved within a set range and stop when no new content appears
+- Release package reduced from about 3.1 MB to 1.2 MB
+- No permission changes
 
 ### 0.5.8 — 2026-12-09 (prepared; GitHub Release and store update by the maintainer)
 

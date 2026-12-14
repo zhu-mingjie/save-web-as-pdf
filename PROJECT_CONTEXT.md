@@ -226,7 +226,7 @@ npm run verify:release  # Validate an existing release artifact
 - Captured-range export: equal-height pages ending at the captured range, viewport-length pinning when a print is longer than the screen layout, and a DOM-measured cut of long blank tails (section 5).
 - Bounded feed capture with rebuilt lists for feeds that drop or recycle items (section 4).
 - Cleanup after the 2026-12-10 review: two unused messages removed (71 keys per catalog), catalogs formatted alike, the "too wide" error aligned in eight older catalogs, unused exports removed.
-- `README.md` and `CHROMEWEBSTORE.md` still describe `v0.5.8` on purpose (section 15); update them when the maintainer publishes 0.5.9.
+- `README.md` and `CHROMEWEBSTORE.md` were updated to 52 interface languages after the maintainer published `v0.5.9` on 2026-12-13.
 - Verified with `npm run check`, `test:page-layout`, `test:pdf-integration`, `test:extension-runtime`, `test:capture-range`, `npm run package` and `verify:release` in Chrome 158 on Linux.
 
 ### Next recommended steps
@@ -277,7 +277,7 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 15. AI Agent Working Rules
 
-- **Public descriptions follow published releases (maintainer, 2026-12-10).** `README.md` (the GitHub homepage) and the listing text in `CHROMEWEBSTORE.md` describe the latest published GitHub Release, not unreleased work on `main`. Change them only after the maintainer confirms, normally when they publish the release that ships the change. The 52-language text for 0.5.9 waits for that confirmation.
+- **Public descriptions follow published releases (maintainer, 2026-12-10).** `README.md` (the GitHub homepage) and the listing text in `CHROMEWEBSTORE.md` describe the latest published GitHub Release, not unreleased work on `main`. Change them only after the maintainer confirms, normally when they publish the release that ships the change. The 52-language text was applied after `v0.5.9` was published on 2026-12-13.
 
 - Treat this file as the primary cross-session context. Read it before planning substantive work.
 - Verify statements against repository files and current Git state. Label unknowns; never invent infrastructure, commands, credentials, or historical rationale.
