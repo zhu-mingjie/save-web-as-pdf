@@ -16,14 +16,15 @@ const bundle = await build({
     import { preparePage, cleanupPage } from './src/page/page-preparer';
     import { generatePdf } from './src/background/pdf-generator';
     globalThis.testLayout = async (header, footer, fontBase64, mutate = false) => {
-      const before = { html: document.documentElement.style.cssText, body: document.body.style.cssText, children: document.documentElement.children.length };
+      const look = () => ({ html: document.documentElement.style.cssText, body: document.body.style.cssText, children: document.documentElement.children.length, styled: document.querySelectorAll('[style]:not(main)').length });
+      const before = look();
       const prepared = await preparePage(new AbortController().signal, { header, footer, fontBase64, timestamp: '2026-10-09 12:34:56 UTC+08:00' });
       if (mutate) document.querySelector('main').style.height = '4200px';
       let generated, failure;
       try { generated = await generatePdf(1, prepared); }
       catch (error) { failure = error.message; }
       finally { await cleanupPage(); }
-      const after = { html: document.documentElement.style.cssText, body: document.body.style.cssText, children: document.documentElement.children.length };
+      const after = look();
       const fonts = [...document.fonts].filter(font => font.family.startsWith('SWP_Metadata')).length;
       let base64 = '';
       if (generated) {

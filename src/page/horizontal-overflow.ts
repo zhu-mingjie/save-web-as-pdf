@@ -159,7 +159,8 @@ export function neutralizeHorizontalOverflow(step: 1 | 2): number {
           apply(element, "height", height);
           apply(element, "max-height", height);
         }
-        apply(element, "overflow", "hidden");
+        apply(element, "overflow-x", "hidden");
+        apply(element, "overflow-y", "hidden");
         apply(element, "max-width", `${width}px`);
         apply(element, "min-width", "0px");
         if (REPLACED_ELEMENTS.has(element.tagName.toUpperCase())) {

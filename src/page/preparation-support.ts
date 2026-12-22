@@ -78,21 +78,22 @@ export function applyTemporaryStyle(
   property: string,
   value: string
 ): void {
-  const existing = state.styleChanges.find(element, property);
-  if (existing) {
-    element.style.setProperty(property, value, "important");
-    existing.appliedValue = value;
-    return;
+  let change = state.styleChanges.find(element, property);
+  if (!change) {
+    change = {
+      element,
+      property,
+      originalValue: element.style.getPropertyValue(property),
+      originalPriority: element.style.getPropertyPriority(property),
+      appliedValue: "",
+      appliedPriority: "important"
+    };
+    state.styleChanges.add(property, change);
   }
-  state.styleChanges.add(property, {
-    element,
-    property,
-    originalValue: element.style.getPropertyValue(property),
-    originalPriority: element.style.getPropertyPriority(property),
-    appliedValue: value,
-    appliedPriority: "important"
-  });
   element.style.setProperty(property, value, "important");
+  // As the browser writes it (rounded or simplified): cleanup only undoes a
+  // value that is still there.
+  change.appliedValue = element.style.getPropertyValue(property);
 }
 
 export function applyTemporaryAttribute(
