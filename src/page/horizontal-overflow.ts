@@ -67,7 +67,7 @@ function placeBeside(width: number): (element: Element) => "empty" | "beside" | 
 // steps in turn and keeps the first one that prints at full scale:
 //   1: take out of layout what lies entirely beyond the right edge of a box
 //      that clips it (never visible on screen; in a left-to-right row nothing
-//      before it moves);
+//      before it moves), and what lies beside a page that clips;
 //   2: also narrow what still crosses the page's right edge inside such a box
 //      to the part inside the page (the cut-off card at a carousel edge).
 interface OverflowChange { element: HTMLElement; property: string; value: string; priority: string }
@@ -133,6 +133,16 @@ export function neutralizeHorizontalOverflow(step: 1 | 2): number {
     };
     visit(box);
   }
+  // The page can be such a box itself.
+  if (getComputedStyle(document.documentElement).overflowX === "clip") {
+    const place = placeBeside(pageWidth);
+    const beside = new Set<Element>(Array.from(document.querySelectorAll("body *")).filter((element) => element instanceof HTMLElement && place(element) === "beside"));
+    for (const element of beside) {
+      let outer = element.parentElement;
+      while (outer && !beside.has(outer)) outer = outer.parentElement;
+      if (!outer) apply(element as HTMLElement, "display", "none");
+    }
+  }
   if (step === 2) {
     // Narrow the outermost boxes that still cross the page edge, then look
     // again for their children, a few levels deep.
@@ -163,6 +173,10 @@ export function neutralizeHorizontalOverflow(step: 1 | 2): number {
         apply(element, "overflow-y", "hidden");
         apply(element, "max-width", `${width}px`);
         apply(element, "min-width", "0px");
+        // Where only its edge is inside the page, the frame is wider than that.
+        if (element.getBoundingClientRect().width > width + 0.5) {
+          for (const property of ["padding-left", "padding-right", "border-left-width", "border-right-width"]) apply(element, property, "0px");
+        }
         if (REPLACED_ELEMENTS.has(element.tagName.toUpperCase())) {
           apply(element, "object-fit", "cover");
           apply(element, "object-position", "left top");

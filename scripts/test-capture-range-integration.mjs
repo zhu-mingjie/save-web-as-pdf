@@ -301,14 +301,15 @@ try {
     assert.ok(pdf.text.includes('FOOTER_END'));
     console.log('clipped-carousels.html OK', { before: steps.before, after1: steps.after1, after2: steps.after2 });
   }
-  {
-    // Chrome shrinks the page for positioned slides that their carousel clips.
-    const { pdf, result } = await run('absolute-slides.html');
+  for (const file of ['absolute-slides.html', 'absolute-slides.html?page']) {
+    // Chrome shrinks the page for positioned slides that their carousel or the
+    // page clips.
+    const { pdf, result } = await run(file);
     const { measured, steps } = result.diagnostics.shrink;
     assert.ok(measured < 0.6, 'first print must have been shrunk');
     assert.deepEqual(steps.map(step => [step.step, step.kept]), [[1, true]], 'step 1 must restore full scale');
     assert.ok(pdf.text.includes('SLIDE 0') && pdf.text.includes('FOOTER_END'));
-    console.log('absolute-slides.html OK', { firstScale: measured, steps: steps.length });
+    console.log(file, 'OK', { firstScale: measured, steps: steps.length });
   }
   {
     // Text, margins, offsets, grid rows and transforms in viewport units, from
