@@ -13,7 +13,7 @@ import { userError } from "../shared/i18n";
 import type { ExportDecorations } from "../shared/settings";
 import { pageMetrics } from "../shared/page-metrics";
 import { hasBreakpointAtScrollBar } from "./breakpoints";
-import { paintedContentBottom } from "./content-bounds";
+import { measureContent } from "./content-bounds";
 import { FeedRecorder } from "./feed-capture";
 import { pageRoots } from "./page-roots";
 import { createCapturePlan } from "./capture-plan";
@@ -159,7 +159,11 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     // The export ends where painted content ends. Ordinary trailing space is
     // kept; a blank tail longer than a viewport (an estimated feed height, a
     // spacer, a stretched wrapper) is not part of the captured range.
-    const contentBottom = Math.min(prepared.height, Math.ceil(paintedContentBottom()));
+    const { bottom, innerBottom, looseMargins } = measureContent(prepared);
+    // On paper a floating box needs room for the margin below it, or it goes to
+    // the next sheet as a whole. Below the end of the page a margin has no use.
+    for (const [element, margin] of looseMargins) applyTemporaryStyle(state, element, "margin-bottom", `${margin}px`);
+    const contentBottom = Math.min(prepared.height, Math.ceil(bottom));
     const trailingBlank = Math.max(0, prepared.height - contentBottom);
     const exportHeight = contentBottom > 0 && trailingBlank > window.innerHeight
       ? Math.min(prepared.height, contentBottom + TRAILING_BLANK_KEPT_PX)
@@ -182,6 +186,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       paneExpanded,
       scrollSteps: scroll.scrollSteps,
       contentBottom,
+      innerBottom: Math.min(prepared.height, Math.ceil(innerBottom)),
       exportHeight,
       feed: feed && feed.virtualizedContainers > 0 ? { ...feed, assembledItems: feedAssembly?.capturedItems ?? 0 } : undefined
     };

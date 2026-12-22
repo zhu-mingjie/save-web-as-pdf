@@ -57,34 +57,86 @@ assert.equal(canceled,true);assert.equal(stream.locked,false);
 const values=[];for await(const value of new ReadableStream({start(c){c.enqueue(1);c.close();}}))values.push(value);
 assert.deepEqual(values,[1]);
 ReadableStream.prototype[Symbol.asyncIterator]=nativeIterator;
-const generator=await load('export {generatePdf} from "./src/background/pdf-generator.ts";');
+const generator=await load('export {generatePdf} from "./src/background/pdf-generator.ts"; export {pdfRest} from "./src/background/pdf-content.ts";');
+// A box with a shadow or some transparency is a group, which Chrome draws again
+// for every page, under another name and with other numbers for screen readers.
+const groups=(first,second)=>new TextEncoder().encode(`%PDF-1.7
+1 0 obj <</Type /Page /Contents 2 0 R>> endobj 2 0 obj <<>> stream\nq 1 0 0 1 0 40 cm /X5 Do Q\nendstream endobj
+3 0 obj <</Type /Page /Contents 4 0 R>> endobj 4 0 obj <<>> stream\n0 0 9 9 re f q 1 0 0 1 0 20 cm 1 0 0 1 0 20 cm /X6 Do Q\nendstream endobj
+5 0 obj <</Subtype /Form>> stream\n/G9 gs /P <</MCID 8 >>BDC /X7 Do EMC\nendstream endobj 6 0 obj <</Subtype /Form>> stream\n/G10 gs /P <</MCID 0 >>BDC /X8 Do EMC\nendstream endobj
+7 0 obj <</Subtype /Image>> stream\n${first}\nendstream endobj 8 0 obj <</Subtype /Image>> stream\n${second}\nendstream endobj %%EOF`);
+assert.equal(await generator.pdfRest(groups('shadow','shadow')),'nothing');
+assert.equal(await generator.pdfRest(groups('shadow','photos')),'content');
+const {info}=console;console.info=()=>undefined;
 let printNumber=0, lastPdf, detached=0;
-// Whether the printed layout fits a sheet of this height in CSS pixels.
-let fits=()=>true;
-let currentDom={width:960,height:1200};
+// What Chrome draws on the pages of a sheet of this height in CSS pixels: texts at
+// a distance from the upper edge.
+const text=(glyphs,top)=>height=>`BT /F4 12 Tf 1 0 0 1 6 ${(height-top)*0.75} Tm <${glyphs}> Tj ET\n`;
+const bar=text('0b',20),article=text('0a',1100),moved=text('0f',20),outline=()=>'1 1 m 9 1 l 9 9 l f\n',background=height=>`0 0 720 ${height*0.75} re f\n`;
+let draw=()=>[[article]];
+let currentDom={width:960,height:1200},contentHeight=1200;
 let zoom=1;const overrides=[];
 chrome.tabs={getZoom:async()=>zoom};
 chrome.scripting={executeScript:async()=>[{frameId:0,result:currentDom}]};
 chrome.debugger={onDetach:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{detached++;},sendCommand:async(_,method,params)=>{
   if(method==='Emulation.setDeviceMetricsOverride')overrides.push(params);
-  if(method==='Page.getLayoutMetrics')return {cssContentSize:{width:960,height:1200}};
+  if(method==='Page.getLayoutMetrics')return {cssContentSize:{width:960,height:contentHeight}};
   if(method==='Page.printToPDF'){
-    printNumber++;const pageCount=params.pageRanges||fits(params.paperHeight*96)?1:2;
-    lastPdf=btoa('%PDF-1.7\n'+Array.from({length:pageCount},()=>'/Type /Page\n').join('')+'%%EOF');
+    printNumber++;const height=params.paperHeight*96,pages=draw(height).slice(0,params.pageRanges?Number(params.pageRanges.split('-').at(-1)):undefined);
+    lastPdf=btoa('%PDF-1.7\n'+pages.map((marks,index)=>`${2*index+1} 0 obj <</Type /Page /MediaBox [0 0 720 ${height*0.75}] /Contents ${2*index+2} 0 R>> endobj\n${2*index+2} 0 obj <<>> stream\n${marks.map(mark=>mark(height)).join('')}endstream endobj\n`).join('')+'%%EOF');
     return {stream:'test'};
   }
   if(method==='IO.read')return {data:lastPdf,base64Encoded:true,eof:true};
   return {};
 }};
-// A print that is a little longer than the page gets a longer sheet.
-fits=height=>height>=1215;
-const longer=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{}}});
-assert.equal(printNumber,4);assert.equal(longer.diagnostics.clipped,false);assert.equal(longer.optimizeLastPage,false);
-// One that grows with the sheet is cut off at the end of the captured range.
-fits=()=>false;detached=0;
-const generated=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{}}});
-assert.equal(generated.optimizeLastPage,false);
-assert.equal(generated.diagnostics.clipped,true);assert.equal(generated.diagnostics.attempts.at(-1).pageRanges,'1');assert.equal(detached,1);
+const generate=async(pages,{exportHeight=1200,innerBottom=exportHeight-6}={})=>{
+  draw=pages;printNumber=0;detached=0;
+  const {optimizeLastPage,diagnostics}=await generator.generatePdf(1,{width:960,height:1200,exportHeight,captureMode:'full-page',diagnostics:{prepared:{},innerBottom}});
+  assert.equal(detached,1);
+  const extras=diagnostics.attempts.map(({paperHeight,pageRanges})=>Math.round(paperHeight*96-exportHeight)+(pageRanges?' cut':''));
+  return [extras.join(', '),diagnostics.clipped,optimizeLastPage];
+};
+// A print that needs a little more room gets it: a long sheet shows how much.
+assert.deepEqual(await generate(height=>height>=1201+20?[[bar,article,text('0f',1210)]]:[[bar,article],[bar,moved]]),['1, 332, 26',false,false]);
+// One with nothing on the next page but its background and what is fixed to the
+// window is cut off at the end of the captured range.
+assert.deepEqual(await generate(()=>[[background,bar,article],[background,bar]]),['1, 1 cut',true,false]);
+// A background as tall as the page can end lower than the content that needs room.
+const main=height=>`0 ${(height-1200)*0.75} 720 900 re f\n`;
+assert.deepEqual(await generate(height=>height>=1201+25?[[main,bar,text('0f',1115)]]:[[main,bar],[main,moved]],{innerBottom:1094}),['1, 332, 31',false,false]);
+// If the end of the content does not explain it, a few lengths are tried. The
+// sheet is cut where everything fits, not where it was still on the next page.
+assert.deepEqual(await generate(height=>height>=1235?[[bar,article],[bar]]:[[bar],[bar,article]]),['1, 332, 21, 41, 41 cut',true,false]);
+// What hangs on the lower edge of the window says nothing about the length, even
+// if Chrome draws it on one of the pages only and not quite in the same place.
+const hanging=(up=10)=>height=>text('0c',height-up)(height);
+assert.deepEqual(await generate(height=>height>=1201+20?[[article,text('0f',1210),hanging()]]:[[article,hanging()],[moved,hanging()]]),['1, 332, 26',false,false]);
+assert.deepEqual(await generate(height=>height>=1201+20?[[article,text('0f',1210),hanging(11)]]:[[article],[moved,hanging()]]),['1, 332, 26',false,false]);
+// In a list with the same text at the same distances, the last row is no such thing.
+const rows=count=>Array.from({length:count},(_,row)=>text('0e',214+331*row));
+assert.deepEqual(await generate(height=>height>=1201+20?[[...rows(3),text('0e',1207)]]:[rows(3),[text('0e',20)]]),['1, 332, 23',false,false]);
+// Neither does a picture as tall as the page, nor a footer at the end of any sheet.
+const backdrop=()=>'q 720 0 0 -990 0 1002 cm /X9 Do Q\n';
+assert.deepEqual(await generate(height=>height>=1201+20?[[backdrop,article,text('0f',1210)]]:[[article],[moved]]),['1, 332, 26',false,false]);
+assert.deepEqual(await generate(height=>height>=1201+20?[[article,hanging()]]:[[article],[text('0c',20)]],{innerBottom:1194}),['1, 332, 21, 41',false,false]);
+// Outlines that fit no sheet are not worth a page, content is.
+assert.deepEqual(await generate(()=>[[article],[outline]]),['1, 332, 1284, 1 cut',true,false]);
+assert.deepEqual(await generate(()=>[[bar],[bar,article]]),['1, 332, 1284',false,true]);
+// A blank tail that the range leaves out is no reason for a longer sheet, but
+// the content before it is.
+const short=text('0a',500);
+assert.deepEqual(await generate(()=>[[short],[background],[background]],{exportHeight:600}),['1, 1 cut',true,false]);
+assert.deepEqual(await generate(height=>height>=635?[[short],[background]]:[[background],[short]],{exportHeight:600}),['1, 332, 21, 41, 41 cut',true,false]);
+// A page for two sheets can take a third one, which has to draw something of its own.
+currentDom={width:960,height:20000};contentHeight=20000;draw=()=>[[bar,article],[bar,article],[background,bar]];printNumber=0;
+const twoSheets={width:960,height:20000,captureMode:'full-page',diagnostics:{prepared:{}}};
+let long=await generator.generatePdf(1,twoSheets);
+assert.deepEqual(long.diagnostics.attempts.map(({pageRanges,pageCount})=>[pageRanges,pageCount]),[[undefined,3],['1-2',2]]);
+assert.equal(long.optimizeLastPage,false);
+draw=()=>[[bar,article],[bar,article],[bar,moved]];
+long=await generator.generatePdf(1,twoSheets);
+assert.equal(long.diagnostics.attempts.length,1);assert.equal(long.optimizeLastPage,true);
+contentHeight=1200;detached=1;
 currentDom={width:960,height:1600};
 const beforeRejectedPrint=printNumber;
 await assert.rejects(generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{}}}),/errorLayoutChanged/);
@@ -92,10 +144,11 @@ assert.equal(printNumber,beforeRejectedPrint,'changed DOM must be rejected befor
 assert.equal(detached,2,'layout rejection must detach');
 currentDom={width:960,height:1200};
 // Chrome sizes the viewport in unzoomed pixels, the page measures zoomed ones.
-zoom=1.5;printNumber=0;fits=()=>printNumber>1;
+zoom=1.5;printNumber=0;draw=()=>printNumber>1?[[article]]:[[bar],[article]];
 const zoomed=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{},viewport:{width:960,height:800}}},{pinViewportSizes:async()=>1});
 assert.equal(zoomed.diagnostics.pinnedViewportSizes,1);
 assert.deepEqual(overrides.map(({width,height})=>[width,height]),[[1440,2100]]);
+console.info=info;
 const wrapper=await load('export * from "./src/preview/last-page-optimizer.ts";');
 chrome.runtime={getURL:path=>'extension:'+path};
 let workers=[];

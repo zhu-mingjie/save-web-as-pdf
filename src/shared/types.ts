@@ -63,6 +63,8 @@ export interface PreparationDiagnostics {
   // Set when the page scrolls in a pane: whether the pane could be unfolded.
   paneExpanded?: boolean;
   contentBottom?: number;
+  // Where content ends that is not as tall as the page.
+  innerBottom?: number;
   exportHeight?: number;
   feed?: FeedDiagnostics;
 }

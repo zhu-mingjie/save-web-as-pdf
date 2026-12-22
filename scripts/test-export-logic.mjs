@@ -37,7 +37,6 @@ const pdf = await loadSourceModule(`
   export {
     countPdfPages,
     createPrintPlan,
-    isAcceptablePageCount,
     isCompletePdfDocument
   } from "./src/background/pdf-generator.ts";
 `);
@@ -55,10 +54,8 @@ assert.equal(normalPlan.scale, 1);
 // A width of whole print units needs no padding.
 assert.equal(normalPlan.paperWidth, 15);
 assert.equal(pdf.createPrintPlan({ width: 1425, height: 12000 }).paperWidth, 1425 / 96 + 0.01);
-assert.deepEqual(normalPlan.paperHeights, [125.01, 125.04, 125.1]);
+assert.equal(normalPlan.paperHeight, 125.01);
 assert.equal(normalPlan.estimatedPageCount, 1);
-assert.equal(pdf.isAcceptablePageCount(normalPlan, 1), true);
-assert.equal(pdf.isAcceptablePageCount(normalPlan, 2), false);
 const nearBoundaryPlan = pdf.createPrintPlan({ width: 1440, height: 19190 });
 assert.equal(nearBoundaryPlan.mode, "single-page");
 const aboveBoundaryPlan = pdf.createPrintPlan({ width: 1440, height: 19210 });
@@ -71,16 +68,12 @@ assert.equal(wikipediaPlan.mode, "paginated");
 assert.equal(wikipediaPlan.scale, 1);
 assert.ok(wikipediaPlan.paperWidth > 22 && wikipediaPlan.paperWidth < 23);
 assert.equal(wikipediaPlan.estimatedPageCount, 2);
-assert.ok(Math.abs(wikipediaPlan.paperHeights[0] - (31934 / 96 / 2 + 0.005)) < 1e-9);
-assert.ok(wikipediaPlan.paperHeights.every((height) => height < 200));
-assert.equal(pdf.isAcceptablePageCount(wikipediaPlan, 1), false);
-assert.equal(pdf.isAcceptablePageCount(wikipediaPlan, 2), true);
-assert.equal(pdf.isAcceptablePageCount(wikipediaPlan, 3), true);
+assert.ok(Math.abs(wikipediaPlan.paperHeight - (31934 / 96 / 2 + 0.005)) < 1e-9);
 
 const tallPlan = pdf.createPrintPlan({ width: 1440, height: 200000 });
 assert.equal(tallPlan.mode, "paginated");
 assert.equal(tallPlan.estimatedPageCount, 11);
-assert.ok(Math.abs(tallPlan.paperHeights[0] * 11 - (200000 / 96 + 0.01)) < 1e-6);
+assert.ok(Math.abs(tallPlan.paperHeight * 11 - (200000 / 96 + 0.01)) < 1e-6);
 
 const widePlan = pdf.createPrintPlan({ width: 30000, height: 12000 });
 assert.equal(widePlan.mode, "single-page");

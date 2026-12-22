@@ -317,7 +317,7 @@ try {
     assert.ok(pdf.text.includes('FOOTER_END'));
     console.log('clipped-carousels.html OK', { before: steps.before, after1: steps.after1, after2: steps.after2 });
   }
-  for (const file of ['absolute-slides.html', 'absolute-slides.html?page']) {
+  for (const file of ['absolute-slides.html', 'absolute-slides.html?page', 'absolute-slides.html?long']) {
     // Chrome shrinks the page for positioned slides that their carousel or the
     // page clips.
     const { pdf, result } = await run(file);
@@ -325,7 +325,8 @@ try {
     assert.ok(measured < 0.6, 'first print must have been shrunk');
     assert.deepEqual(steps.map(step => [step.step, step.kept]), [[1, true]], 'step 1 must restore full scale');
     assert.ok(pdf.text.includes('SLIDE 0') && pdf.text.includes('FOOTER_END'));
-    console.log(file, 'OK', { firstScale: measured, steps: steps.length });
+    assert.equal(pdf.pages.length, result.diagnostics.plan.estimatedPageCount);
+    console.log(file, 'OK', { firstScale: measured, steps: steps.length, pages: pdf.pages.length });
   }
   {
     // Text, margins, offsets, grid rows and transforms in viewport units, from
@@ -354,8 +355,24 @@ try {
     assert.ok(result.restored);
     assert.equal(pdf.pages.length, 1);
     assert.ok(pdf.text.includes('SECTION 4') && pdf.text.includes('FOOTER_END'), `print growth: end of the page ${growth}px longer in print`);
-    assert.ok(blank >= 0 && blank <= growth, `print growth: ${blank}px of blank paper after ${growth}px`);
+    assert.ok(blank >= 0 && blank <= 10, `print growth: ${blank}px of blank paper after ${growth}px`);
+    assert.equal(result.diagnostics.attempts.length, 3, 'print growth: a long sheet shows how long it has to be');
     console.log(`print-growth.html?${growth} OK`, { prints: result.diagnostics.attempts.length, blank: Math.round(blank) });
+  }
+  for (const [kind, pages, prints] of [['column', 1, 1], ['hidden', 1, 2], ['hidden-long', 2, 2], ['600', 1, 4], ['2000', 3, 3]]) {
+    // A column that lacks only the room for the margin below it would go to the
+    // next page as a whole (CSDN). An invisible box below the end is not worth a
+    // longer sheet, even if the next page repeats what is pinned to the window
+    // (WeChat). What no sheet holds is kept on a second page.
+    await open(`print-growth.html?${kind}`);
+    const result = await evaluate('testCapture()'), pdf = await readPdf(result.base64);
+    assert.ok(result.restored);
+    assert.equal(pdf.pages.length, pages, `print growth ${kind}: pages`);
+    assert.equal(result.diagnostics.attempts.length, prints, `print growth ${kind}: number of prints`);
+    for (const text of ['HEADER_TOP', 'SECTION 0', 'SECTION 4', 'FOOTER_END', 'SIDE_COLUMN']) assert.ok(pdf.text.includes(text), `print growth ${kind}: ${text}`);
+    if (kind !== 'column') assert.equal(pdf.text.split('PINNED_BOX').length - 1, pages, `print growth ${kind}: the pinned box`);
+    if (kind !== '2000') assert.ok(pdf.total - result.prepared.exportHeight - (Number(kind) || 0) <= 10, `print growth ${kind}: blank paper at the end`);
+    console.log(`print-growth.html?${kind} OK`, { prints: result.diagnostics.attempts.length, pages: pdf.pages.length });
   }
   {
     // The planned scale of a very wide page is no sign of Chrome shrinking it.

@@ -2,24 +2,41 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>A page that is a little longer in print</title>
+<title>A page that needs more room in print</title>
 <!-- Print can have scroll bars or line breaks that the screen does not have. Here
-     a script stands for them. -->
+     a script stands for them, and for an invisible box below the end (?hidden,
+     ?hidden-long for a page of two sheets).
+     ?column: a floating column that is longer than the boxes around it needs room
+     for the margin below it, or it goes to the next page as a whole. -->
 <style>
 body { margin: 0; font: 16px sans-serif; }
 section { height: 500px; margin: 10px 0; background: #eef; }
 footer { height: 60px; background: #333; color: #fff; }
+.pinned { position: fixed; right: 20px; top: 80px; padding: 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 9px #888; opacity: .9; }
+.hidden-long section { height: 5000px; }
+.column .frame { display: flex; justify-content: center; height: 300px; }
+.column .inner { width: 1000px; }
+.column main { float: right; width: 700px; margin-bottom: 40px; }
+.column aside { float: left; width: 250px; }
 </style>
 </head>
 <body>
 <header style="height: 60px">HEADER_TOP</header>
-<section>SECTION 0</section><section>SECTION 1</section><section>SECTION 2</section><section>SECTION 3</section><section>SECTION 4</section>
-<footer>FOOTER_END</footer>
+<div class="frame"><div class="inner">
+  <main>
+    <section>SECTION 0</section><section>SECTION 1</section><section>SECTION 2</section><section>SECTION 3</section><section>SECTION 4</section>
+    <footer>FOOTER_END</footer>
+  </main>
+  <aside>SIDE_COLUMN</aside>
+</div></div>
 <script>
-const section = document.querySelectorAll('section')[2], growth = Number(location.search.slice(1));
-section.insertAdjacentHTML('beforeend', `<style>.growing { padding-bottom: ${growth}px; }</style>`);
-addEventListener('beforeprint', () => section.classList.add('growing'));
-addEventListener('afterprint', () => section.classList.remove('growing'));
+const kind = location.search.slice(1), growing = document.querySelectorAll('section')[2];
+document.body.className = kind;
+document.body.insertAdjacentHTML('beforeend', `<style>.growing { padding-bottom: ${Number(kind) || 0}px; }</style>
+  ${kind === 'column' ? '' : '<div class="pinned">PINNED_BOX</div>'}<div class="extra" style="height: 100px; visibility: hidden" hidden></div>`);
+const toggle = printing => { growing.classList.toggle('growing', printing); document.querySelector('.extra').hidden = !(printing && kind.startsWith('hidden')); };
+addEventListener('beforeprint', () => toggle(true));
+addEventListener('afterprint', () => toggle(false));
 </script>
 </body>
 </html>

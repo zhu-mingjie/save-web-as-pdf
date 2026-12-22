@@ -28,6 +28,8 @@ export const PAGE_SCROLL_TIME_BUDGET_MS = 14_000;
 export const FEED_IDLE_SCROLL_STEPS = 5;
 // Blank space kept below the last painted content when a longer blank tail is cut.
 export const TRAILING_BLANK_KEPT_PX = 32;
+// What covers more of the page's height is a background and not where content ends.
+export const BACKGROUND_SHARE = 0.75;
 export const PDF_DB_NAME = "save-web-as-pdf";
 export const PDF_DB_VERSION = 1;
 export const PDF_STORE_NAME = "pdfs";

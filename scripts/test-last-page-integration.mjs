@@ -447,7 +447,7 @@ try {
     await navigate(client, `${origin}/metadata-fixture.html?height=${height}&private=secret#private`);
     const prepared=await evaluate(`prepareMetadataTest('${header}','${footer}')`);
     assert.equal(prepared.nodes,Number(header!=='none')+Number(footer!=='none'));
-    const printed=await client.send('Page.printToPDF',{printBackground:true,paperWidth:prepared.plan.paperWidth,paperHeight:prepared.plan.paperHeights.at(-1),scale:prepared.plan.scale,marginTop:0,marginBottom:0,marginLeft:0,marginRight:0,preferCSSPageSize:false});
+    const printed=await client.send('Page.printToPDF',{printBackground:true,paperWidth:prepared.plan.paperWidth,paperHeight:prepared.plan.paperHeight,scale:prepared.plan.scale,marginTop:0,marginBottom:0,marginLeft:0,marginRight:0,preferCSSPageSize:false});
     await navigate(client,`${origin}/harness.html`);
     const value=await evaluate(`runPdfTest(${JSON.stringify(printed.data)})`);
     const pages=value.after.pages;
@@ -474,7 +474,7 @@ try {
     await navigate(client,`${origin}/metadata-fixture.html?height=${test.height}`);
     if(test.long)await evaluate(`history.replaceState(null,'','/中文/العربية/'+ 'long-path-'.repeat(40)+'?secret=value#secret')`);
     const prepared=await evaluate("prepareMetadataTest('url-time','url-time')");
-    const printed=await client.send('Page.printToPDF',{printBackground:true,paperWidth:prepared.plan.paperWidth,paperHeight:prepared.plan.paperHeights.at(-1),scale:prepared.plan.scale,marginTop:0,marginBottom:0,marginLeft:0,marginRight:0,preferCSSPageSize:false});
+    const printed=await client.send('Page.printToPDF',{printBackground:true,paperWidth:prepared.plan.paperWidth,paperHeight:prepared.plan.paperHeight,scale:prepared.plan.scale,marginTop:0,marginBottom:0,marginLeft:0,marginRight:0,preferCSSPageSize:false});
     await navigate(client,`${origin}/harness.html`);
     const value=await evaluate(`runPdfTest(${JSON.stringify(printed.data)})`);
     if(!test.long)assert.equal(value.after.pages.length,test.pages,'metadata must use common safe pagination');

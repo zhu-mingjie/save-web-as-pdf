@@ -3,6 +3,8 @@
 // viewport, not to the document's length. The result is the DOM-known end of
 // the captured range; export compares it with the document height to decide
 // how much of the document the PDF has to cover.
+import { BACKGROUND_SHARE } from "../shared/constants";
+import type { PageMetrics } from "../shared/types";
 import { shadowRootOf } from "./page-roots";
 
 const REPLACED_ELEMENTS = new Set([
@@ -45,9 +47,20 @@ function textBottom(node: Text): number {
   return rect.width > 0 && rect.height > 0 ? rect.bottom : Number.NEGATIVE_INFINITY;
 }
 
-export function paintedContentBottom(): number {
-  if (!document.body) return 0;
+export interface ContentBounds {
+  bottom: number;
+  // The same without boxes nearly as tall as the page, which are backgrounds.
+  innerBottom: number;
+  // Floating boxes with a margin that reaches below the end of the page, and how
+  // much of it does not.
+  looseMargins: Array<[HTMLElement, number]>;
+}
+
+export function measureContent({ height }: PageMetrics): ContentBounds {
   let bottom = Number.NEGATIVE_INFINITY;
+  let innerBottom = Number.NEGATIVE_INFINITY;
+  const looseMargins: ContentBounds["looseMargins"] = [];
+  const pageEnd = height - window.scrollY;
 
   // clipBottom: viewport-relative bottom of the nearest clipping ancestor.
   const visit = (element: Element, clipBottom: number): void => {
@@ -57,12 +70,18 @@ export function paintedContentBottom(): number {
     const rect = element.getBoundingClientRect();
     const visible = style.visibility !== "hidden" && style.visibility !== "collapse";
     const clipped = (value: number) => Math.min(value, clipBottom);
+    if (style.float !== "none" && element instanceof HTMLElement && clipped(rect.bottom + (Number.parseFloat(style.marginBottom) || 0)) > pageEnd) {
+      looseMargins.push([element, Math.max(0, pageEnd - rect.bottom)]);
+    }
 
     // The root and body backgrounds paint the whole canvas, so their own boxes
     // say nothing about where content ends.
     const isRootBox = element === document.documentElement || element === document.body;
-    if (!isRootBox && visible && rect.width > 0 && rect.height > 0 && clipped(rect.bottom) > bottom) {
-      if (paintsOwnBox(element, style) || hasGeneratedContent(element)) bottom = clipped(rect.bottom);
+    if (!isRootBox && visible && rect.width > 0 && rect.height > 0 && clipped(rect.bottom) > innerBottom) {
+      if (paintsOwnBox(element, style) || hasGeneratedContent(element)) {
+        bottom = Math.max(bottom, clipped(rect.bottom));
+        if (rect.height <= height * BACKGROUND_SHARE) innerBottom = clipped(rect.bottom);
+      }
     }
     const clipsChildren = !isRootBox &&
       (style.overflowY !== "visible" || /\b(paint|strict|content)\b/.test(style.contain));
@@ -72,7 +91,7 @@ export function paintedContentBottom(): number {
     const shadow = shadowRootOf(element);
     for (const child of [...(shadow ? Array.from(shadow.childNodes) : []), ...Array.from(element.childNodes)]) {
       if (child.nodeType === Node.TEXT_NODE) {
-        if (visible) bottom = Math.max(bottom, Math.min(textBottom(child as Text), childClip));
+        if (visible) innerBottom = Math.max(innerBottom, Math.min(textBottom(child as Text), childClip));
       } else if (child.nodeType === Node.ELEMENT_NODE && (child as Element).tagName.toUpperCase() !== "HEAD") {
         visit(child as Element, childClip);
       }
@@ -80,5 +99,6 @@ export function paintedContentBottom(): number {
   };
 
   visit(document.documentElement, Number.POSITIVE_INFINITY);
-  return Number.isFinite(bottom) ? Math.max(0, bottom + window.scrollY) : 0;
+  const inDocument = (value: number) => (Number.isFinite(value) ? Math.max(0, value + window.scrollY) : 0);
+  return { bottom: inDocument(Math.max(bottom, innerBottom)), innerBottom: inDocument(innerBottom), looseMargins };
 }
