@@ -107,10 +107,11 @@ const harnessBuild = await build({
       GlobalWorkerOptions.workerSrc = chrome.runtime.getURL("vendor/pdf.worker.min.js");
       import { optimizeLastPageHeight } from "./src/preview/last-page-optimizer.ts";
       import { addDecorations } from "./src/page/decorations.ts";
+      import { ChangeList } from "./src/page/page-state.ts";
       import { createPrintPlan } from "./src/background/pdf-generator.ts";
       globalThis.prepareMetadataTest = async (header, footer) => {
         const font = new Uint8Array(await (await fetch('/fonts/NotoSans-Regular.ttf')).arrayBuffer());
-        const state = { nodes: [], fonts: [] };
+        const state = { styleChanges: new ChangeList(), nodes: [], fonts: [] };
         await addDecorations(state, { header, footer, timestamp: '2026-10-09 12:34:56 UTC+05:45', fontBase64: encode(font) }, new AbortController().signal);
         await document.fonts.ready;
         const metrics = { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight };
