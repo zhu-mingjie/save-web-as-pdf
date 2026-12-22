@@ -35,6 +35,12 @@ assert.equal(createPdfFilename("%E4%B8%AD%E6%96%87%E6%A0%87%E9%A2%98"), "中文�
 assert.equal(createPdfFilename("ä¸­æ–‡æ ‡é¢˜"), "中文标题.pdf");
 assert.equal(createPdfFilename("FranÃ§ais – actualités"), "Français – actualités.pdf");
 assert.equal(createPdfFilename("Märchen und Café"), "Märchen und Café.pdf");
+for (const title of ["“CAFÉ”", "«CAFÉ»", "NESTLÉ® Annual report", "L’INTÉGRALITÉ… du dossier", "”MALMÖ”", "„MENÜ“", "PRÉFACE—CITÉ—FIN", "می‌خواهم", "👩‍💻 Dev diary"]) {
+  assert.equal(createPdfFilename(title), `${title}.pdf`);
+}
+assert.equal(createPdfFilename("donâ€™t"), "don’t.pdf");
+assert.equal(createPdfFilename("CAFÃ‰"), "CAFÉ.pdf");
+assert.equal(createPdfFilename("ÐŸÑ€Ð¸Ð²ÐµÑ‚"), "Привет.pdf");
 assert.equal(normalizePageTitle("\ufeff  标题\u200b  测试  "), "标题 测试");
 assert.equal(createPdfDownloadFilename("中文标题.pdf"), "中文标题.pdf");
 assert.equal(createPdfDownloadFilename("Manual name"), "Manual name.pdf");

@@ -3,7 +3,10 @@ import type { SourcePageMetadata } from "./types";
 const PDF_EXTENSION = ".pdf";
 const MAX_FILENAME_UTF8_BYTES = 180;
 const WINDOWS_RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
-const INVISIBLE_FORMATTING = /[\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
+// Zero-width joiners stay: Persian and Indic spelling and emoji depend on them.
+const INVISIBLE_FORMATTING = /[\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
+// Characters that also follow a capital letter in correct titles: “CAFÉ”, NESTLÉ®.
+const CLOSING_PUNCTUATION = /^[“”‘’«»…–—™®°]+$/;
 const WINDOWS_1252_BYTES = new Map<string, number>([
   ["€", 0x80], ["‚", 0x82], ["ƒ", 0x83], ["„", 0x84], ["…", 0x85], ["†", 0x86],
   ["‡", 0x87], ["ˆ", 0x88], ["‰", 0x89], ["Š", 0x8a], ["‹", 0x8b], ["Œ", 0x8c],
@@ -25,7 +28,9 @@ function decodePercentEncodedTitle(value: string): string {
 function decodeUtf8Mojibake(value: string): string {
   const characters = [...value];
   let decoded = "";
-  let repaired = false;
+  let certain = false;
+  let sequences = 0;
+  let untouched = 0;
   const asByte = (character: string): number | undefined => {
     const codePoint = character.codePointAt(0)!;
     return codePoint <= 0xff ? codePoint : WINDOWS_1252_BYTES.get(character);
@@ -45,17 +50,22 @@ function decodeUtf8Mojibake(value: string): string {
       if (sequence.every((byte, offset) => byte !== undefined && (offset === 0 || (byte >= 0x80 && byte <= 0xbf)))) {
         try {
           decoded += new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(sequence as number[]));
+          const tail = characters.slice(index + 1, index + length).join("");
+          certain ||= !CLOSING_PUNCTUATION.test(tail);
+          sequences += 1;
           index += length - 1;
-          repaired = true;
           continue;
         } catch {
           // Preserve the original characters when this byte sequence is not valid UTF-8.
         }
       }
     }
+    if (characters[index]! > "\u007f") untouched += 1;
     decoded += characters[index]!;
   }
-  return repaired ? decoded : value;
+  // A capital letter before closing punctuation can look like one garbled
+  // character; only repair it when the rest of the title is garbled too.
+  return certain || (sequences > 1 && untouched === 0) ? decoded : value;
 }
 
 export function normalizePageTitle(pageTitle: string | undefined): string {
