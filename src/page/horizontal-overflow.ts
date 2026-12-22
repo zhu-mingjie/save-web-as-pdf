@@ -3,19 +3,51 @@ import { pageMetrics } from "../shared/page-metrics";
 import { peekPageState } from "./page-state";
 import type { PagePreparationState } from "./page-state";
 import { applyTemporaryStyle } from "./preparation-support";
+import { viewportTakesBodyOverflow } from "./scroller";
 
 // When anything in the printed layout reaches past the paper width (content
 // that the screen layout clips or keeps narrower), Chrome lays the whole page
 // out up to 1.5 times wider and scales it down, leaving the lower part of the
-// sheet blank. A page that fits the viewport on screen gets its horizontal
-// overflow clipped at the root and body, which changes nothing on screen.
-// Both are needed: overflow set on the body alone moves to the viewport.
+// sheet blank. A page that fits the viewport on screen, or hides what lies
+// beside it, gets its horizontal overflow clipped at the root and body, which
+// changes nothing on screen. Both are needed: overflow set on the body alone
+// moves to the viewport.
 export function clipPrintOnlyHorizontalOverflow(state: PagePreparationState): boolean {
-  const body = document.body;
-  if (!body || pageMetrics().width > document.documentElement.clientWidth + 2) return false;
-  applyTemporaryStyle(state, document.documentElement, "overflow-x", "clip");
+  const { body, documentElement: root } = document;
+  if (!body) return false;
+  const fromBody = viewportTakesBodyOverflow();
+  const hidden = /^(?:hidden|clip)$/.test(getComputedStyle(fromBody ? body : root).overflowX);
+  if (pageMetrics().width > root.clientWidth + 2 && (!hidden || layoutIsWider(root.clientWidth))) return false;
+  // With a value of its own on the root, the body's overflow stays on the body:
+  // one that is as high as the window would cut off everything below.
+  if (fromBody) applyTemporaryStyle(state, body, "overflow-y", "visible");
+  applyTemporaryStyle(state, root, "overflow-x", "clip");
   applyTemporaryStyle(state, body, "overflow-x", "clip");
+  if (pageMetrics().width > root.clientWidth + 2) hideBesidePage(state, root.clientWidth);
   return true;
+}
+
+// Whether the page's layout as a whole needs more width than the window has, as
+// a desktop page does in half a window. Nothing of it may be cut off, even if
+// the page does not let the window scroll sideways.
+function layoutIsWider(width: number): boolean {
+  const height = 0.75 * pageMetrics().height;
+  return Array.from(document.body.querySelectorAll("*")).some((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.height >= height && rect.left < width && rect.right > width + 2 &&
+      !/^(?:absolute|fixed)$/.test(getComputedStyle(element).position);
+  });
+}
+
+// Boxes positioned beside the page, such as a closed side menu, are not inside
+// the body for clipping. They are out of reach on screen as well.
+function hideBesidePage(state: PagePreparationState, pageWidth: number): void {
+  const beside = (element: Element) => element.getBoundingClientRect().left + window.scrollX >= pageWidth - 0.5;
+  const empty = (element: Element) => element.getBoundingClientRect().width === 0;
+  const boxes = Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) =>
+    element instanceof HTMLElement && !empty(element) && beside(element) && getComputedStyle(element).position === "absolute" &&
+    Array.from(element.querySelectorAll("*")).every((child) => empty(child) || beside(child)));
+  for (const element of boxes) applyTemporaryStyle(state, element, "display", "none");
 }
 
 // Chrome 159 counts content that a box clips horizontally (carousel rows

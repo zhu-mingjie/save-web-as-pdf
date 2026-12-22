@@ -5,8 +5,10 @@ import type { PageMetrics } from "./types";
 export function pageMetrics(): PageMetrics {
   const body = document.body;
   const root = document.documentElement;
+  // A body that clips reports the width of what it hides.
+  const clips = !!body && getComputedStyle(body).overflowX === "clip";
   return {
-    width: Math.max(root.scrollWidth, root.offsetWidth, root.clientWidth, body?.scrollWidth ?? 0, body?.offsetWidth ?? 0),
+    width: Math.max(root.scrollWidth, root.offsetWidth, root.clientWidth, clips ? 0 : body?.scrollWidth ?? 0, body?.offsetWidth ?? 0),
     height: Math.max(root.scrollHeight, root.offsetHeight, root.clientHeight, body?.scrollHeight ?? 0, body?.offsetHeight ?? 0)
   };
 }

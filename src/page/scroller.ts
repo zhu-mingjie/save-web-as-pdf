@@ -33,16 +33,23 @@ const MIN_VIEWPORT_SHARE = 0.3;
 const parentOf = (element: Element): Element | null =>
   element.assignedSlot ?? element.parentElement ?? (element.getRootNode() as ShadowRoot).host ?? null;
 
+// Overflow set on the body applies to the window unless the root sets its own.
+export function viewportTakesBodyOverflow(): boolean {
+  const { overflowX, overflowY } = getComputedStyle(document.documentElement);
+  return overflowX === "visible" && overflowY === "visible";
+}
+
 // The pane that holds the page's main content, when the page scrolls there and
-// not (or hardly) in the window.
+// not (or hardly) in the window. It can be the body itself.
 export function findMainPane(): HTMLElement | null {
   const viewport = { width: window.innerWidth, height: window.innerHeight };
-  const pageHidden = Math.max(0, pageMetrics().height - viewport.height);
+  const windowPane = viewportTakesBodyOverflow() ? document.body : null;
+  const pageHidden = Math.max(0, (document.scrollingElement ?? document.documentElement).scrollHeight - viewport.height);
   let best: HTMLElement | null = null;
   let bestArea = viewport.width * viewport.height * MIN_VIEWPORT_SHARE;
   for (const root of pageRoots()) {
     for (const element of root.querySelectorAll<HTMLElement>("*")) {
-      if (element.clientHeight < viewport.height / 2 || element === document.body || element === document.documentElement) continue;
+      if (element.clientHeight < viewport.height / 2 || element === windowPane || element === document.documentElement) continue;
       if (element.scrollHeight - element.clientHeight <= Math.max(MIN_HIDDEN_PX, pageHidden * 2)) continue;
       if (!(element instanceof HTMLElement) || element instanceof HTMLTextAreaElement) continue;
       const rect = element.getBoundingClientRect();
@@ -80,7 +87,8 @@ export function expandPane(state: PagePreparationState, pane: HTMLElement): bool
     const height = Number.parseFloat(style.height) || rect.height;
     set(element, {
       height: "auto", "max-height": "none", "min-height": `${element === document.documentElement ? 0 : Math.floor(height + stretched)}px`,
-      "overflow-y": "visible", "overflow-x": element === pane ? "clip" : "visible", contain: "none", "content-visibility": "visible"
+      "overflow-y": "visible", "overflow-x": element === pane || /^(?:hidden|clip)$/.test(style.overflowX) ? "clip" : "visible",
+      contain: "none", "content-visibility": "visible"
     });
     // In a column, flexing would squeeze the content back into its old height;
     // in a row it only sets the width.
@@ -111,7 +119,7 @@ function flexibleRow(rows: string, offset: number): string {
 
 function pick(style: CSSStyleDeclaration) {
   return {
-    display: style.display, position: style.position, height: style.height,
+    display: style.display, position: style.position, height: style.height, overflowX: style.overflowX,
     flexDirection: style.flexDirection, gridTemplateRows: style.gridTemplateRows
   };
 }

@@ -380,6 +380,17 @@ try {
     assert.equal(await evaluate("document.querySelector('.pane').scrollTop"), 500, 'pane: scroll position restored');
     console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
   }
+  for (const query of ['?window', '?body', '?beside', '?desktop']) {
+    const file = `full-height-body.html${query}`;
+    const { pdf, diagnostics } = await run(file);
+    const items = feedItems(pdf.text), { prepared, viewport } = diagnostics;
+    assert.deepEqual([items.count, items.missing.length], [20, 0], `${file}: everything below the first screen`);
+    assert.ok(pdf.text.includes('RIGHT_EDGE') && pdf.text.includes('FOOTER_END'), `${file}: whole page`);
+    // What sticks out of the page does not widen it; a wider layout does.
+    if (query === '?desktop') assert.equal(prepared.width, 1700, `${file}: nothing may be cut off`);
+    else assert.ok(prepared.width <= viewport.width && !pdf.text.includes('MENU'), `${file}: page is ${prepared.width} px wide`);
+    console.log(file, 'OK', { width: prepared.width, pdf: Math.round(pdf.total) });
+  }
   // The window's height decides which rows a list renders at each scroll step.
   for (const [height, query, count] of [[560, '', 60], [757, '', 60], [900, '', 60], [757, '?large', 24]]) {
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height, deviceScaleFactor: 1, mobile: false });
