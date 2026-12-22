@@ -72,15 +72,21 @@ export async function preScroll(
     // long article.
     if (isFeed()) feedStart ??= appending ? { position, at: now } : { position: startPosition, at: startedAt };
     if (now - startedAt >= PAGE_SCROLL_TIME_BUDGET_MS || (feedStart && (now - feedStart.at >= FEED_SCROLL_TIME_BUDGET_MS ||
-        position - feedStart.position >= scroller.view() * FEED_MAX_CAPTURE_VIEWPORTS))) {
+        position - feedStart.position >= window.innerHeight * FEED_MAX_CAPTURE_VIEWPORTS))) {
       return { stopReason: "capture-limit", observedGrowth, scrollSteps: iteration };
     }
     const height = scroller.extent();
     if (height > MAX_PAGE_HEIGHT_PX) return { stopReason: "height-limit", observedGrowth, scrollSteps: iteration };
 
     const targetBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(height, boundary());
-    position = Math.min(position + Math.max(480, scroller.view() * 0.85), targetBottom);
-    scroller.to(position);
+    // Never further than one view: lists that drop items may render no more than
+    // what is in it.
+    const step = scroller.view() * 0.85;
+    const next = Math.min(position + step, targetBottom);
+    scroller.to(next);
+    // Scrolling stops where the page ends for now. What this step adds below
+    // that end still has to be scrolled to.
+    position = Math.min(next, Math.max(0, height - scroller.view()));
     // One frame is enough to trigger lazy loading; wait longer only while the
     // page reacts to scrolling.
     if (quietSteps < QUIET_STEPS) await sleep(80, signal);
@@ -94,9 +100,11 @@ export async function preScroll(
     if (grew && !appending && recorder?.appendedBelow(lastHeight - 3 * scroller.view(), scroller)) {
       appending = true;
       appendingBoundary = Math.min(MAX_PAGE_HEIGHT_PX, lastHeight + Math.max(
-        scroller.view() * MAX_CAPTURE_GROWTH_VIEWPORTS, lastHeight * MAX_CAPTURE_GROWTH_RATIO));
+        window.innerHeight * MAX_CAPTURE_GROWTH_VIEWPORTS, lastHeight * MAX_CAPTURE_GROWTH_RATIO));
     }
-    if (appending && nextHeight - lastHeight >= scroller.view()) loadsMore = true;
+    // Measuring replaces the guessed heights of what this step brought into view;
+    // more growth than that means further items.
+    if (appending && nextHeight - lastHeight >= step + window.innerHeight) loadsMore = true;
     lastHeight = nextHeight;
     if (recorder) {
       idleSteps = recorder.sample() > 0 ? 0 : idleSteps + 1;

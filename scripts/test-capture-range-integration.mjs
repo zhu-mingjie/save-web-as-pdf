@@ -380,14 +380,18 @@ try {
     assert.equal(await evaluate("document.querySelector('.pane').scrollTop"), 500, 'pane: scroll position restored');
     console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
   }
-  {
-    const { pdf, diagnostics } = await run('pane-virtual-list.html');
+  // The window's height decides which rows a list renders at each scroll step.
+  for (const [height, query, count] of [[560, '', 60], [757, '', 60], [900, '', 60], [757, '?large', 24]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height, deviceScaleFactor: 1, mobile: false });
+    const file = `pane-virtual-list.html${query}`, label = `${file} at ${height} px`;
+    const { pdf, diagnostics } = await run(file);
     const items = feedItems(pdf.text);
-    assert.equal(diagnostics.stopReason, 'target-bottom', 'a list that only measures its rows has an end');
-    assert.deepEqual([items.count, items.duplicates, items.missing.length], [60, 0, 0], 'pane list: every row exactly once');
-    assert.ok(pdf.items.find(item => item.text === 'FOOTER_END').baseline > pdf.items.find(item => item.text === 'ITEM 59').baseline, 'pane list: the bar stays below');
-    console.log('pane-virtual-list.html OK', { items: items.count, pdf: Math.round(pdf.total) });
+    assert.equal(diagnostics.stopReason, 'target-bottom', `${label}: a list that only measures its rows has an end`);
+    assert.deepEqual([items.count, items.duplicates, items.missing.length], [count, 0, 0], `${label}: every row exactly once`);
+    assert.ok(pdf.items.find(item => item.text === 'FOOTER_END').baseline > pdf.items.find(item => item.text === `ITEM ${count - 1}`).baseline, `${label}: the bar stays below`);
+    console.log(`${label} OK`, { items: items.count, pdf: Math.round(pdf.total) });
   }
+  await send('Emulation.clearDeviceMetricsOverride');
   {
     const { pdf, diagnostics } = await run('feed-media.html');
     const items = pdf.items.filter(item => item.text.startsWith('ITEM'));

@@ -18,11 +18,13 @@
 <script>
   // A finite virtualized list in a pane. It guesses 50 px for rows it has not
   // measured yet, so its height grows a little at every scroll step; that does
-  // not make it a feed without an end.
-  const COUNT = 60, GUESS = 50, height = (i) => 120 + (i * 53) % 160;
+  // not make it a feed without an end. With ?large it has rows nearly as tall
+  // as the pane and renders only the one or two in view.
+  const large = location.search === '?large', COUNT = large ? 24 : 60, GUESS = 50, AHEAD = large ? 0 : 200;
+  const height = (i) => large ? 450 + (i * 53) % 200 : 120 + (i * 53) % 160;
   const pane = document.querySelector('.pane'), rows = document.querySelector('.rows'), live = new Map(), tops = [0];
   const render = () => {
-    const from = pane.scrollTop - 200, to = pane.scrollTop + pane.clientHeight + 200;
+    const from = pane.scrollTop - AHEAD, to = pane.scrollTop + pane.clientHeight + AHEAD;
     while (tops.length <= COUNT && tops.at(-1) < to) tops.push(tops.at(-1) + height(tops.length - 1));
     rows.style.height = `${tops.at(-1) + (COUNT + 1 - tops.length) * GUESS}px`;
     for (const [i, row] of live) if (tops[i + 1] < from || tops[i] > to) { row.remove(); live.delete(i); }

@@ -80,9 +80,16 @@ function cloneItem(element: Element): HTMLElement {
 }
 
 function isListContainer(element: Element): boolean {
-  if (element.childElementCount < MIN_CONTAINER_ITEMS) return false;
-  if (!(element instanceof HTMLElement) || element.closest("[data-swp-extension-root]")) return false;
-  return true;
+  if (element.childElementCount < 2 || !(element instanceof HTMLElement) || element.closest("[data-swp-extension-root]")) return false;
+  return element.childElementCount >= MIN_CONTAINER_ITEMS || showsOnlyPart(element);
+}
+
+// Two items in a box much taller than them: a list of large items that renders
+// no more than what is in view.
+function showsOnlyPart(list: HTMLElement): boolean {
+  const { height } = list.getBoundingClientRect();
+  if (list.childElementCount !== 2 || height < 2 * window.innerHeight) return false;
+  return Array.from(list.children).reduce((sum, item) => sum + item.getBoundingClientRect().height, 0) < height / 2;
 }
 
 export class FeedRecorder {
@@ -177,7 +184,10 @@ export class FeedRecorder {
         candidates.delete(container);
         continue;
       }
-      if (container.childElementCount < MIN_CONTAINER_ITEMS) continue;
+      // A list once found may show fewer items at another scroll position.
+      let record = this.records.get(container);
+      const minimum = record || showsOnlyPart(container) ? 1 : MIN_CONTAINER_ITEMS;
+      if (container.childElementCount < minimum) continue;
       const containerRect = container.getBoundingClientRect();
       if (containerRect.width < MIN_ITEM_WIDTH_PX) continue;
       // A list entirely outside the sampled band has no item to record.
@@ -188,9 +198,8 @@ export class FeedRecorder {
         const rect = child.getBoundingClientRect();
         if (rect.height >= MIN_ITEM_HEIGHT_PX && rect.width >= MIN_ITEM_WIDTH_PX && rect.height <= maxItemHeight) children.push({ child, rect });
       }
-      if (children.length < MIN_CONTAINER_ITEMS) continue;
+      if (children.length < minimum) continue;
 
-      let record = this.records.get(container);
       for (const { child, rect } of children) {
         if (rect.bottom < viewportTop || rect.top > viewportBottom) continue;
         if (!record) {
