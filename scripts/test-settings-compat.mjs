@@ -59,6 +59,8 @@ assert.deepEqual(values,[1]);
 ReadableStream.prototype[Symbol.asyncIterator]=nativeIterator;
 const generator=await load('export {generatePdf} from "./src/background/pdf-generator.ts";');
 let printNumber=0, lastPdf, detached=0;
+// Whether the printed layout fits a sheet of this height in CSS pixels.
+let fits=()=>true;
 let currentDom={width:960,height:1200};
 let zoom=1;const overrides=[];
 chrome.tabs={getZoom:async()=>zoom};
@@ -67,16 +69,21 @@ chrome.debugger={onDetach:{addListener(){},removeListener(){}},attach:async()=>{
   if(method==='Emulation.setDeviceMetricsOverride')overrides.push(params);
   if(method==='Page.getLayoutMetrics')return {cssContentSize:{width:960,height:1200}};
   if(method==='Page.printToPDF'){
-    printNumber++;const pageCount=printNumber<=3?2:1;
+    printNumber++;const pageCount=params.pageRanges||fits(params.paperHeight*96)?1:2;
     lastPdf=btoa('%PDF-1.7\n'+Array.from({length:pageCount},()=>'/Type /Page\n').join('')+'%%EOF');
     return {stream:'test'};
   }
   if(method==='IO.read')return {data:lastPdf,base64Encoded:true,eof:true};
   return {};
 }};
+// A print that is a little longer than the page gets a longer sheet.
+fits=height=>height>=1215;
+const longer=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{}}});
+assert.equal(printNumber,4);assert.equal(longer.diagnostics.clipped,false);assert.equal(longer.optimizeLastPage,false);
+// One that grows with the sheet is cut off at the end of the captured range.
+fits=()=>false;detached=0;
 const generated=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{}}});
-// Three single-page attempts overflow; the fourth exports the captured range (page 1).
-assert.equal(printNumber,4);assert.equal(generated.optimizeLastPage,false);
+assert.equal(generated.optimizeLastPage,false);
 assert.equal(generated.diagnostics.clipped,true);assert.equal(generated.diagnostics.attempts.at(-1).pageRanges,'1');assert.equal(detached,1);
 currentDom={width:960,height:1600};
 const beforeRejectedPrint=printNumber;
@@ -85,7 +92,7 @@ assert.equal(printNumber,beforeRejectedPrint,'changed DOM must be rejected befor
 assert.equal(detached,2,'layout rejection must detach');
 currentDom={width:960,height:1200};
 // Chrome sizes the viewport in unzoomed pixels, the page measures zoomed ones.
-zoom=1.5;printNumber=0;
+zoom=1.5;printNumber=0;fits=()=>printNumber>1;
 const zoomed=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{},viewport:{width:960,height:800}}},{pinViewportSizes:async()=>1});
 assert.equal(zoomed.diagnostics.pinnedViewportSizes,1);
 assert.deepEqual(overrides.map(({width,height})=>[width,height]),[[1440,2100]]);

@@ -43,6 +43,11 @@ export interface PrintPlan {
 const MIN_PRINT_SCALE = 0.1;
 const PAPER_WIDTH_PADDING_INCHES = 0.01;
 const MAX_ROUNDING_PADDING_INCHES = 0.1;
+// The printed layout can be longer than the one on screen: a box gets a scroll
+// bar, a line breaks elsewhere. The paper follows so far before the rest is cut
+// off, and beyond a line or two only for text and images.
+const LONGER_PAPER_PX = [20, 40, 80, 160, 320];
+const LINE_OR_TWO_PX = 40;
 
 interface PrintSizing {
   scale: number;
@@ -406,6 +411,20 @@ export async function generatePdf(
       return true;
     };
 
+    // Chrome moves a whole line to the next page even if only a part of it does
+    // not fit, so a few pixels can cost the end of the page.
+    const printLonger = async () => {
+      if (plan.mode !== "single-page") return undefined;
+      for (const extra of LONGER_PAPER_PX) {
+        const paperHeight = plan.paperHeights[0]! + (extra * plan.scale) / PDF_DPI;
+        if (paperHeight > MAX_PAPER_INCHES) return undefined;
+        const { pdf, pageCount } = await print(paperHeight);
+        if (pageCount === 1) return { pdf, pageCount, paperHeight };
+        if (extra === LINE_OR_TWO_PX && !await pdfFirstPageHasMarks((await print(paperHeight, "2-")).pdf)) return undefined;
+      }
+      return undefined;
+    };
+
     if (!shortened) {
       let first = true;
       for (const paperHeight of plan.paperHeights) {
@@ -416,10 +435,12 @@ export async function generatePdf(
         first = false;
         if (isAcceptablePageCount(plan, pageCount)) return await done(pdf, pageCount, false, paperHeight);
       }
+      const longer = await printLonger();
+      if (longer) return await done(longer.pdf, longer.pageCount, false, longer.paperHeight);
     }
     // Single page: the whole captured range is on the first page. Whatever the
-    // printed layout adds below it (print-only growth, or the blank tail left
-    // out of the range) is not exported.
+    // printed layout adds below it (growth with the height of the paper, or the
+    // blank tail left out of the range) is not exported.
     if (plan.mode === "single-page") {
       const { pdf, pageCount } = await print(plan.paperHeights[0]!, "1");
       if (pageCount === 1) return await done(pdf, pageCount, true, plan.paperHeights[0]!, "1");

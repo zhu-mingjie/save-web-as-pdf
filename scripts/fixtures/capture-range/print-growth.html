@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>A page that is a little longer in print</title>
+<!-- Print can have scroll bars or line breaks that the screen does not have. Here
+     a script stands for them. -->
+<style>
+body { margin: 0; font: 16px sans-serif; }
+section { height: 500px; margin: 10px 0; background: #eef; }
+footer { height: 60px; background: #333; color: #fff; }
+</style>
+</head>
+<body>
+<header style="height: 60px">HEADER_TOP</header>
+<section>SECTION 0</section><section>SECTION 1</section><section>SECTION 2</section><section>SECTION 3</section><section>SECTION 4</section>
+<footer>FOOTER_END</footer>
+<script>
+const section = document.querySelectorAll('section')[2], growth = Number(location.search.slice(1));
+section.insertAdjacentHTML('beforeend', `<style>.growing { padding-bottom: ${growth}px; }</style>`);
+addEventListener('beforeprint', () => section.classList.add('growing'));
+addEventListener('afterprint', () => section.classList.remove('growing'));
+</script>
+</body>
+</html>

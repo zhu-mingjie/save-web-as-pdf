@@ -331,6 +331,16 @@ try {
     console.log('viewport-units.html OK', { markers: found.length, pdf: Math.round(pdf.total) });
   }
   {
+  for (const growth of [15, 24, 130]) {
+    // The sheet has to get longer instead of ending before the footer.
+    await open(`print-growth.html?${growth}`);
+    const result = await evaluate('testCapture()'), pdf = await readPdf(result.base64), blank = pdf.total - result.prepared.exportHeight - growth;
+    assert.ok(result.restored);
+    assert.equal(pdf.pages.length, 1);
+    assert.ok(pdf.text.includes('SECTION 4') && pdf.text.includes('FOOTER_END'), `print growth: end of the page ${growth}px longer in print`);
+    assert.ok(blank >= 0 && blank <= growth, `print growth: ${blank}px of blank paper after ${growth}px`);
+    console.log(`print-growth.html?${growth} OK`, { prints: result.diagnostics.attempts.length, blank: Math.round(blank) });
+  }
     // The planned scale of a very wide page is no sign of Chrome shrinking it.
     const { pdf, result } = await run('wide.html', 0.8);
     assert.equal(result.diagnostics.attempts.length, 1);
