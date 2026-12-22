@@ -14,6 +14,7 @@ import { paintedContentBottom } from "./content-bounds";
 import { FeedRecorder } from "./feed-capture";
 import { createCapturePlan } from "./capture-plan";
 import { preScroll } from "./page-scroll";
+import { resumeAnimations, RevealRecorder, settleAnimations } from "./reveal";
 import { clipPrintOnlyHorizontalOverflow, forgetHorizontalOverflow } from "./horizontal-overflow";
 import { forgetViewportSizes, freezeViewportDependentSizing, snapshotViewportSizes } from "./viewport-units";
 import {
@@ -43,7 +44,6 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       print-color-adjust: exact !important;
     }
     *, *::before, *::after {
-      animation-play-state: paused !important;
       transition-property: none !important;
       caret-color: transparent !important;
     }
@@ -62,9 +62,12 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const plan = createCapturePlan(state);
     eagerLoadImages(state, plan.resourceRoots);
     const recorder = plan.mode === "full-page" ? new FeedRecorder() : null;
+    settleAnimations();
+    const reveals = plan.mode === "full-page" ? new RevealRecorder() : null;
     let scroll;
     try {
-      scroll = await preScroll(signal, plan, startedAt, recorder);
+      scroll = await preScroll(signal, plan, startedAt, recorder, reveals);
+      await reveals?.settle(signal);
     } finally {
       recorder?.dispose();
     }
@@ -88,6 +91,8 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const horizontalOverflowClipped = clipPrintOnlyHorizontalOverflow(state);
     window.scrollTo({ top: scrollY, left: scrollX, behavior: "instant" });
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    settleAnimations();
+    const revealed = reveals?.apply(state) ?? 0;
     throwIfPreparationTimedOut(startedAt);
     const stabilityTimeout = Math.min(LAYOUT_STABILITY_TIMEOUT_MS, remainingPreparationTime(startedAt));
     const stability = await waitForStableLayout(signal, stabilityTimeout);
@@ -122,6 +127,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       hiddenBranches: plan.hiddenBranches,
       resourceWaitTimedOut,
       horizontalOverflowClipped,
+      revealed,
       scrollSteps: scroll.scrollSteps,
       contentBottom,
       exportHeight,
@@ -149,6 +155,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
 export async function cleanupPage(): Promise<void> {
   forgetViewportSizes();
   forgetHorizontalOverflow();
+  resumeAnimations();
   const state = takePageState();
   if (!state) return;
   for (const node of state.nodes) node.remove();

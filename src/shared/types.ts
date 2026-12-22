@@ -59,6 +59,8 @@ export interface PreparationDiagnostics {
   resourceWaitTimedOut: boolean;
   scrollSteps?: number;
   horizontalOverflowClipped?: boolean;
+  // Elements kept visible that the page hides again when scrolled back.
+  revealed?: number;
   contentBottom?: number;
   exportHeight?: number;
   feed?: FeedDiagnostics;

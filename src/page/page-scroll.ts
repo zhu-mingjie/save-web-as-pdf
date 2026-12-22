@@ -14,6 +14,7 @@ import { pageMetrics } from "../shared/page-metrics";
 import type { PreparationStopReason } from "../shared/types";
 import type { CapturePlan } from "./capture-plan";
 import type { FeedRecorder } from "./feed-capture";
+import { settleAnimations, type RevealRecorder } from "./reveal";
 import { elementDocumentBottom, nextFrame, sleep, throwIfCanceled } from "./preparation-support";
 
 const QUIET_STEPS = 4;
@@ -28,7 +29,8 @@ export async function preScroll(
   signal: AbortSignal,
   plan: CapturePlan,
   startedAt: number,
-  recorder: FeedRecorder | null
+  recorder: FeedRecorder | null,
+  reveals: RevealRecorder | null = null
 ): Promise<ScrollResult> {
   throwIfCanceled(signal);
   const initial = pageMetrics();
@@ -81,7 +83,9 @@ export async function preScroll(
     const nextHeight = pageMetrics().height;
     const grew = nextHeight > lastHeight + LAYOUT_STABILITY_TOLERANCE_PX;
     if (grew) observedGrowth += 1;
-    quietSteps = recorder && !grew && !recorder.takeActivity() ? quietSteps + 1 : 0;
+    settleAnimations();
+    const changing = reveals?.sample() ?? false;
+    quietSteps = recorder && !grew && !changing && !recorder.takeActivity() ? quietSteps + 1 : 0;
     if (grew && !appending && recorder?.appendedBelow(lastHeight - 3 * window.innerHeight)) {
       appending = true;
       boundary = Math.min(MAX_PAGE_HEIGHT_PX, lastHeight + Math.max(
