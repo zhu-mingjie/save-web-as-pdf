@@ -3,7 +3,7 @@
 import { pageMetrics } from "../shared/page-metrics";
 import { pageRoots, shadowRootOf } from "./page-roots";
 import type { PagePreparationState } from "./page-state";
-import { applyTemporaryStyle } from "./preparation-support";
+import { applyTemporaryStyle, hideTemporarily } from "./preparation-support";
 
 export interface Scroller {
   extent(): number;
@@ -194,6 +194,30 @@ export function releaseBottomBars(state: PagePreparationState): void {
     });
   });
   for (const bar of covering) applyTemporaryStyle(state, bar, "bottom", "auto");
+}
+
+// Hides what is fixed to the window but parked outside it, such as closed
+// drawers and buttons that slide in later. Below the edge of the first sheet
+// they would come out at the top of the next one.
+export function hideParkedBoxes(state: PagePreparationState): void {
+  const isOutside = ({ left, right, top, bottom }: DOMRect) =>
+    right <= 0 || left >= window.innerWidth || bottom <= 0 || top >= window.innerHeight;
+  const parked = pageRoots().flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("*"))).filter((element) => {
+    if (!(element instanceof HTMLElement) || getComputedStyle(element).position !== "fixed" || !hangsOnWindow(element)) return false;
+    const boxes = [element, ...element.querySelectorAll("*")].map((part) => part.getBoundingClientRect()).filter(({ width, height }) => width > 0 && height > 0);
+    return boxes.length > 0 && boxes.every(isOutside);
+  });
+  for (const box of parked) hideTemporarily(state, box);
+}
+
+// Some boxes hold the fixed elements inside them, which then scroll along.
+function hangsOnWindow(element: Element): boolean {
+  for (let node = parentOf(element); node; node = parentOf(node)) {
+    const { transform, translate, rotate, scale, perspective, filter, backdropFilter, contain, willChange, contentVisibility } = getComputedStyle(node);
+    if ([transform, translate, rotate, scale, perspective, filter, backdropFilter].some((value) => value !== "none") || contentVisibility !== "visible" ||
+        /paint|layout|strict|content/.test(contain) || /transform|translate|rotate|scale|perspective|filter/.test(willChange)) return false;
+  }
+  return true;
 }
 
 // Whether an element sticks to the window and not to a box that scrolls itself.

@@ -244,6 +244,9 @@ try {
     assert.equal(diagnostics.exportHeight, diagnostics.prepared.height, 'fixed overlays: whole page kept');
     assert.ok(pdf.text.includes('FOOTER_END'));
     assert.equal(result.diagnostics.clipped, false);
+    // Parked outside the window: nothing to print, neither here nor on a next page.
+    assert.equal(result.diagnostics.attempts.length, 1);
+    assert.ok(!pdf.text.includes('CLOSED') && pdf.text.includes('FIXED IN A BOX'), 'fixed overlays: only what is outside the window is left out');
     console.log('fixed-overlays.html OK', { pdf: Math.round(pdf.total) });
   }
   {

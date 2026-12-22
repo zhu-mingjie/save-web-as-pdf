@@ -18,7 +18,7 @@ import { pageRoots } from "./page-roots";
 import { createCapturePlan } from "./capture-plan";
 import { holdLists } from "./late-items";
 import { preScroll, preScrollUp } from "./page-scroll";
-import { expandPane, findMainPane, pageScroller, paneScroller, releaseBottomBars, standsAtEnd } from "./scroller";
+import { expandPane, findMainPane, hideParkedBoxes, pageScroller, paneScroller, releaseBottomBars, standsAtEnd } from "./scroller";
 import { AnimationSettler, RevealRecorder, settleHidden } from "./reveal";
 import { clipPrintOnlyHorizontalOverflow, forgetHorizontalOverflow } from "./horizontal-overflow";
 import { forgetViewportSizes, freezeViewportDependentSizing, snapshotViewportSizes } from "./viewport-units";
@@ -138,6 +138,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     releaseBottomBars(state);
     animations.scan(true);
     const revealed = reveals?.apply(state) ?? 0;
+    hideParkedBoxes(state);
     throwIfPreparationTimedOut(startedAt);
     const stabilityTimeout = Math.min(LAYOUT_STABILITY_TIMEOUT_MS, remainingPreparationTime(startedAt));
     const [stability] = await Promise.all([
