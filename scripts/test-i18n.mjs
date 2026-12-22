@@ -49,24 +49,19 @@ for (const [locale, catalog] of catalogs) {
   assert.doesNotMatch(description, /<[^>]+>/, `${locale}.extensionDescription must be plain text`);
 }
 
-const sourceFiles = [
-  "src/shared/i18n.ts",
-  "src/popup/popup.ts",
-  "src/preview/preview.ts",
-  "src/editor/editor-controller.ts",
-  "src/page/page-preparer.ts",
-  "src/background/pdf-generator.ts",
-  "src/background/service-worker.ts",
-  "src/popup/popup.html",
-  "src/preview/preview.html"
-];
+// Every source file counts, also keys chosen by a condition or kept in a table.
+const sources = (await readdir(path.join(root, "src"), { recursive: true })).filter((name) => /\.(?:ts|html)$/.test(name));
+const sourceText = (await Promise.all(sources.map((name) => readFile(path.join(root, "src", name), "utf8")))).join("\n");
 const referencedKeys = new Set();
-for (const filename of sourceFiles) {
-  const source = await readFile(path.join(root, filename), "utf8");
-  for (const match of source.matchAll(/(?:\bt|userError)\(\s*["']([A-Za-z0-9_]+)["']/g)) referencedKeys.add(match[1]);
-  for (const match of source.matchAll(/data-i18n(?:-(?:title|aria-label))?=["']([A-Za-z0-9_]+)["']/g)) referencedKeys.add(match[1]);
+for (const match of sourceText.matchAll(/(?:\bt|userError)\(([^()]*)/g)) {
+  for (const key of match[1].matchAll(/["']([a-z][A-Za-z0-9]+)["']/g)) referencedKeys.add(key[1]);
 }
+for (const match of sourceText.matchAll(/data-i18n(?:-(?:title|aria-label))?=["']([A-Za-z0-9_]+)["']/g)) referencedKeys.add(match[1]);
 for (const key of referencedKeys) assert.ok(english[key], `Missing English message: ${key}`);
+const manifestText = await readFile(path.join(root, "manifest.json"), "utf8");
+for (const key of englishKeys) {
+  assert.ok(new RegExp(`["']${key}["']`).test(sourceText) || manifestText.includes(`__MSG_${key}__`), `Unused message: ${key}`);
+}
 
 const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
 assert.equal(manifest.default_locale, "en");
