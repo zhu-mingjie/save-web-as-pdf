@@ -36,8 +36,14 @@ export async function preScroll(
   throwIfCanceled(signal);
   // Set once new items are appended at the end: only a bounded part of what
   // follows is captured. Images loading in place do not make a page a feed.
-  let boundary = MAX_PAGE_HEIGHT_PX;
+  let appendingBoundary = MAX_PAGE_HEIGHT_PX;
   let appending = false;
+  // Lists that drop items also grow a little at every step while they learn the
+  // real item heights. Unless they load further items they are captured whole,
+  // within the feed range.
+  let loadsMore = false;
+  const isVirtualizing = () => recorder?.isVirtualizing() ?? false;
+  const boundary = () => (loadsMore || !isVirtualizing() ? appendingBoundary : MAX_PAGE_HEIGHT_PX);
   let feedStart: { position: number; at: number } | null = null;
   let quietSteps = 0;
   let observedGrowth = 0;
@@ -57,7 +63,7 @@ export async function preScroll(
   // Pages that append items while scrolling, or that drop items they already
   // showed, are feeds: they get an explicit range and stop as soon as scrolling
   // stops adding content with text or media.
-  const isFeed = () => appending || (recorder?.isVirtualizing() ?? false);
+  const isFeed = () => appending || isVirtualizing();
 
   for (let iteration = 0; iteration < MAX_SCROLL_ITERATIONS; iteration += 1) {
     throwIfCanceled(signal);
@@ -72,7 +78,7 @@ export async function preScroll(
     const height = scroller.extent();
     if (height > MAX_PAGE_HEIGHT_PX) return { stopReason: "height-limit", observedGrowth, scrollSteps: iteration };
 
-    const targetBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(height, boundary);
+    const targetBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(height, boundary());
     position = Math.min(position + Math.max(480, scroller.view() * 0.85), targetBottom);
     scroller.to(position);
     // One frame is enough to trigger lazy loading; wait longer only while the
@@ -87,9 +93,10 @@ export async function preScroll(
     quietSteps = recorder && !grew && !changing && !recorder.takeActivity() ? quietSteps + 1 : 0;
     if (grew && !appending && recorder?.appendedBelow(lastHeight - 3 * scroller.view(), scroller)) {
       appending = true;
-      boundary = Math.min(MAX_PAGE_HEIGHT_PX, lastHeight + Math.max(
+      appendingBoundary = Math.min(MAX_PAGE_HEIGHT_PX, lastHeight + Math.max(
         scroller.view() * MAX_CAPTURE_GROWTH_VIEWPORTS, lastHeight * MAX_CAPTURE_GROWTH_RATIO));
     }
+    if (appending && nextHeight - lastHeight >= scroller.view()) loadsMore = true;
     lastHeight = nextHeight;
     if (recorder) {
       idleSteps = recorder.sample() > 0 ? 0 : idleSteps + 1;
@@ -98,17 +105,17 @@ export async function preScroll(
       }
     }
 
-    const updatedBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(nextHeight, boundary);
+    const updatedBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(nextHeight, boundary());
     if (position + scroller.view() >= updatedBottom - LAYOUT_STABILITY_TOLERANCE_PX) {
       await sleep(180, signal);
       recorder?.sample();
       const settledBottom = plan.scrollTarget
         ? elementDocumentBottom(plan.scrollTarget)
-        : Math.min(scroller.extent(), boundary);
+        : Math.min(scroller.extent(), boundary());
       if (position + scroller.view() >= settledBottom - LAYOUT_STABILITY_TOLERANCE_PX) {
         const stopReason = plan.scrollTarget
           ? "target-bottom"
-          : scroller.extent() > boundary
+          : scroller.extent() > boundary()
             ? "loaded-boundary"
             : "target-bottom";
         return { stopReason, observedGrowth, scrollSteps: iteration + 1 };

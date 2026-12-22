@@ -381,9 +381,18 @@ try {
     console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
   }
   {
+    const { pdf, diagnostics } = await run('pane-virtual-list.html');
+    const items = feedItems(pdf.text);
+    assert.equal(diagnostics.stopReason, 'target-bottom', 'a list that only measures its rows has an end');
+    assert.deepEqual([items.count, items.duplicates, items.missing.length], [60, 0, 0], 'pane list: every row exactly once');
+    assert.ok(pdf.items.find(item => item.text === 'FOOTER_END').baseline > pdf.items.find(item => item.text === 'ITEM 59').baseline, 'pane list: the bar stays below');
+    console.log('pane-virtual-list.html OK', { items: items.count, pdf: Math.round(pdf.total) });
+  }
+  {
     const { pdf, diagnostics } = await run('feed-media.html');
     const items = pdf.items.filter(item => item.text.startsWith('ITEM'));
     assert.equal(diagnostics.feed.assembledItems, 40);
+    assert.equal(items.length, 40, 'items shown after they were first copied must be visible');
     assert.deepEqual([...new Set(items.map(item => Math.round(item.size)))], [22], 'rebuilt list keeps the styles of its id');
     const { built, rendered } = await evaluate('({ built, rendered })');
     // Only the 40 exported copies count, not every copy taken on the way.

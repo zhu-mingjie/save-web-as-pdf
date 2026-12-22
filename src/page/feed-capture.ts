@@ -10,6 +10,7 @@
 // contains exactly the captured range, in order, without duplicates or the
 // feed's estimated empty height.
 
+import { strengthOf } from "./reveal";
 import type { Scroller } from "./scroller";
 
 const MIN_ITEM_HEIGHT_PX = 24;
@@ -31,6 +32,8 @@ interface RecordedItem {
   width: number;
   height: number;
   signature: string;
+  // How visible the item was when it was copied.
+  strength: number;
   source: WeakRef<Element>;
   lost: boolean;
   effective: boolean;
@@ -201,16 +204,20 @@ export class FeedRecorder {
           height: rect.height
         };
         const { signature, effective } = itemSignature(child);
+        const strength = strengthOf(getComputedStyle(child));
         const known = record.byElement.get(child);
         if (known && !known.lost) {
           const moved = Math.abs(known.top - position.top) > POSITION_TOLERANCE_PX;
           if (!moved) {
-            // Same item in place: keep the latest rendering (loaded images, expanded text).
-            if (known.signature !== signature) Object.assign(known, { clone: cloneItem(child), signature, effective, ...position });
+            // Same item in place: keep the latest rendering (loaded images,
+            // expanded text), and one made visible after it was measured.
+            if (known.signature !== signature || strength > known.strength) {
+              Object.assign(known, { clone: cloneItem(child), signature, strength, effective, ...position });
+            }
             continue;
           }
           if (known.signature === signature) {
-            Object.assign(known, position);
+            Object.assign(known, position, strength > known.strength ? { clone: cloneItem(child), strength } : {});
             continue;
           }
           // The element was recycled for another item: the old item left the page.
@@ -225,12 +232,12 @@ export class FeedRecorder {
         if (duplicate) {
           duplicate.source = new WeakRef(child);
           duplicate.clone = cloneItem(child);
-          Object.assign(duplicate, position, { effective });
+          Object.assign(duplicate, position, { effective, strength });
           if (duplicate.lost) { duplicate.lost = false; record.lost -= 1; }
           record.byElement.set(child, duplicate);
           continue;
         }
-        const item: RecordedItem = { clone: cloneItem(child), signature, source: new WeakRef(child), lost: false, effective, ...position };
+        const item: RecordedItem = { clone: cloneItem(child), signature, strength, source: new WeakRef(child), lost: false, effective, ...position };
         record.items.push(item);
         record.byElement.set(child, item);
         if (effective) effectiveNewItems += 1;

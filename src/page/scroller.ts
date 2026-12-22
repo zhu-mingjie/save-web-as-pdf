@@ -74,9 +74,9 @@ export function expandPane(state: PagePreparationState, pane: HTMLElement): bool
     if (style.display === "contents") continue;
     const inner = boxes[index - 1];
     if (inner && style.display.endsWith("grid")) set(element, { "grid-template-rows": flexibleRow(style.gridTemplateRows, inner.rect.top - rect.top) });
-    // A pane that is positioned on its own does not stretch what surrounds it,
-    // and bars below it would end up on top of the content.
-    const stretched = inner && /^(?:absolute|fixed)$/.test(inner.style.position) ? growth : 0;
+    // Content that is positioned on its own, in the pane or around it, does not
+    // stretch its box, and bars below would end up on top of it.
+    const stretched = !inner || /^(?:absolute|fixed)$/.test(inner.style.position) ? growth : 0;
     const height = Number.parseFloat(style.height) || rect.height;
     set(element, {
       height: "auto", "max-height": "none", "min-height": `${element === document.documentElement ? 0 : Math.floor(height + stretched)}px`,

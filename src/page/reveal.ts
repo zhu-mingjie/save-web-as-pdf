@@ -90,7 +90,8 @@ type Look = Record<(typeof SHOWN_PROPERTIES)[number], string>;
 function readLook(style: CSSStyleDeclaration): Look {
   return Object.fromEntries(SHOWN_PROPERTIES.map((property) => [property, style.getPropertyValue(property)])) as Look;
 }
-const strengthOf = (look: Pick<Look, "opacity" | "visibility">) => (look.visibility === "visible" ? Number(look.opacity) : 0);
+// How visible an element makes itself, from 0 to 1.
+export const strengthOf = (look: Pick<Look, "opacity" | "visibility">) => (look.visibility === "visible" ? Number(look.opacity) : 0);
 
 interface RevealEntry {
   // The look when the element was found, hidden or faint.

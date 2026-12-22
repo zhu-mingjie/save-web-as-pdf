@@ -17,9 +17,9 @@
 <footer>FOOTER_END</footer>
 <script>
   // A virtualized feed styled through its id. Its items are custom elements
-  // with a video, and their text changes shortly after they appear. Copying an
-  // item, every time it changes, must neither build it again nor request its
-  // video again.
+  // with a video. Shortly after they appear, half of them change their text and
+  // the others, hidden until then, are shown. Copying an item, every time it
+  // changes, must neither build it again nor request its video again.
   globalThis.built = 0;
   customElements.define('feed-item', class extends HTMLElement { constructor() { super(); globalThis.built += 1; } });
   const COUNT = 40, STEP = 300, live = new Map(), list = document.getElementById('list');
@@ -33,7 +33,8 @@
       const item = document.createElement('feed-item');
       item.style.top = `${i * STEP}px`;
       item.innerHTML = `ITEM ${i}<video src="media/feed-${i}.webm" preload="auto" width="300" height="200" style="display: block"></video><span></span>`;
-      setTimeout(() => { item.lastChild.textContent = '12 likes'; }, 100);
+      if (i % 2) item.style.visibility = 'hidden';
+      setTimeout(() => { if (i % 2) item.style.visibility = ''; else item.lastChild.textContent = '12 likes'; }, 100);
       list.append(item);
       live.set(i, item);
       globalThis.rendered += 1;
