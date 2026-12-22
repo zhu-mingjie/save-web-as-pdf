@@ -166,6 +166,15 @@ function isListContainer(element: Element): boolean {
   return element.childElementCount >= MIN_CONTAINER_ITEMS || showsOnlyPart(element, element.getBoundingClientRect(), childrenOf(element));
 }
 
+// Rows without text or media before the first and after the last one with some
+// may be the spacers of a list.
+function withoutSpaceAtEnds<Row extends { effective: boolean }>(rows: Row[]): Row[] {
+  let [start, end] = [0, rows.length];
+  while (start < end && !rows[start]!.effective) start += 1;
+  while (end > start && !rows[end - 1]!.effective) end -= 1;
+  return rows.slice(start, end);
+}
+
 // The recorded items that the elements of a list show now. Moves what is out of
 // view along with them.
 function matchItems(record: ContainerRecord, seen: SeenItem[]): Map<SeenItem, RecordedItem> {
@@ -179,16 +188,24 @@ function matchItems(record: ContainerRecord, seen: SeenItem[]): Map<SeenItem, Re
     else reused = true;
   }
   // Lists that reuse their elements for other items, or make all of them anew,
-  // still show the end of what they showed before. Texts can repeat and places
+  // still show a part of what they showed before. Texts can repeat and places
   // can shift by a few pixels, so the whole sequence has to fit.
   const anew = matched.size === 0;
-  const now = seen.filter((entry) => !entry.sticky).sort(inOrder);
+  const now = withoutSpaceAtEnds(seen.filter((entry) => !entry.sticky).sort(inOrder));
   if ((reused || anew) && now.length > 0) {
     const headings = new Set([...matched].filter(([entry]) => entry.sticky).map(([, item]) => item));
-    const before = record.items.filter((item) => item.batch === record.batch && !headings.has(item)).sort(inOrder);
-    const fits = before.map((item, start) => ({ start, drift: Math.abs(item.top - now[0]!.top) })).filter(({ start }) =>
-      now.every((entry, index) => start + index >= before.length || before[start + index]!.signature === entry.signature));
-    const best = fits.sort((a, b) => a.drift - b.drift)[0];
+    const before = withoutSpaceAtEnds(record.items.filter((item) => item.batch === record.batch && !headings.has(item)).sort(inOrder));
+    let best: { start: number; drift: number } | undefined;
+    // The first of now is the one at this place before or, after a step upwards,
+    // above all of them. In that case a third has to be there again: when a chat
+    // adds older messages everything moves far, and a few rows can look the same.
+    const upwards = Math.floor(now.length - Math.min(now.length, before.length) / 3);
+    for (let start = -upwards; start < before.length; start += 1) {
+      const first = Math.max(0, -start);
+      const drift = Math.abs((before[start + first]?.top ?? Number.NaN) - (now[first]?.top ?? Number.NaN));
+      if (!(drift < (best?.drift ?? Number.POSITIVE_INFINITY))) continue;
+      if (now.slice(first, before.length - start).every((entry, index) => before[start + first + index]!.signature === entry.signature)) best = { start, drift };
+    }
     if (best) {
       for (const entry of now) matched.delete(entry);
       now.forEach((entry, index) => {
@@ -223,12 +240,17 @@ function keepAdjacent(record: ContainerRecord, matched: Map<SeenItem, RecordedIt
   const moves = [...matched].filter(([entry]) => !entry.sticky).sort(([a], [b]) => inOrder(a, b))
     .map(([entry, item]) => ({ left: entry.left, top: item.top, drift: entry.top - item.top }));
   const first = moves[0];
-  if (!first || Math.abs(first.drift) <= POSITION_TOLERANCE_PX) return;
+  const last = moves.at(-1);
+  if (!first || !last || moves.every(({ drift }) => Math.abs(drift) <= POSITION_TOLERANCE_PX)) return;
   const oneColumn = moves.every(({ left }) => Math.abs(left - first.left) <= POSITION_TOLERANCE_PX);
   const together = moves.every(({ drift }) => Math.abs(drift - first.drift) <= POSITION_TOLERANCE_PX);
   if (!oneColumn && !together) return;
   const present = new Set(matched.values());
-  for (const item of record.items) if (!present.has(item) && (together || item.top < first.top)) item.top += first.drift;
+  for (const item of record.items) {
+    if (present.has(item)) continue;
+    if (together || item.top < first.top) item.top += first.drift;
+    else if (item.top > last.top) item.top += last.drift;
+  }
 }
 
 export class FeedRecorder {
@@ -474,8 +496,10 @@ export class FeedRecorder {
   }
 
   // Builds a static copy of each virtualized list from the recorded items and
-  // hides the original list. The caller sets the styles and owns undoing them.
-  assemble(setStyle: (element: HTMLElement, property: string, value: string) => void): FeedAssembly {
+  // hides the original list. The caller makes the changes and owns undoing them.
+  assemble(
+    setStyle: (element: HTMLElement, property: string, value: string) => void, hide: (element: HTMLElement) => void
+  ): FeedAssembly {
     const assembly: FeedAssembly = { replacements: [], capturedItems: 0 };
     for (const record of this.virtualizedRecords()) {
       const items = this.exportableItems(record).sort((a, b) => a.top - b.top || a.left - b.left);
@@ -522,11 +546,11 @@ export class FeedRecorder {
       for (const { cell, width } of widths) for (const [property, value] of Object.entries(cellWidth(width))) setStyle(cell, property, value);
       const spaces = childrenOf(record.container.parentElement!).filter(({ child }) => child !== record.container && isSpace(child));
       record.container.after(replacement);
-      setStyle(record.container, "display", "none");
+      hide(record.container);
       // Spacers around the list go with it. One without height now would get
       // some as soon as the page is back at its start.
       if (spaces.some(isSpacer)) {
-        for (const entry of spaces) if (entry.child instanceof HTMLElement && (isSpacer(entry) || entry.rect.height === 0)) setStyle(entry.child, "display", "none");
+        for (const entry of spaces) if (entry.child instanceof HTMLElement && (isSpacer(entry) || entry.rect.height === 0)) hide(entry.child);
       }
       // Estimated feed heights are often set inline on a wrapper around the list.
       let ancestor = record.container.parentElement;

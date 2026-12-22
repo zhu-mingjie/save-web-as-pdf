@@ -15,14 +15,17 @@ import { pageMetrics } from "../shared/page-metrics";
 import { paintedContentBottom } from "./content-bounds";
 import { FeedRecorder } from "./feed-capture";
 import { createCapturePlan } from "./capture-plan";
-import { preScroll } from "./page-scroll";
-import { expandPane, findMainPane, pageScroller, paneScroller, releaseBottomBars } from "./scroller";
+import { holdLists } from "./late-items";
+import { preScroll, preScrollUp } from "./page-scroll";
+import { expandPane, findMainPane, pageScroller, paneScroller, releaseBottomBars, standsAtEnd } from "./scroller";
 import { AnimationSettler, RevealRecorder, settleHidden } from "./reveal";
 import { clipPrintOnlyHorizontalOverflow, forgetHorizontalOverflow } from "./horizontal-overflow";
 import { forgetViewportSizes, freezeViewportDependentSizing, snapshotViewportSizes } from "./viewport-units";
 import {
   applyTemporaryStyle,
   eagerLoadImages,
+  HIDDEN_ATTRIBUTE,
+  hideTemporarily,
   loadWaitingImages,
   nextFrame,
   remainingPreparationTime,
@@ -53,6 +56,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       transition-property: none !important;
       caret-color: transparent !important;
     }
+    [${HIDDEN_ATTRIBUTE}] { display: none !important; }
   `;
   (document.head ?? document.documentElement).append(styleElement);
   const state: PagePreparationState = {
@@ -73,8 +77,9 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     eagerLoadImages(state, plan.resourceRoots);
     const pane = plan.mode === "full-page" ? findMainPane() : null;
     const scroller = pane ? paneScroller(pane) : pageScroller;
-    if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft };
-    scroller.to(0);
+    const isChat = !!pane && standsAtEnd(scroller);
+    if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft, atEnd: isChat };
+    if (!isChat) scroller.to(0);
     const animations = new AnimationSettler();
     state.animations = animations;
     if (scrollX > 0 || scrollY > 0 || (state.pane?.top ?? 0) > 0) {
@@ -86,7 +91,9 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const reveals = plan.mode === "full-page" ? new RevealRecorder(animations) : null;
     let scroll;
     try {
-      scroll = await preScroll(signal, plan, startedAt, recorder, reveals, scroller);
+      scroll = isChat && recorder && reveals
+        ? await preScrollUp(signal, startedAt, recorder, reveals, scroller)
+        : await preScroll(signal, plan, startedAt, recorder, reveals, scroller);
       await reveals?.settle(signal);
     } finally {
       recorder?.dispose();
@@ -99,8 +106,15 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     scroller.to(0);
     await sleep(SCROLL_REACTION_MS, signal);
     const feed = recorder?.statistics();
-    const feedAssembly = recorder?.assemble((element, property, value) => applyTemporaryStyle(state, element, property, value));
+    const feedAssembly = recorder?.assemble(
+      (element, property, value) => applyTemporaryStyle(state, element, property, value),
+      (element) => hideTemporarily(state, element)
+    );
     if (feedAssembly) state.nodes.push(...feedAssembly.replacements);
+    // An unfolded pane has both ends in view, where further items are loaded.
+    // Other pages are held only if they do not settle.
+    const hold = () => { state.heldLists ??= holdLists(state); };
+    if (pane || scroll.stopReason === "loaded-boundary") hold();
     loadWaitingImages(state, plan.resourceRoots);
     const resourceTimeout = Math.min(RESOURCE_WAIT_TIMEOUT_MS, Math.max(0, remainingPreparationTime(startedAt) - FINISHING_TIME_MS));
     const resourceWaitTimedOut = await waitForResources(plan.resourceRoots, signal, resourceTimeout);
@@ -118,7 +132,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     throwIfPreparationTimedOut(startedAt);
     const stabilityTimeout = Math.min(LAYOUT_STABILITY_TIMEOUT_MS, remainingPreparationTime(startedAt));
     const [stability] = await Promise.all([
-      waitForStableLayout(signal, stabilityTimeout),
+      waitForStableLayout(signal, stabilityTimeout, hold),
       reveals?.settleViewport(signal)
     ]);
 
@@ -182,6 +196,7 @@ export async function cleanupPage(): Promise<void> {
   forgetHorizontalOverflow();
   const state = takePageState();
   if (!state) return;
+  state.heldLists?.disconnect();
   state.animations?.release();
   for (const node of state.nodes) node.remove();
   for (const font of state.fonts) document.fonts.delete(font);
@@ -204,7 +219,10 @@ export async function cleanupPage(): Promise<void> {
     else change.element.setAttribute(change.name, change.originalValue);
   }
   state.styleElement.remove();
-  state.pane?.element.scrollTo({ top: state.pane.top, left: state.pane.left, behavior: "instant" });
+  if (state.pane) {
+    const { element, top, left, atEnd } = state.pane;
+    element.scrollTo({ top: atEnd && top > 0 ? element.scrollHeight : top, left, behavior: "instant" });
+  }
   window.scrollTo({ top: state.scrollY, left: state.scrollX, behavior: "instant" });
   // Opening preview backgrounds the source tab, where animation frames may
   // pause indefinitely. Restoration is already applied; don't stall editor or

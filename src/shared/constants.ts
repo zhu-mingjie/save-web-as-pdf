@@ -10,6 +10,8 @@ export const FINISHING_TIME_MS = 3_000;
 // Many scripts answer to scrolling with a short delay.
 export const SCROLL_REACTION_MS = 150;
 export const LAYOUT_STABILITY_TIMEOUT_MS = 4_000;
+// A page that still changes after this time may be loading on and on.
+export const LAYOUT_RESTLESS_MS = 1_200;
 export const LAYOUT_STABILITY_SAMPLE_MS = 160;
 export const LAYOUT_STABLE_SAMPLE_COUNT = 4;
 export const LAYOUT_STABILITY_TOLERANCE_PX = 2;

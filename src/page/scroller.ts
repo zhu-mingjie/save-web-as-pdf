@@ -8,6 +8,7 @@ import { applyTemporaryStyle } from "./preparation-support";
 export interface Scroller {
   extent(): number;
   view(): number;
+  position(): number;
   to(top: number): void;
   // Position of a viewport-relative coordinate inside the scrolled content.
   locate(viewportTop: number): number;
@@ -16,16 +17,29 @@ export interface Scroller {
 export const pageScroller: Scroller = {
   extent: () => pageMetrics().height,
   view: () => window.innerHeight,
+  position: () => window.scrollY,
   to: (top) => window.scrollTo({ top, left: 0, behavior: "instant" }),
   locate: (viewportTop) => viewportTop + window.scrollY
 };
 
-export const paneScroller = (pane: HTMLElement): Scroller => ({
-  extent: () => pane.scrollHeight,
-  view: () => pane.clientHeight,
-  to: (top) => pane.scrollTo({ top, left: 0, behavior: "instant" }),
-  locate: (viewportTop) => viewportTop - pane.getBoundingClientRect().top + pane.scrollTop
-});
+export function paneScroller(pane: HTMLElement): Scroller {
+  // A pane that is laid out from its end counts its position from there.
+  const { display, flexDirection } = getComputedStyle(pane);
+  const reversed = display.endsWith("flex") && flexDirection === "column-reverse";
+  const start = () => (reversed ? pane.clientHeight - pane.scrollHeight : 0);
+  const position = () => pane.scrollTop - start();
+  return {
+    extent: () => pane.scrollHeight,
+    view: () => pane.clientHeight,
+    position,
+    to: (top) => pane.scrollTo({ top: top + start(), left: 0, behavior: "instant" }),
+    locate: (viewportTop) => viewportTop - pane.getBoundingClientRect().top + position()
+  };
+}
+
+// Whether a pane stands at its end, as the ones of chats do.
+export const standsAtEnd = (scroller: Scroller): boolean =>
+  scroller.position() > 0 && scroller.position() + scroller.view() >= scroller.extent() - 2;
 
 const MIN_HIDDEN_PX = 64;
 const MIN_VIEWPORT_SHARE = 0.3;
@@ -33,7 +47,7 @@ const MIN_VIEWPORT_SHARE = 0.3;
 const parentOf = (element: Element): Element | null =>
   element.assignedSlot ?? element.parentElement ?? (element.getRootNode() as ShadowRoot).host ?? null;
 
-function isInside(element: Element, outer: Element): boolean {
+export function isInside(element: Element, outer: Element): boolean {
   let node = parentOf(element);
   while (node && node !== outer) node = parentOf(node);
   return node !== null;

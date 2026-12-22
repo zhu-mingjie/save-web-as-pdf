@@ -25,6 +25,48 @@ export interface ScrollResult {
   scrollSteps: number;
 }
 
+// Follows a chat from its end upwards. Going to its start first would load older
+// messages, and chats that keep only a part of them would drop the newest ones,
+// which the reader sees.
+export async function preScrollUp(
+  signal: AbortSignal, startedAt: number, recorder: FeedRecorder, reveals: RevealRecorder, scroller: Scroller
+): Promise<ScrollResult> {
+  const initialHeight = scroller.extent();
+  const boundary = initialHeight + Math.max(window.innerHeight * MAX_CAPTURE_GROWTH_VIEWPORTS, initialHeight * MAX_CAPTURE_GROWTH_RATIO);
+  let observedGrowth = 0;
+  let distance = 0;
+  let quietSteps = 0;
+  let height = initialHeight;
+  recorder.sample();
+  for (let scrollSteps = 0; scrollSteps < MAX_SCROLL_ITERATIONS; scrollSteps += 1) {
+    const result = (stopReason: PreparationStopReason): ScrollResult => ({ stopReason, observedGrowth, scrollSteps });
+    const elapsed = performance.now() - startedAt;
+    if (elapsed >= PAGE_SCROLL_TIME_BUDGET_MS || (recorder.isVirtualizing() &&
+        (elapsed >= FEED_SCROLL_TIME_BUDGET_MS || distance >= window.innerHeight * FEED_MAX_CAPTURE_VIEWPORTS))) return result("capture-limit");
+    if (height > MAX_PAGE_HEIGHT_PX) return result("height-limit");
+    const position = scroller.position();
+    const atStart = position < 1;
+    if (atStart && height > boundary) return result("loaded-boundary");
+    const step = Math.min(position, scroller.view() * 0.85);
+    scroller.to(position - step);
+    distance += step;
+    if (atStart) await sleep(180, signal);
+    else if (quietSteps < QUIET_STEPS) await sleep(80, signal);
+    else await nextFrame(signal);
+    const added = scroller.extent() - height;
+    const grew = added > LAYOUT_STABILITY_TOLERANCE_PX;
+    height += added;
+    if (grew) observedGrowth += 1;
+    // Most chats stay at the message they showed when older ones appear.
+    if (grew && scroller.position() < 1) scroller.to(added);
+    const changing = await reveals.observe(signal);
+    quietSteps = !grew && !changing && !recorder.takeActivity() ? quietSteps + 1 : 0;
+    recorder.sample();
+    if (atStart && !grew && scroller.position() < 1) return result("target-bottom");
+  }
+  return { stopReason: "capture-limit", observedGrowth, scrollSteps: MAX_SCROLL_ITERATIONS };
+}
+
 export async function preScroll(
   signal: AbortSignal,
   plan: CapturePlan,
@@ -64,6 +106,9 @@ export async function preScroll(
   // showed, are feeds: they get an explicit range and stop as soon as scrolling
   // stops adding content with text or media.
   const isFeed = () => appending || isVirtualizing();
+  // When a list replaces its first items by further ones at the end, the page
+  // goes back to keep the ones in view in their place.
+  const movedBack = () => isVirtualizing() && scroller.position() < position - LAYOUT_STABILITY_TOLERANCE_PX;
 
   for (let iteration = 0; iteration < MAX_SCROLL_ITERATIONS; iteration += 1) {
     throwIfCanceled(signal);
@@ -77,6 +122,7 @@ export async function preScroll(
     }
     const height = scroller.extent();
     if (height > MAX_PAGE_HEIGHT_PX) return { stopReason: "height-limit", observedGrowth, scrollSteps: iteration };
+    if (movedBack()) position = scroller.position();
 
     const targetBottom = plan.scrollTarget ? elementDocumentBottom(plan.scrollTarget) : Math.min(height, boundary());
     // Never further than one view: lists that drop items may render no more than
@@ -117,6 +163,8 @@ export async function preScroll(
     if (position + scroller.view() >= updatedBottom - LAYOUT_STABILITY_TOLERANCE_PX) {
       await sleep(180, signal);
       recorder?.sample();
+      // Lists that keep only a part of their items go on without getting longer.
+      if (movedBack()) continue;
       const settledBottom = plan.scrollTarget
         ? elementDocumentBottom(plan.scrollTarget)
         : Math.min(scroller.extent(), boundary());

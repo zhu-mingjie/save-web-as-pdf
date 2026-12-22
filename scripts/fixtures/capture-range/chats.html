@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lists that go on loading in a pane</title>
+<!-- Chats stand at their end and load older messages for as long as their start
+     is in view. There is always more, so none of these pages settles by itself. -->
+<style>
+html, body { height: 100%; margin: 0; overflow: hidden; font: 16px sans-serif; }
+.app { height: 100%; display: flex; flex-direction: column; }
+header, footer { flex: none; height: 60px; background: #333; color: #fff; }
+#pane { flex: 1; overflow-y: auto; }
+#pane.reversed, .reversed #list { display: flex; flex-direction: column-reverse; }
+#list { position: relative; flex: none; }
+.message { height: 90px; margin: 5px; background: #eef; flex: none; }
+.placed { position: absolute; left: 5px; right: 5px; height: 90px; background: #eef; }
+#marker { height: 1px; flex: none; }
+</style>
+</head>
+<body>
+<div class="app"><header>HEADER_TOP</header><div id="pane"><div id="list"></div></div><footer>FOOTER_END</footer></div>
+<script>
+const kind = location.search.slice(1), pane = document.querySelector('#pane'), list = document.querySelector('#list');
+const message = (n) => `<div class="message">MESSAGE ${n}</div>`;
+const range = (from, to) => Array.from({ length: to - from }, (_, i) => from + i);
+const marker = Object.assign(document.createElement('div'), { id: 'marker' });
+let first = 1000, next = 1000, busy = false;
+
+// Loads whenever the marker is in view and nothing is being loaded, as the
+// usual components do.
+function loadInView(load) {
+  let inView = false;
+  const check = () => {
+    if (!inView || busy) return;
+    busy = true;
+    setTimeout(() => { load(); busy = false; check(); }, 150);
+  };
+  new IntersectionObserver((entries) => { inView = entries.at(-1).isIntersecting; check(); }, { root: pane }).observe(marker);
+}
+
+const kinds = {
+  // Older messages come in groups, one for each day.
+  grouped() {
+    const older = (count) => {
+      const height = pane.scrollHeight;
+      list.insertAdjacentHTML('afterbegin', `<section>${range(first -= count, first + count).map(message).join('')}</section>`);
+      pane.scrollTop += pane.scrollHeight - height;
+    };
+    pane.prepend(marker);
+    older(30);
+    pane.scrollTop = pane.scrollHeight;
+    loadInView(() => older(20));
+  },
+  // Laid out from the end; the marker moves along with every message.
+  reversed() {
+    pane.className = 'reversed';
+    const older = (count) => {
+      for (let i = 0; i < count; i += 1) list.insertAdjacentHTML('beforeend', message(--first));
+      list.append(marker);
+    };
+    older(30);
+    loadInView(() => older(20));
+  },
+  // Keeps 60 messages at a time: older ones at the start replace the newest.
+  chunked() {
+    first = 940;
+    const draw = () => { list.innerHTML = range(first, next).map(message).join(''); };
+    draw();
+    pane.scrollTop = pane.scrollHeight;
+    pane.addEventListener('scroll', () => {
+      const move = pane.scrollTop < 300 ? -20 : pane.scrollHeight - pane.scrollTop - pane.clientHeight < 300 && next < 1000 ? 20 : 0;
+      if (!move || busy) return;
+      busy = true;
+      setTimeout(() => {
+        first += move; next += move;
+        const { scrollTop } = pane;
+        draw();
+        pane.scrollTop = scrollTop - move * 95;
+        busy = false;
+      }, 100);
+    });
+  },
+  // Renders the rows in view only and adds older ones above them.
+  virtual() {
+    first = 970;
+    const live = new Map();
+    const draw = () => {
+      list.style.height = `${(next - first) * 95}px`;
+      const from = first + Math.max(0, Math.floor(pane.scrollTop / 95) - 2);
+      const wanted = range(from, Math.min(next, from + Math.ceil(pane.clientHeight / 95) + 4));
+      for (const [n, row] of live) if (!wanted.includes(n)) { row.remove(); live.delete(n); }
+      for (const n of wanted) {
+        const row = live.get(n) ?? list.appendChild(Object.assign(document.createElement('div'), { className: 'placed', textContent: `MESSAGE ${n}` }));
+        row.style.top = `${(n - first) * 95}px`;
+        live.set(n, row);
+      }
+    };
+    draw();
+    pane.scrollTop = pane.scrollHeight;
+    draw();
+    pane.addEventListener('scroll', () => {
+      draw();
+      if (pane.scrollTop > 200 || busy) return;
+      busy = true;
+      setTimeout(() => {
+        first -= 20;
+        const { scrollTop } = pane;
+        draw();
+        pane.scrollTop = scrollTop + 20 * 95;
+        draw();
+        busy = false;
+      }, 150);
+    });
+  },
+  // No chat: posts are added at the end.
+  feed() {
+    next = 0;
+    const more = (count) => { list.insertAdjacentHTML('beforeend', range(next, next += count).map(message).join('')); };
+    pane.append(marker);
+    more(30);
+    loadInView(() => more(20));
+  }
+};
+kinds[kind]();
+</script>
+</body>
+</html>

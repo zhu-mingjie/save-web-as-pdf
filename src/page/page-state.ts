@@ -39,14 +39,16 @@ export class ChangeList<Change extends { element: Element }> {
 export interface PagePreparationState {
   scrollX: number;
   scrollY: number;
-  // The scrolling pane of a page whose window stays still, and its position.
-  pane?: { element: HTMLElement; top: number; left: number };
+  // The scrolling pane of a page whose window stays still, and its position. A
+  // chat goes back to its end, also when older messages were loaded meanwhile.
+  pane?: { element: HTMLElement; top: number; left: number; atEnd: boolean };
   styleElement: HTMLStyleElement;
   styleChanges: ChangeList<TemporaryStyleChange>;
   attributeChanges: ChangeList<TemporaryAttributeChange>;
   nodes: HTMLElement[];
   fonts: FontFace[];
   animations?: AnimationSettler;
+  heldLists?: MutationObserver;
 }
 
 let activeState: PagePreparationState | null = null;

@@ -1,6 +1,7 @@
 // Shared helpers for page preparation: cancellation, timing, temporary
 // changes recorded for cleanup, and waiting for resources and layout.
 import {
+  LAYOUT_RESTLESS_MS,
   LAYOUT_STABILITY_SAMPLE_MS,
   LAYOUT_STABILITY_TOLERANCE_PX,
   LAYOUT_STABLE_SAMPLE_COUNT,
@@ -9,6 +10,8 @@ import {
 import { userError } from "../shared/i18n";
 import { pageMetrics } from "../shared/page-metrics";
 import type { PagePreparationState } from "./page-state";
+
+export const HIDDEN_ATTRIBUTE = "data-swp-hidden";
 
 export interface StabilityResult {
   stable: boolean;
@@ -112,6 +115,13 @@ export function applyTemporaryAttribute(
   element.setAttribute(name, value);
 }
 
+// Takes an element out of the export. Scripts that write the element's own style
+// again do not bring it back, because a rule of ours hides it as well.
+export function hideTemporarily(state: PagePreparationState, element: HTMLElement): void {
+  applyTemporaryAttribute(state, element, HIDDEN_ATTRIBUTE, "");
+  applyTemporaryStyle(state, element, "display", "none");
+}
+
 export function imagesInRoots(roots: ParentNode[]): HTMLImageElement[] {
   return Array.from(new Set(roots.flatMap((root) => Array.from(root.querySelectorAll<HTMLImageElement>("img")))));
 }
@@ -164,11 +174,14 @@ export async function waitForResources(roots: ParentNode[], signal: AbortSignal,
   return completed !== true;
 }
 
-export async function waitForStableLayout(signal: AbortSignal, timeoutMs: number): Promise<StabilityResult> {
+// Calls for help once when the page does not settle by itself.
+export async function waitForStableLayout(signal: AbortSignal, timeoutMs: number, onRestless: () => void): Promise<StabilityResult> {
   const startedAt = performance.now();
   let previous = pageMetrics();
   let stableSamples = 0;
+  let restless = false;
   while (performance.now() - startedAt < timeoutMs) {
+    if (!restless && performance.now() - startedAt >= LAYOUT_RESTLESS_MS) { restless = true; onRestless(); }
     await sleep(LAYOUT_STABILITY_SAMPLE_MS, signal);
     const current = pageMetrics();
     const stable =

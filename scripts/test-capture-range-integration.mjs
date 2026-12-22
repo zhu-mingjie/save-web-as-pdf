@@ -19,7 +19,7 @@ const bundle = await build({
     import { generatePdf } from './src/background/pdf-generator';
     const importantStyles = () => [...document.querySelectorAll('[style]')].filter(element => element.getAttribute('style').includes('!important')).length;
     const isClean = importantBefore => importantStyles() === importantBefore &&
-      !document.querySelector('[data-swp-feed-capture], [data-swp-preparation], [data-swp-reveal], [style=""]');
+      !document.querySelector('[data-swp-feed-capture], [data-swp-preparation], [data-swp-reveal], [data-swp-hidden], [style=""]');
     globalThis.testOverflowSteps = async () => {
       const importantBefore = importantStyles();
       const measure = () => {
@@ -49,9 +49,9 @@ const bundle = await build({
       const error = await preparePage(new AbortController().signal).then(() => undefined, error => error.message);
       return { error, durationMs: performance.now() - startedAt, clean: isClean(importantBefore) };
     };
-    globalThis.testCapture = async () => {
+    globalThis.testCapture = async (decorations = { header: 'none', footer: 'none', timestamp: '' }) => {
       const importantBefore = importantStyles();
-      const prepared = await preparePage(new AbortController().signal, { header: 'none', footer: 'none', timestamp: '' });
+      const prepared = await preparePage(new AbortController().signal, decorations);
       const markers = [...document.querySelectorAll('[data-marker]')].map(element => ({
         text: element.textContent, top: element.getBoundingClientRect().top + scrollY, size: Number.parseFloat(getComputedStyle(element).fontSize)
       }));
@@ -185,9 +185,9 @@ try {
     await wait(200);
     await evaluate(bundle.outputFiles[0].text);
   };
-  const run = async (file, printScale = 1) => {
+  const run = async (file, printScale = 1, decorations) => {
     await open(file);
-    const result = await evaluate('testCapture()');
+    const result = await evaluate(`testCapture(${decorations ? JSON.stringify(decorations) : ''})`);
     assert.equal(result.failure, undefined, `${file}: ${result.failure}`);
     assert.ok(result.restored, `${file}: temporary nodes, attributes and styles must be removed`);
     const pdf = await readPdf(result.base64);
@@ -331,7 +331,6 @@ try {
     assert.ok(pdf.text.includes('HEADER_TOP') && pdf.text.includes('FOOTER_END'));
     console.log('viewport-units.html OK', { markers: found.length, pdf: Math.round(pdf.total) });
   }
-  {
   for (const growth of [15, 24, 130]) {
     // The sheet has to get longer instead of ending before the footer.
     await open(`print-growth.html?${growth}`);
@@ -342,6 +341,7 @@ try {
     assert.ok(blank >= 0 && blank <= growth, `print growth: ${blank}px of blank paper after ${growth}px`);
     console.log(`print-growth.html?${growth} OK`, { prints: result.diagnostics.attempts.length, blank: Math.round(blank) });
   }
+  {
     // The planned scale of a very wide page is no sign of Chrome shrinking it.
     const { pdf, result } = await run('wide.html', 0.8);
     assert.equal(result.diagnostics.attempts.length, 1);
@@ -423,6 +423,25 @@ try {
     if (query === '?desktop') assert.equal(prepared.width, viewport.width + 420, `${file}: nothing may be cut off`);
     else assert.ok(prepared.width <= viewport.width && !pdf.text.includes('MENU'), `${file}: page is ${prepared.width} px wide`);
     console.log(file, 'OK', { width: prepared.width, pdf: Math.round(pdf.total) });
+  }
+  const lines = { header: 'url-time', footer: 'url', timestamp: '2026-12-22 12:00:00 UTC', fontBase64: (await readFile('assets/fonts/NotoSans-Regular.ttf')).toString('base64') };
+  for (const kind of ['grouped', 'reversed', 'chunked', 'virtual', 'feed']) {
+    // The newest messages, which the reader sees, or the first posts, and all
+    // that follow without a gap; what the page goes on loading is left out.
+    const { pdf, diagnostics } = await run(`chats.html?${kind}`, 1, lines);
+    assert.ok(pdf.text.includes('2026-12-22') && pdf.items.filter(item => item.text.includes('/chats.html')).length === 2, `chats: header and footer lines around the ${kind} list`);
+    const found = pdf.items.filter(item => item.text.startsWith('MESSAGE')).sort((a, b) => a.baseline - b.baseline).map(item => Number(item.text.slice(8)));
+    const [oldest, newest] = [found[0], found.at(-1)];
+    assert.deepEqual(found, Array.from({ length: found.length }, (_, i) => oldest + i), `chats: every message of the ${kind} list once and in order`);
+    if (kind === 'feed') assert.equal(oldest, 0, 'chats: a feed begins with its first post');
+    else assert.equal(newest, 999, `chats: the newest message of the ${kind} list`);
+    // At most the range of a feed, 30 windows, and what is drawn around it.
+    assert.ok(found.length >= 30 && found.length * 95 < 35 * diagnostics.viewport.height, `chats: ${found.length} messages of the ${kind} list`);
+    assert.ok(pdf.text.includes('HEADER_TOP') && pdf.text.includes('FOOTER_END'), `chats: bars around the ${kind} list`);
+    const fromEnd = await evaluate("(pane => Math.abs(pane.classList.contains('reversed') ? pane.scrollTop : pane.scrollHeight - pane.scrollTop - pane.clientHeight))(document.querySelector('#pane'))");
+    // The end of a chunk is another one as soon as newer messages replace it.
+    assert.ok(/feed|chunked/.test(kind) || fromEnd <= 2, `chats: the ${kind} list must go back to its end (${fromEnd})`);
+    console.log(`chats.html?${kind} OK`, { messages: found.length, stop: diagnostics.stopReason, pdf: Math.round(pdf.total) });
   }
   // The window's height decides which rows a list renders at each scroll step.
   for (const [height, query, count] of [[560, '', 60], [757, '', 60], [900, '', 60], [757, '?large', 24]]) {
