@@ -1,4 +1,5 @@
 import {
+  FINISHING_TIME_MS,
   LAYOUT_STABILITY_TIMEOUT_MS,
   RESOURCE_WAIT_TIMEOUT_MS,
   TRAILING_BLANK_KEPT_PX
@@ -88,7 +89,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     );
     if (feedAssembly) state.nodes.push(...feedAssembly.replacements);
     loadWaitingImages(state, plan.resourceRoots);
-    const resourceTimeout = Math.min(RESOURCE_WAIT_TIMEOUT_MS, remainingPreparationTime(startedAt));
+    const resourceTimeout = Math.min(RESOURCE_WAIT_TIMEOUT_MS, Math.max(0, remainingPreparationTime(startedAt) - FINISHING_TIME_MS));
     const resourceWaitTimedOut = await waitForResources(plan.resourceRoots, signal, resourceTimeout);
     throwIfPreparationTimedOut(startedAt);
     const hasDecorations = !!decorations && (decorations.header !== "none" || decorations.footer !== "none");
