@@ -5,6 +5,7 @@ import { createSourcePageMetadata } from "../shared/filename";
 import { initializeI18n, onLanguageChange, localizeDocument, t, userError, UserFacingError, visibleError } from "../shared/i18n";
 import { Keepalive } from "../shared/keepalive";
 import { DEFAULT_SETTINGS, LOCALES, readSettings, writeSettings, type Settings } from "../shared/settings";
+import type { ExportSession } from "../shared/types";
 import {
   CHROME_WEB_STORE_REVIEW_URL,
   GITHUB_URL,
@@ -229,8 +230,9 @@ async function resumeExport(): Promise<void> {
     keepalive.stop();
     currentTabId = null;
     setBusy(false);
-    const ended = await exportStatus(tabId);
-    if (ended?.error) setStatus(ended.error, "error");
+    const canceled = (change.oldValue as ExportSession | undefined)?.status === "canceling";
+    const error = canceled ? t("errorExportCanceled") : (await exportStatus(tabId))?.error;
+    if (error) setStatus(error, "error");
   });
 }
 void resumeExport().catch(() => undefined);
