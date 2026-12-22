@@ -209,9 +209,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function generatePdf(
   tabId: number,
   prepared: PrepareResult,
-  hooks?: PrintHooks
+  hooks?: PrintHooks,
+  session = new DebuggerSession(tabId)
 ): Promise<{ pdf: Uint8Array; metrics: PageMetrics; optimizeLastPage: boolean; diagnostics: Record<string, unknown> }> {
-  const session = new DebuggerSession(tabId);
   const attempts: Array<{
     scale: number;
     paperWidth: number;

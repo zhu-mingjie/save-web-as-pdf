@@ -6,6 +6,7 @@ import { isLocale } from "../shared/locales";
 import { readSettings, exportTimestamp, type ExportDecorations } from "../shared/settings";
 import { deleteExpiredPdfs, deletePdf, putPdf } from "../shared/pdf-store";
 import type { ExportMode, ExportSession, PrepareResult, SourcePageMetadata } from "../shared/types";
+import { DebuggerSession } from "./debugger-session";
 import { generatePdf } from "./pdf-generator";
 
 const EXPORT_SESSION_PREFIX = "export-session:";
@@ -125,6 +126,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
   let prepared = false;
   let pendingPdfId: string | undefined;
   let previewTabId: number | undefined;
+  const debuggerSession = new DebuggerSession(tabId);
   try {
     await assertExportActive(tabId, operationId);
     const settings = await readSettings();
@@ -138,6 +140,10 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
       decorations.fontBase64 = btoa(binary);
     }
     await assertExportActive(tabId, operationId);
+    // A tab in the background paints no frames and slows its timers down, so
+    // preparation would stall as soon as the user switches tabs.
+    await debuggerSession.attach();
+    await debuggerSession.send("Emulation.setFocusEmulationEnabled", { enabled: true });
     const page = await prepareTab(tabId, decorations);
     prepared = true;
     await assertExportActive(tabId, operationId);
@@ -154,7 +160,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
         if (!response?.ok) throw new UserFacingError(response?.error ?? "");
         return response.data;
       }
-    });
+    }, debuggerSession);
     await assertExportActive(tabId, operationId);
     const id = crypto.randomUUID();
     pendingPdfId = id;
@@ -183,6 +189,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     throw error;
   } finally {
     try {
+      await debuggerSession.detach();
       if (pendingPdfId) await deletePdf(pendingPdfId).catch(() => undefined);
       if (prepared) await cleanupTab(tabId);
       if (mode === "edit") await finishEditor(tabId);
