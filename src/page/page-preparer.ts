@@ -177,6 +177,8 @@ export async function cleanupPage(): Promise<void> {
       change.element.style.setProperty(change.property, change.originalValue, change.originalPriority);
     } else {
       change.element.style.removeProperty(change.property);
+      // An empty attribute would still match the page's [style] selectors.
+      if (change.element.getAttribute("style") === "") change.element.removeAttribute("style");
     }
   }
   for (const change of [...state.attributeChanges].reverse()) {
