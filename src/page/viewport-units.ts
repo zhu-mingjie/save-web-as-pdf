@@ -331,6 +331,9 @@ export function freezeViewportSizes(): number {
     VIEWPORT_SIZED_PROPERTIES.forEach((property, index) => {
       const value = before[index]!;
       if (!FREEZABLE_VALUE.test(value) || style.getPropertyValue(property) === value) return;
+      // Automatic margins follow the boxes around them, and after a late image
+      // Chrome can call them 0: a centered column would move to the edge.
+      if (property.startsWith("margin") && String(element.computedStyleMap().get(property)) === "auto") return;
       changes.push([element, property, value]);
       if (property === "height") changes.push([element, "min-height", value], [element, "max-height", value]);
     });

@@ -365,10 +365,12 @@ try {
   for (const growth of [15, 24, 130]) {
     // The sheet has to get longer instead of ending before the footer.
     await open(`print-growth.html?${growth}`);
+    const left = await evaluate("document.querySelector('main').getBoundingClientRect().left");
     const result = await evaluate('testCapture()'), pdf = await readPdf(result.base64), blank = pdf.total - result.prepared.exportHeight - growth;
     assert.ok(result.restored);
     assert.equal(pdf.pages.length, 1);
     assert.ok(pdf.text.includes('SECTION 4') && pdf.text.includes('FOOTER_END'), `print growth: end of the page ${growth}px longer in print`);
+    assert.ok(left > 50 && Math.abs(pdf.items.find(item => item.text === 'SECTION 0').left - left) < 2, 'print growth: the column stays in the middle');
     assert.ok(blank >= 0 && blank <= 10, `print growth: ${blank}px of blank paper after ${growth}px`);
     assert.equal(result.diagnostics.attempts.length, 3, 'print growth: a long sheet shows how long it has to be');
     console.log(`print-growth.html?${growth} OK`, { prints: result.diagnostics.attempts.length, blank: Math.round(blank) });

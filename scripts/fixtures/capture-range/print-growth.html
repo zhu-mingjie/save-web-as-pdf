@@ -7,16 +7,21 @@
      a script stands for them, and for an invisible box below the end (?hidden,
      ?hidden-long for a page of two sheets).
      ?column: a floating column that is longer than the boxes around it needs room
-     for the margin below it, or it goes to the next page as a whole. -->
+     for the margin below it, or it goes to the next page as a whole.
+     Once a late picture that lies over its frame has loaded, Chrome says that the
+     automatic margins of the column around it are 0. -->
 <style>
 body { margin: 0; font: 16px sans-serif; }
+main { max-width: 600px; margin: 0 auto; }
+.picture { position: relative; height: 100px; }
+.picture img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 section { height: 500px; margin: 10px 0; background: #eef; }
 footer { height: 60px; background: #333; color: #fff; }
 .pinned { position: fixed; right: 20px; top: 80px; padding: 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 9px #888; opacity: .9; }
 .hidden-long section { height: 5000px; }
 .column .frame { display: flex; justify-content: center; height: 300px; }
 .column .inner { width: 1000px; }
-.column main { float: right; width: 700px; margin-bottom: 40px; }
+.column main { float: right; width: 700px; max-width: none; margin-bottom: 40px; }
 .column aside { float: left; width: 250px; }
 </style>
 </head>
@@ -25,6 +30,7 @@ footer { height: 60px; background: #333; color: #fff; }
 <div class="frame"><div class="inner">
   <main>
     <section>SECTION 0</section><section>SECTION 1</section><section>SECTION 2</section><section>SECTION 3</section><section>SECTION 4</section>
+    <div class="picture"><img loading="lazy" src="media/growth.svg" alt=""></div>
     <footer>FOOTER_END</footer>
   </main>
   <aside>SIDE_COLUMN</aside>
