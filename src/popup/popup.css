@@ -111,6 +111,7 @@ footer {
     --text: #e8eaed;
     --text-muted: #bdc1c6;
     --focus-ring: #e8eaed;
+    --error: #f28b82;
   }
   .brand-icon, .website-link img, .icon-button img, .select-caret { filter: invert(1); }
   button { border-color: #5f6368; background: #35363a; }
