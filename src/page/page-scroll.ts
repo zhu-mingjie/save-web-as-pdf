@@ -18,6 +18,21 @@ import { pageScroller, type Scroller } from "./scroller";
 import { elementDocumentBottom, nextFrame, sleep, throwIfCanceled } from "./preparation-support";
 
 const QUIET_STEPS = 4;
+const STEP_MS = 80;
+const LATE_FRAME_MS = 1_000;
+
+// Waits for what a scroll step sets in motion: one frame is enough to trigger
+// lazy loading, more time is needed only while the page reacts to scrolling. A
+// page learns that it was scrolled with its next frame, so without one a list
+// would never draw the rows that are passed. Tabs that paint none at all are not
+// waited for again.
+function createStepWait(signal: AbortSignal): (quiet: boolean) => Promise<void> {
+  let limit = LATE_FRAME_MS;
+  return async (quiet) => {
+    const [painted] = await Promise.all([nextFrame(signal, limit), quiet ? undefined : sleep(STEP_MS, signal)]);
+    if (!painted) limit = STEP_MS;
+  };
+}
 
 export interface ScrollResult {
   stopReason: PreparationStopReason;
@@ -37,6 +52,7 @@ export async function preScrollUp(
   let distance = 0;
   let quietSteps = 0;
   let height = initialHeight;
+  const waitForStep = createStepWait(signal);
   recorder.sample();
   for (let scrollSteps = 0; scrollSteps < MAX_SCROLL_ITERATIONS; scrollSteps += 1) {
     const result = (stopReason: PreparationStopReason): ScrollResult => ({ stopReason, observedGrowth, scrollSteps });
@@ -50,9 +66,8 @@ export async function preScrollUp(
     const step = Math.min(position, scroller.view() * 0.85);
     scroller.to(position - step);
     distance += step;
-    if (atStart) await sleep(180, signal);
-    else if (quietSteps < QUIET_STEPS) await sleep(80, signal);
-    else await nextFrame(signal);
+    await waitForStep(quietSteps >= QUIET_STEPS && !atStart);
+    if (atStart) await sleep(100, signal);
     const added = scroller.extent() - height;
     const grew = added > LAYOUT_STABILITY_TOLERANCE_PX;
     height += added;
@@ -93,9 +108,10 @@ export async function preScroll(
   let idleSteps = 0;
   const startPosition = plan.scrollTarget ? Math.max(0, plan.scrollTarget.getBoundingClientRect().top + window.scrollY) : 0;
   let position = startPosition;
+  const waitForStep = createStepWait(signal);
 
   scroller.to(position);
-  await sleep(80, signal);
+  await waitForStep(false);
 
   if (plan.mode === "loaded-snapshot") {
     return { stopReason: "loaded-boundary", observedGrowth: 0, scrollSteps: 0 };
@@ -133,10 +149,7 @@ export async function preScroll(
     // Scrolling stops where the page ends for now. What this step adds below
     // that end still has to be scrolled to.
     position = Math.min(next, Math.max(0, height - scroller.view()));
-    // One frame is enough to trigger lazy loading; wait longer only while the
-    // page reacts to scrolling.
-    if (quietSteps < QUIET_STEPS) await sleep(80, signal);
-    else await nextFrame(signal);
+    await waitForStep(quietSteps >= QUIET_STEPS);
 
     const nextHeight = scroller.extent();
     const grew = nextHeight > lastHeight + LAYOUT_STABILITY_TOLERANCE_PX;

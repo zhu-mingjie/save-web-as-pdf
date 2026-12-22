@@ -36,13 +36,14 @@ export function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-// The next painted frame, or a short delay where the tab paints none.
-export async function nextFrame(signal: AbortSignal): Promise<void> {
+// The next painted frame, or a delay where the tab paints none. Returns whether
+// there was one.
+export async function nextFrame(signal: AbortSignal, limitMs = 60): Promise<boolean> {
   throwIfCanceled(signal);
-  await new Promise<void>((resolve) => {
-    const timer = setTimeout(done, 60);
-    const frame = requestAnimationFrame(done);
-    function done() { clearTimeout(timer); cancelAnimationFrame(frame); resolve(); }
+  return new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => done(false), limitMs);
+    const frame = requestAnimationFrame(() => done(true));
+    function done(painted: boolean) { clearTimeout(timer); cancelAnimationFrame(frame); resolve(painted); }
   });
 }
 
