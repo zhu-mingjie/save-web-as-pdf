@@ -9,7 +9,11 @@
      ?column: a floating column that is longer than the boxes around it needs room
      for the margin below it, or it goes to the next page as a whole.
      Once a late picture that lies over its frame has loaded, Chrome says that the
-     automatic margins of the column around it are 0. -->
+     automatic margins of the column around it are 0. The pinned box keeps a closed
+     panel above the window, which the next page would draw over the end of this.
+     With ?hidden-long it is made of generated content.
+     ?padding: three pixels are missing for the padding of the last box, which goes
+     to the next page as a whole. -->
 <style>
 body { margin: 0; font: 16px sans-serif; }
 main { max-width: 600px; margin: 0 auto; }
@@ -18,6 +22,11 @@ main { max-width: 600px; margin: 0 auto; }
 section { height: 500px; margin: 10px 0; background: #eef; }
 footer { height: 60px; background: #333; color: #fff; }
 .pinned { position: fixed; right: 20px; top: 80px; padding: 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 9px #888; opacity: .9; }
+.panel, .hidden-long .pinned::before { position: absolute; right: 0; top: -280px; width: 300px; height: 200px; background: #fff; }
+.hidden-long .pinned::before { content: "CLOSED_PANEL"; }
+.hidden-long .panel { display: none; }
+.last { display: none; height: 60px; padding-bottom: 75px; background: #246; color: #fff; }
+.padding .last { display: block; }
 .hidden-long section { height: 5000px; }
 .column .frame { display: flex; justify-content: center; height: 300px; }
 .column .inner { width: 1000px; }
@@ -35,11 +44,12 @@ footer { height: 60px; background: #333; color: #fff; }
   </main>
   <aside>SIDE_COLUMN</aside>
 </div></div>
+<div class="last">LAST_BOX</div>
 <script>
 const kind = location.search.slice(1), growing = document.querySelectorAll('section')[2];
 document.body.className = kind;
-document.body.insertAdjacentHTML('beforeend', `<style>.growing { padding-bottom: ${Number(kind) || 0}px; }</style>
-  ${kind === 'column' ? '' : '<div class="pinned">PINNED_BOX</div>'}<div class="extra" style="height: 100px; visibility: hidden" hidden></div>`);
+document.body.insertAdjacentHTML('beforeend', `<style>.growing { padding-bottom: ${kind === 'padding' ? 3 : Number(kind) || 0}px; }</style>
+  ${kind === 'column' ? '' : '<div class="pinned">PINNED_BOX<div class="panel">CLOSED_PANEL</div></div>'}<div class="extra" style="height: 100px; visibility: hidden" hidden></div>`);
 const toggle = printing => { growing.classList.toggle('growing', printing); document.querySelector('.extra').hidden = !(printing && kind.startsWith('hidden')); };
 addEventListener('beforeprint', () => toggle(true));
 addEventListener('afterprint', () => toggle(false));

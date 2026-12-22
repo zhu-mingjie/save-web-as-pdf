@@ -101,6 +101,12 @@ assert.deepEqual(await generate(height=>height>=1201+20?[[bar,article,text('0f',
 // One with nothing on the next page but its background and what is fixed to the
 // window is cut off at the end of the captured range.
 assert.deepEqual(await generate(()=>[[background,bar,article],[background,bar]]),['1, 1 cut',true,false]);
+// Neither does the last bit of a background need another sheet. The padding
+// below a footer does, because Chrome moves it as a whole: it was a blank strip.
+const box=(top,bottom)=>height=>`0 ${(height-bottom)*0.75} 720 ${(bottom-top)*0.75} re f\n`;
+assert.deepEqual(await generate(()=>[[bar,article],[bar,box(0,3)]]),['1, 1 cut',true,false]);
+assert.deepEqual(await generate(height=>height>=1203?[[bar,article,box(1000,1203)]]:[[bar,article,box(1000,1128)],[bar,box(0,75)]],{innerBottom:1200}),['1, 332, 8',false,false]);
+assert.deepEqual(await generate(()=>[[bar,article],[bar,box(0,75)]]),['1, 332, 1284, 1 cut',true,false]);
 // A background as tall as the page can end lower than the content that needs room.
 const main=height=>`0 ${(height-1200)*0.75} 720 900 re f\n`;
 assert.deepEqual(await generate(height=>height>=1201+25?[[main,bar,text('0f',1115)]]:[[main,bar],[main,moved]],{innerBottom:1094}),['1, 332, 31',false,false]);

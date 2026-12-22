@@ -197,17 +197,29 @@ export function releaseBottomBars(state: PagePreparationState): void {
 }
 
 // Hides what is fixed to the window but parked outside it, such as closed
-// drawers and buttons that slide in later. Below the edge of the first sheet
-// they would come out at the top of the next one.
+// drawers and buttons that slide in later, and cuts off what a fixed bar keeps
+// above the window, such as a closed menu or more of its background. Every sheet
+// draws them again: below the window they would come out at the top of the next
+// sheet, above it at the end of the one before.
 export function hideParkedBoxes(state: PagePreparationState): void {
   const isOutside = ({ left, right, top, bottom }: DOMRect) =>
     right <= 0 || left >= window.innerWidth || bottom <= 0 || top >= window.innerHeight;
-  const parked = pageRoots().flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("*"))).filter((element) => {
-    if (!(element instanceof HTMLElement) || getComputedStyle(element).position !== "fixed" || !hangsOnWindow(element)) return false;
+  const parked: HTMLElement[] = [];
+  const standing: Array<[HTMLElement, number]> = [];
+  for (const element of pageRoots().flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("*")))) {
+    if (!(element instanceof HTMLElement)) continue;
+    const { position, clipPath, transform, scale, rotate } = getComputedStyle(element);
+    if (position !== "fixed" || !hangsOnWindow(element)) continue;
     const boxes = [element, ...element.querySelectorAll("*")].map((part) => part.getBoundingClientRect()).filter(({ width, height }) => width > 0 && height > 0);
-    return boxes.length > 0 && boxes.every(isOutside);
-  });
+    if (boxes.length === 0) continue;
+    if (boxes.every(isOutside)) parked.push(element);
+    // Generated content reaches there as well, but has no box to be measured.
+    else if (clipPath === "none" && scale === "none" && rotate === "none" && /^(?:none|matrix\(1, 0, 0, 1, .*)$/.test(transform)) {
+      standing.push([element, element.getBoundingClientRect().top]);
+    }
+  }
   for (const box of parked) hideTemporarily(state, box);
+  for (const [box, top] of standing) applyTemporaryStyle(state, box, "clip-path", `inset(${-top}px -100vmax -100vmax)`);
 }
 
 // Some boxes hold the fixed elements inside them, which then scroll along.

@@ -346,6 +346,14 @@ export async function generatePdf(
       return growth > 0 && growth < extra - ROUNDING_PX ? Math.ceil(growth) + ROUNDING_PX : 0;
     };
 
+    // Whether the pages after the planned ones can be left out. Backgrounds are
+    // worth no page, but a longer sheet: Chrome moves the padding below a footer
+    // as a whole, and a blank strip would take its place.
+    const isSpare = async (printed: Print): Promise<boolean> => {
+      const rest = await pdfRest(printed.pdf, plan.estimatedPageCount);
+      return rest === "nothing" || (rest === "boxes" && (shortened || plan.mode === "paginated"));
+    };
+
     // Finds the sheet that holds the captured range, given a print on the first
     // one. Chrome moves to the next page as a whole what does not fit: a line, a
     // picture, even a floating column. The sheet may be cut where nothing but
@@ -353,11 +361,11 @@ export async function generatePdf(
     const fitOnePage = async (start: Print): Promise<Print> => {
       if (plan.mode === "paginated") {
         // Moving content across page breaks can take a page more. One that only
-        // repeats what is fixed to the window is left out.
-        const isBlank = start.pageCount > plan.estimatedPageCount && await pdfRest(start.pdf, plan.estimatedPageCount) === "nothing";
-        return isBlank ? print(plan.paperHeight, true) : start;
+        // repeats what is fixed to the window or ends a background is left out.
+        const isLonger = start.pageCount > plan.estimatedPageCount;
+        return isLonger && await isSpare(start) ? print(plan.paperHeight, true) : start;
       }
-      const holdsAll = async (printed: Print) => printed.pageCount === 1 || await pdfRest(printed.pdf) === "nothing";
+      const holdsAll = async (printed: Print) => printed.pageCount === 1 || await isSpare(printed);
       const finish = async (printed: Print, extra: number) => (printed.pageCount === 1 ? printed : print(sheet(extra), true));
       const attempt = async (extra: number) => {
         const printed = await print(sheet(extra));
@@ -385,7 +393,7 @@ export async function generatePdf(
       }
       // Something grows with the sheet. Rather a page more than a part of the
       // content, but shapes alone are not worth one.
-      return shortened || await pdfRest(start.pdf) === "shapes" ? print(sheet(0), true) : start;
+      return shortened || await pdfRest(start.pdf) !== "content" ? print(sheet(0), true) : start;
     };
 
     // Chrome scales the whole page down (up to 1.5 times) when the printed

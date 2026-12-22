@@ -375,7 +375,7 @@ try {
     assert.equal(result.diagnostics.attempts.length, 3, 'print growth: a long sheet shows how long it has to be');
     console.log(`print-growth.html?${growth} OK`, { prints: result.diagnostics.attempts.length, blank: Math.round(blank) });
   }
-  for (const [kind, pages, prints] of [['column', 1, 1], ['hidden', 1, 2], ['hidden-long', 2, 2], ['600', 1, 4], ['2000', 3, 3]]) {
+  for (const [kind, pages, prints] of [['column', 1, 1], ['padding', 1, 3], ['hidden', 1, 2], ['hidden-long', 2, 2], ['600', 1, 4], ['2000', 3, 3]]) {
     // A column that lacks only the room for the margin below it would go to the
     // next page as a whole (CSDN). An invisible box below the end is not worth a
     // longer sheet, even if the next page repeats what is pinned to the window
@@ -387,7 +387,9 @@ try {
     assert.equal(result.diagnostics.attempts.length, prints, `print growth ${kind}: number of prints`);
     for (const text of ['HEADER_TOP', 'SECTION 0', 'SECTION 4', 'FOOTER_END', 'SIDE_COLUMN']) assert.ok(pdf.text.includes(text), `print growth ${kind}: ${text}`);
     if (kind !== 'column') assert.equal(pdf.text.split('PINNED_BOX').length - 1, pages, `print growth ${kind}: the pinned box`);
-    if (kind !== '2000') assert.ok(pdf.total - result.prepared.exportHeight - (Number(kind) || 0) <= 10, `print growth ${kind}: blank paper at the end`);
+    assert.ok(!pdf.text.includes('CLOSED_PANEL'), `print growth ${kind}: a closed panel must not cover the end of the page`);
+    if (kind === 'padding') assert.equal(result.diagnostics.clipped, false, 'print growth: no blank strip instead of the padding below the footer');
+    if (kind !== '2000') assert.ok(pdf.total - result.prepared.exportHeight - (kind === 'padding' ? 3 : Number(kind) || 0) <= 10, `print growth ${kind}: blank paper at the end`);
     console.log(`print-growth.html?${kind} OK`, { prints: result.diagnostics.attempts.length, pages: pdf.pages.length });
   }
   {

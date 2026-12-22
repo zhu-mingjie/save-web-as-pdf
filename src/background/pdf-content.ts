@@ -77,6 +77,8 @@ async function readCommands({ dictionary, data }: PdfStream, limit = MAX_CONTENT
   return decode(content.subarray(0, limit));
 }
 
+const pageHeight = ({ text }: PdfFile): number => Number(/\/MediaBox\s*\[\s*0\s+0\s+[\d.]+\s+([\d.]+)/.exec(text)?.[1]);
+
 // The drawing commands of every page, in order.
 function pageStreams(file: PdfFile): Array<PdfStream | undefined> {
   return Array.from(file.text.matchAll(/\/Type\s*\/Page(?![a-zA-Z])/g), ({ index }) => {
@@ -237,34 +239,38 @@ async function isAlike(file: PdfFile, one: string, other: string): Promise<boole
   return true;
 }
 
-export type Rest = "nothing" | "shapes" | "content";
+export type Rest = "nothing" | "boxes" | "shapes" | "content";
+// Boxes that reach less far into a page are the end of one that was printed.
+const SLIVER = 9;
 
-// What the pages after the planned ones draw themselves: text and images, or
-// only shapes. What is fixed to the window comes again in the same place on
-// every page and does not count.
+// What the pages after the planned ones draw themselves: text and images, only
+// shapes, or only plain rectangles, which are backgrounds and borders. What is
+// fixed to the window comes again in the same place on every page and does not
+// count.
 export async function pdfRest(pdf: Uint8Array, plannedPages = 1): Promise<Rest> {
   try {
     const file = openPdf(pdf);
     const [first, ...others] = pageStreams(file);
     const rest = await Promise.all(others.slice(plannedPages - 1).map((stream) => readCommands(stream!)));
-    // Plain rectangles are backgrounds and borders.
-    const marks = rest.flatMap((commands) => readMarks(commands)).filter(({ kind }) => kind !== "box");
+    const marks = rest.flatMap((commands) => readMarks(commands));
     if (marks.length === 0) return "nothing";
+    const height = pageHeight(file);
     const before = new Map<string, Set<string>>();
     for (const { kind, look, place } of readMarks(await readCommands(first!))) {
       const key = `${kind} ${place}`;
       before.set(key, (before.get(key) ?? new Set<string>()).add(look));
     }
-    let shapes = false;
-    for (const { kind, look, place } of marks) {
+    let found: Rest = "nothing";
+    for (const { kind, look, place, bottom } of marks) {
       const inPlace = before.get(`${kind} ${place}`);
       let isRepeated = inPlace?.has(look) ?? false;
       if (kind === "image") for (const other of inPlace ?? []) isRepeated ||= await isAlike(file, look, other);
       if (isRepeated) continue;
-      if (kind !== "shape") return "content";
-      shapes = true;
+      if (kind === "text" || kind === "image") return "content";
+      if (kind === "shape") found = "shapes";
+      else if (found === "nothing" && height - bottom > SLIVER) found = "boxes";
     }
-    return shapes ? "shapes" : "nothing";
+    return found;
   } catch {
     // Better a longer PDF than a part of it.
     return "content";
@@ -300,16 +306,15 @@ function isAmong(marks: Mark[], { kind, look, place }: Mark, bottom: number): bo
 // background, and so is what is nearly as tall as the web page. What hangs on
 // the window is as far from that edge on both sheets, and nothing that moved
 // down with the longer one explains it.
-export async function pdfContentEnd(pdf: Uint8Array, shorter: Uint8Array, pageHeight: number): Promise<number | undefined> {
+export async function pdfContentEnd(pdf: Uint8Array, shorter: Uint8Array, webPageHeight: number): Promise<number | undefined> {
   try {
     const [file, before] = [openPdf(pdf), openPdf(shorter)];
-    const heights = [file, before].map(({ text }) => Number(/\/MediaBox\s*\[\s*0\s+0\s+[\d.]+\s+([\d.]+)/.exec(text)?.[1]));
-    const [height, shorterHeight] = heights as [number, number];
+    const [height, shorterHeight] = [pageHeight(file), pageHeight(before)];
     const marks = await readPage(file, pageStreams(file)[0]!);
     const earlier: Mark[] = [];
     for (const page of pageStreams(before).slice(0, 2)) for (const mark of await readPage(before, page!)) earlier.push(mark);
     const isHanging = (mark: Mark) => isAmong(earlier, mark, mark.bottom) && !isAmong(marks, mark, mark.bottom + height - shorterHeight);
-    const isBackground = (mark: Mark) => mark.bottom <= 1 || mark.height > pageHeight * BACKGROUND_SHARE;
+    const isBackground = (mark: Mark) => mark.bottom <= 1 || mark.height > webPageHeight * BACKGROUND_SHARE;
     const last = marks.sort((a, b) => a.bottom - b.bottom).find((mark) => !isBackground(mark) && !isHanging(mark));
     const end = height - (last?.bottom ?? Number.NaN);
     return Number.isFinite(end) ? end : undefined;
