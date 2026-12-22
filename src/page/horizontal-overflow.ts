@@ -50,11 +50,11 @@ function hideBesidePage(state: PagePreparationState, pageWidth: number): void {
   for (const element of boxes) applyTemporaryStyle(state, element, "display", "none");
 }
 
-// Chrome 159 counts content that a box clips horizontally (carousel rows
-// under overflow: hidden) when it decides whether the printed layout is wider
-// than the paper, and then shrinks the whole page up to 1.5 times. When a
-// print comes out shrunk, the background asks for these steps in turn and
-// keeps the first one that prints at full scale:
+// Chrome also counts positioned content that a box clips horizontally (the
+// slides of a carousel under overflow: hidden) when it decides whether the
+// printed layout is wider than the paper, and then shrinks the whole page up
+// to 1.5 times. When a print comes out shrunk, the background asks for these
+// steps in turn and keeps the first one that prints at full scale:
 //   1: take out of layout what lies entirely beyond the right edge of a box
 //      that clips it (never visible on screen; in a left-to-right row nothing
 //      before it moves);

@@ -283,9 +283,9 @@ try {
     console.log('absolute-viewport-left.html OK', { firstScale: result.diagnostics.shrink.measured, pinned: result.diagnostics.pinnedViewportSizes });
   }
   {
-    // Chrome 159 counted content clipped by carousels when deciding to
-    // shrink the printed page (Michelin Guide Japan). Chrome here does not, so
-    // the steps that remove that overflow are checked on the layout directly.
+    // Chrome does not shrink the print for these rows of flex items, as it does
+    // for the slides below and on Michelin Guide Japan, so the steps that remove
+    // clipped overflow are checked on the layout directly.
     await open('clipped-carousels.html');
     const steps = await evaluate('testOverflowSteps()');
     assert.ok(steps.before.outside > 0 && steps.before.crossing > 0, 'fixture must clip overflow past the page edge');
