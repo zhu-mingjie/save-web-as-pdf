@@ -227,6 +227,8 @@ export async function generatePdf(
     const layout = await session.send<LayoutMetricsResponse>("Page.getLayoutMetrics");
     const metrics = normalizeMetrics(layout);
     await validatePreparedMetrics(tabId, metrics, prepared);
+    // Device metrics are set in unzoomed pixels, the page reports zoomed ones.
+    const zoom = await chrome.tabs?.getZoom(tabId).catch(() => 1) ?? 1;
     const viewports = {
       chrome: layout.cssLayoutViewport,
       page: (await chrome.scripting.executeScript({ target: { tabId }, func: pageViewport })).find((entry) => entry.frameId === 0)?.result
@@ -281,7 +283,7 @@ export async function generatePdf(
     let pinnedViewportSizes = 0;
     const shrink: { measured?: number; overflow?: unknown; overflowAtPaperSize?: unknown; steps: Array<{ step: number; changed: unknown; scale?: number; pages?: number; kept: boolean; overflowAfter?: unknown }> } = { steps: [] };
     const isFullScale = (scale: number | undefined) =>
-      scale === undefined || scale >= FULL_SCALE_POINTS_PER_CSS_PX * 0.99;
+      scale === undefined || scale >= FULL_SCALE_POINTS_PER_CSS_PX * plan.scale * 0.99;
 
     // Chrome scales the whole page down (up to 1.5 times) when the printed
     // layout reaches past the paper width, leaving the lower part of the sheet
@@ -334,7 +336,7 @@ export async function generatePdf(
       const viewport = prepared.diagnostics.viewport;
       try {
         await session.send("Emulation.setDeviceMetricsOverride", {
-          width: viewport.width, height: Math.min(100_000, Math.round(paperHeight * PDF_DPI)), deviceScaleFactor: 0, mobile: false
+          width: Math.round(viewport.width * zoom), height: Math.min(100_000, Math.round(paperHeight * PDF_DPI * zoom)), deviceScaleFactor: 0, mobile: false
         });
         await wait(250);
         shrink.overflowAtPaperSize = await hooks.horizontalOverflow("describe").catch((error) => String(error));
@@ -392,7 +394,7 @@ export async function generatePdf(
       if (!hooks || pinnedViewportSizes > 0) return false;
       const viewport = prepared.diagnostics.viewport;
       await session.send("Emulation.setDeviceMetricsOverride", {
-        width: viewport.width, height: viewport.height + 600, deviceScaleFactor: 0, mobile: false
+        width: Math.round(viewport.width * zoom), height: Math.round((viewport.height + 600) * zoom), deviceScaleFactor: 0, mobile: false
       });
       try {
         await wait(250);
