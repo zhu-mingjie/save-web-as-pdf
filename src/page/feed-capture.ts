@@ -199,10 +199,17 @@ function matchItems(record: ContainerRecord, seen: SeenItem[]): Map<SeenItem, Re
   }
   keepAdjacent(record, matched);
   // Items that come back where they were or, in a list made anew, elsewhere.
+  const others = seen.filter((entry) => !matched.has(entry));
+  if (others.length === 0) return matched;
   const taken = new Set(matched.values());
-  for (const entry of seen) {
-    if (matched.has(entry)) continue;
-    const alike = record.items.filter((item) => !taken.has(item) && item.signature === entry.signature);
+  const bySignature = new Map<string, RecordedItem[]>();
+  for (const item of record.items) {
+    const known = bySignature.get(item.signature);
+    if (known) known.push(item);
+    else bySignature.set(item.signature, [item]);
+  }
+  for (const entry of others) {
+    const alike = (bySignature.get(entry.signature) ?? []).filter((item) => !taken.has(item));
     const item = alike.find((item) => isAt(item, entry)) ?? (anew && entry.effective && alike.length === 1 && alike[0]!.lost ? alike[0] : undefined);
     if (item) { matched.set(entry, item); taken.add(item); }
   }
@@ -252,15 +259,29 @@ export class FeedRecorder {
   appendedBelow(top: number): boolean {
     if (this.observer) this.handleMutations(this.observer.takeRecords());
     this.appended = this.appended.filter((item) => item.batch >= this.batch - 3);
-    return this.appended.some(({ element, batch }) => {
-      const older = (sibling: Element | null) => sibling !== null && (this.addedIn.get(sibling) ?? 0) < batch;
-      let before = element.previousElementSibling;
-      while (before && !older(before)) before = before.previousElementSibling;
-      let after = 0;
-      for (let next = element.nextElementSibling; next && after <= 2; next = next.nextElementSibling) if (older(next)) after += 1;
-      const rect = element.getBoundingClientRect();
-      return before !== null && after <= 2 && rect.height >= MIN_ITEM_HEIGHT_PX && this.scroller.locate(rect.top) >= top;
-    });
+    const lists = new Map<Element, Set<number>>();
+    for (const { element, batch } of this.appended) {
+      const list = element.parentElement;
+      if (list) lists.set(list, (lists.get(list) ?? new Set<number>()).add(batch));
+    }
+    return Array.from(lists).some(([list, batches]) => Array.from(batches).some((batch) => this.grewAtEnd(list, batch, top)));
+  }
+
+  // Looks at the children once, from the end: a list can get thousands at once.
+  private grewAtEnd(list: Element, batch: number, top: number): boolean {
+    let found = false;
+    let olderAfter = 0;
+    for (let child = list.lastElementChild; child && olderAfter <= 2; child = child.previousElementSibling) {
+      const addedIn = this.addedIn.get(child) ?? 0;
+      if (addedIn < batch) {
+        if (found) return true;
+        olderAfter += 1;
+      } else if (addedIn === batch && !found) {
+        const rect = child.getBoundingClientRect();
+        found = rect.height >= MIN_ITEM_HEIGHT_PX && this.scroller.locate(rect.top) >= top;
+      }
+    }
+    return false;
   }
 
   private addCandidates(root: Element): void {
@@ -403,8 +424,19 @@ export class FeedRecorder {
       const horizontal = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left);
       return vertical > Math.min(a.height, b.height) * 0.5 && horizontal > Math.min(a.width, b.width) * 0.5;
     };
-    const items = record.items.filter((item, index) => !record.items.some((other, otherIndex) =>
-      (item.effective ? other.effective && otherIndex > index : other.effective || otherIndex > index) && overlaps(item, other)));
+    // Only neighbours can overlap; there may be thousands of items.
+    const order = record.items.map((item, index) => ({ item, index })).sort((a, b) => a.item.top - b.item.top);
+    const dropped = new Set<RecordedItem>();
+    const givesWay = (a: { item: RecordedItem; index: number }, b: { item: RecordedItem; index: number }) =>
+      a.item.effective ? b.item.effective && b.index > a.index : b.item.effective || b.index > a.index;
+    for (const [position, current] of order.entries()) {
+      for (let next = position + 1; next < order.length && order[next]!.item.top < current.item.top + current.item.height; next += 1) {
+        if (!overlaps(current.item, order[next]!.item)) continue;
+        if (givesWay(current, order[next]!)) dropped.add(current.item);
+        if (givesWay(order[next]!, current)) dropped.add(order[next]!.item);
+      }
+    }
+    const items = record.items.filter((item) => !dropped.has(item));
     // Placeholders after the last item with text or media are where the feed
     // stopped delivering content; they are not part of the captured range.
     const lastEffectiveTop = Math.max(...items.filter((item) => item.effective).map((item) => item.top));
