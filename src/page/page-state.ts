@@ -16,14 +16,34 @@ export interface TemporaryAttributeChange {
   appliedValue: string;
 }
 
+// Changes made to the page, in order. There can be thousands, so one that was
+// made before is looked up by its element and name.
+export class ChangeList<Change extends { element: Element }> {
+  private readonly changes: Change[] = [];
+  private readonly index = new WeakMap<Element, Map<string, Change>>();
+
+  find(element: Element, name: string): Change | undefined {
+    return this.index.get(element)?.get(name);
+  }
+
+  add(name: string, change: Change): void {
+    this.changes.push(change);
+    this.index.set(change.element, (this.index.get(change.element) ?? new Map<string, Change>()).set(name, change));
+  }
+
+  latestFirst(): Change[] {
+    return [...this.changes].reverse();
+  }
+}
+
 export interface PagePreparationState {
   scrollX: number;
   scrollY: number;
   // The scrolling pane of a page whose window stays still, and its position.
   pane?: { element: HTMLElement; top: number; left: number };
   styleElement: HTMLStyleElement;
-  styleChanges: TemporaryStyleChange[];
-  attributeChanges: TemporaryAttributeChange[];
+  styleChanges: ChangeList<TemporaryStyleChange>;
+  attributeChanges: ChangeList<TemporaryAttributeChange>;
   nodes: HTMLElement[];
   fonts: FontFace[];
   animations?: AnimationSettler;

@@ -78,13 +78,13 @@ export function applyTemporaryStyle(
   property: string,
   value: string
 ): void {
-  const existing = state.styleChanges.find((change) => change.element === element && change.property === property);
+  const existing = state.styleChanges.find(element, property);
   if (existing) {
     element.style.setProperty(property, value, "important");
     existing.appliedValue = value;
     return;
   }
-  state.styleChanges.push({
+  state.styleChanges.add(property, {
     element,
     property,
     originalValue: element.style.getPropertyValue(property),
@@ -101,13 +101,13 @@ export function applyTemporaryAttribute(
   name: string,
   value: string
 ): void {
-  const existing = state.attributeChanges.find((change) => change.element === element && change.name === name);
+  const existing = state.attributeChanges.find(element, name);
   if (existing) {
     element.setAttribute(name, value);
     existing.appliedValue = value;
     return;
   }
-  state.attributeChanges.push({ element, name, originalValue: element.getAttribute(name), appliedValue: value });
+  state.attributeChanges.add(name, { element, name, originalValue: element.getAttribute(name), appliedValue: value });
   element.setAttribute(name, value);
 }
 

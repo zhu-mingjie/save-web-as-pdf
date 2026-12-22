@@ -6,7 +6,7 @@ import {
 } from "../shared/constants";
 import type { CaptureMode, PreparationDiagnostics, PrepareResult } from "../shared/types";
 import type { PagePreparationState } from "./page-state";
-import { hasPageState, setPageState, takePageState } from "./page-state";
+import { ChangeList, hasPageState, setPageState, takePageState } from "./page-state";
 import { addDecorations } from "./decorations";
 import { userError } from "../shared/i18n";
 import type { ExportDecorations } from "../shared/settings";
@@ -56,8 +56,8 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     scrollX,
     scrollY,
     styleElement,
-    styleChanges: [],
-    attributeChanges: [], nodes: [], fonts: []
+    styleChanges: new ChangeList(),
+    attributeChanges: new ChangeList(), nodes: [], fonts: []
   };
   setPageState(state);
 
@@ -173,7 +173,7 @@ export async function cleanupPage(): Promise<void> {
   for (const node of state.nodes) node.remove();
   for (const font of state.fonts) document.fonts.delete(font);
 
-  for (const change of [...state.styleChanges].reverse()) {
+  for (const change of state.styleChanges.latestFirst()) {
     const currentValue = change.element.style.getPropertyValue(change.property);
     const currentPriority = change.element.style.getPropertyPriority(change.property);
     if (currentValue !== change.appliedValue || currentPriority !== change.appliedPriority) continue;
@@ -185,7 +185,7 @@ export async function cleanupPage(): Promise<void> {
       if (change.element.getAttribute("style") === "") change.element.removeAttribute("style");
     }
   }
-  for (const change of [...state.attributeChanges].reverse()) {
+  for (const change of state.attributeChanges.latestFirst()) {
     if (change.element.getAttribute(change.name) !== change.appliedValue) continue;
     if (change.originalValue === null) change.element.removeAttribute(change.name);
     else change.element.setAttribute(change.name, change.originalValue);

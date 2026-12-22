@@ -99,15 +99,17 @@ function valueReferencesViewportUnit(
   return false;
 }
 
-function freezeDeclaration(
-  state: PagePreparationState,
+// A property to be set on an element, with its value.
+type PendingStyle = [HTMLElement, string, string];
+
+function frozenStyles(
   element: Element,
   declaration: CSSStyleDeclaration,
   freezeRootPercentages = false
-): number {
-  if (!(element instanceof HTMLElement)) return 0;
+): PendingStyle[] {
+  if (!(element instanceof HTMLElement)) return [];
   const computed = getComputedStyle(element);
-  let frozen = 0;
+  const frozen: PendingStyle[] = [];
   for (const property of VIEWPORT_LAYOUT_PROPERTIES) {
     const declared = declaration.getPropertyValue(property);
     // Wikipedia uses html/body height:100%. Once metadata becomes their sibling,
@@ -118,8 +120,7 @@ function freezeDeclaration(
     if (!declared || !valueReferencesViewportUnit(declared, element, new Set(), includePercentages)) continue;
     const resolved = computed.getPropertyValue(property).trim();
     if (!FREEZABLE_VALUE.test(resolved)) continue;
-    applyTemporaryStyle(state, element, property, resolved);
-    frozen += 1;
+    frozen.push([element, property, resolved]);
   }
   return frozen;
 }
@@ -130,20 +131,11 @@ function nestedSelector(selector: string, parent: string): string {
   return selector.includes("&") ? selector.replace(/&/g, `:is(${parent})`) : `:is(${parent}) ${selector}`;
 }
 
-function neutralizeForcedPageBreaks(
-  state: PagePreparationState,
-  element: Element,
-  declaration: CSSStyleDeclaration
-): number {
-  if (!(element instanceof HTMLElement)) return 0;
-  let neutralized = 0;
-  for (const property of FORCED_PAGE_BREAK_PROPERTIES) {
-    const value = declaration.getPropertyValue(property).trim().toLowerCase();
-    if (!FORCED_PAGE_BREAK_VALUES.has(value)) continue;
-    applyTemporaryStyle(state, element, property, "auto");
-    neutralized += 1;
-  }
-  return neutralized;
+function neutralizedPageBreaks(element: Element, declaration: CSSStyleDeclaration): PendingStyle[] {
+  if (!(element instanceof HTMLElement)) return [];
+  return FORCED_PAGE_BREAK_PROPERTIES
+    .filter((property) => FORCED_PAGE_BREAK_VALUES.has(declaration.getPropertyValue(property).trim().toLowerCase()))
+    .map((property) => [element, property, "auto"]);
 }
 
 // A rule that may size something by the viewport or force a page break.
@@ -193,8 +185,10 @@ export async function freezeViewportDependentSizing(
   startedAt: number,
   freezeRootPercentages: boolean
 ): Promise<FreezeResult> {
-  let frozen = 0;
-  let forcedPageBreaksNeutralized = 0;
+  // Everything is read before anything is written: a value read after a change
+  // costs a new layout of the whole page.
+  const frozen: PendingStyle[] = [];
+  const pageBreaks: PendingStyle[] = [];
   let inaccessibleStyleSheets = 0;
   let deadline = performance.now() + 40;
   const pause = async (): Promise<void> => {
@@ -259,8 +253,8 @@ export async function freezeViewportDependentSizing(
         }
         if (root instanceof ShadowRoot && selectsHost(selector)) matches.push(root.host);
         for (const element of matches) {
-          if (viewport) frozen += freezeDeclaration(state, element, style, freezeRootPercentages);
-          if (pageBreak) forcedPageBreaksNeutralized += neutralizeForcedPageBreaks(state, element, style);
+          if (viewport) frozen.push(...frozenStyles(element, style, freezeRootPercentages));
+          if (pageBreak) pageBreaks.push(...neutralizedPageBreaks(element, style));
         }
       }
     }
@@ -268,11 +262,12 @@ export async function freezeViewportDependentSizing(
 
   for (const element of roots.flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("[style]")))) {
     await pause();
-    frozen += freezeDeclaration(state, element, element.style, freezeRootPercentages);
-    forcedPageBreaksNeutralized += neutralizeForcedPageBreaks(state, element, element.style);
+    frozen.push(...frozenStyles(element, element.style, freezeRootPercentages));
+    pageBreaks.push(...neutralizedPageBreaks(element, element.style));
   }
 
-  return { frozen, forcedPageBreaksNeutralized, inaccessibleStyleSheets };
+  for (const [element, property, value] of [...frozen, ...pageBreaks]) applyTemporaryStyle(state, element, property, value);
+  return { frozen: frozen.length, forcedPageBreaksNeutralized: pageBreaks.length, inaccessibleStyleSheets };
 }
 
 // Viewport-sized boxes that stylesheets cannot reveal (cross-origin sheets,
@@ -316,7 +311,7 @@ export function freezeViewportSizes(): number {
   const snapshot = viewportSizeSnapshot;
   viewportSizeSnapshot = null;
   if (!state || !snapshot) return 0;
-  const changes: Array<[HTMLElement, string, string]> = [];
+  const changes: PendingStyle[] = [];
   for (const element of elementsForViewportSizes()) {
     const before = snapshot.get(element);
     if (!before) continue;
