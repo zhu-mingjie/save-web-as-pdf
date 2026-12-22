@@ -1,8 +1,51 @@
-# Save Web as PDF 0.5.5 — Test Candidate Verification Record
+# Test Plan and Verification Records — Save Web as PDF
 
-This file separates prior maintainer verification, automated checks for the current candidate, current manual browser checks, intentionally deferred coverage, and work reserved for the maintainer. Do not treat an item from one category as evidence for another.
+What a release candidate has to pass, and what was actually checked for each version, newest first. Automated checks, the maintainer's own acceptance and postponed coverage are kept apart: a result in one of them is no evidence for another. The checks themselves are described in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## Current 0.5.5 layout/metadata verification — 2026-10-09–10
+## 0.6.0 — acceptance by the maintainer (open)
+
+Install the test ZIP over the previous unpacked folder and reload the extension in `chrome://extensions`. The changes affect how pages are prepared, so ordinary pages matter as much as the new cases.
+
+- [ ] Pages with entrance animations (product and landing pages): nothing is blank, nothing is shifted or doubled
+- [ ] Web apps that scroll inside a pane (documents, chats, mail): the whole pane is saved, bars stay above and below it
+- [ ] Pages that keep only the visible rows (long tables in web apps, code viewers, long lists): every row is there once and the columns line up
+- [ ] Michelin Guide Japan, a long article with many images, a feed, a Wikipedia article, a Zhihu answer: as good as in 0.5.9
+- [ ] Switch to another tab during an export; close the popup during an export and open it again; cancel from the reopened popup
+- [ ] Edit Before Saving: remove an embedded frame, cancel an export, press Escape; the removed parts stay removed
+- [ ] Header and footer with URL and time; dark theme; one other interface language
+- [ ] Chrome's debugging bar now appears when the export starts
+
+## 0.6.0 — automated verification, 2026-12-22
+
+Package `save-web-as-pdf-v0.6.0.zip`: 929,812 bytes, 78 files, built from commit `74469cd`, SHA-256 `cdc9ebbf0e1409d94badbbad937b687a979e53a509e91b8cc1add6e77935b969`. Later commits change documents and the store screenshot only.
+
+| Check | Chrome 159.0.8154.112 | Chromium 121 (old headless mode) |
+| --- | --- | --- |
+| `npm run check`, `npm run package`, `npm run verify:release` | pass | – |
+| `test:page-layout` | pass | pass |
+| `test:capture-range`, 1280 × 900 at 100 % | pass | pass |
+| `test:capture-range`, 1366 × 768 at 175 % | pass | pass |
+| `test:pdf-integration` | pass | pass |
+| `test:extension-runtime` | pass | not possible (needs the Extensions debugging API) |
+
+- New cases were run against the code before each fix and failed there.
+- 112 page templates from npm packages, exported with 0.5.9 and 0.6.0: 110 look the same page by page. The AOS demo grew from 689 to 4,277 px, because its boxes are no longer left out. `invoice-print.html` fails with both versions in the test setup, because the page calls `window.print()` itself.
+- Restoration: after 140 exports at 175 % scaling, markup and scroll positions were as before, except for whitespace that Chrome rewrites in existing `style` attributes (8 pages).
+- Rows of numbered test lists that reached the PDF, 0.5.9 → 0.6.0: Clusterize.js table 7 → 100 of 100; keyed table with a wrong height guess 11 → 60 of 60; rows reused in place 8 → 60 of 60; block of rows that is moved 9 → 60 of 60; posts emptied outside the view 2 → 15 of 15.
+- Time: a page with 17,400 elements is prepared in about 5 s, one with 54,000 in about 18 s. A page with 12,000 elements sized in `vh` and a virtualized grid of 13,500 cells ran into the 20-second limit in 0.5.9; they are now prepared in 2.5 s and 5.4 s.
+- The unpacked ZIP was loaded in a normal window (Xvfb) with Chrome's debugging bar visible, and ten fixture pages were exported.
+- Not tested: real websites, Windows, macOS, a real download manager. Not covered by design: viewport lengths on `::before` and `::after`, panes that scroll by script only, content drawn on a canvas.
+
+## 0.5.6 to 0.5.9 — verification records
+
+Summaries; details are in the entries of the same dates in [HANDOFF_LOG.md](HANDOFF_LOG.md).
+
+- **0.5.9 (2026-12-10 and 11):** `npm run check` and all four browser suites, including the new `test:capture-range`, pass in Chrome 158 on Linux; popups in all 52 languages without overflow, right-to-left editor flow. The maintainer confirmed the Michelin Guide Japan export on Chrome 159 on Windows (4K at 175%) on 2026-12-11. CI runs all suites since then. Not tested: real X, Instagram and Weibo feeds, macOS.
+- **0.5.8 (2026-12-09):** `npm run check`, `test:page-layout`, `test:pdf-integration`, `test:extension-runtime` pass; the unzipped package loads in Chrome 158 with the new summary and an enabled review link.
+- **0.5.7 (2026-12-03):** the same four pass, with new cases for coloured page backgrounds and stretched columns. The maintainer reported it tested OK before the release.
+- **0.5.6 (2026-12-03):** `npm run check` and `test:extension-runtime` pass. In a real window (Xvfb), the native save dialog kept the page title as the file name with and without another extension listening to downloads; Escape saved nothing. Not run: Windows, macOS, a real download manager.
+
+## 0.5.5 layout/metadata verification — 2026-10-09–10
 
 - `scripts/check.mjs` passes typecheck, focused tests and build. No UI, permissions or dependency updates; version identifies this test candidate.
 - `test:page-layout`: production preparation/generator with real Chrome protocol, 8 local cases each on Chrome 154.0.8037.98 and actual Chrome 120.0.6099.109 old headless. Covers root/body `height:100%`, header/footer/both/none, short and 19,500 px long content, root CSS scaling, constrained body and a real post-preparation mutation. Short pages require one print/one PDF page; long requires one print/two PDF pages. Searchable start/end text, body and metadata links, first/last metadata placement, and style/node/font restoration pass. Real changes still reject before printing.
@@ -45,7 +88,7 @@ The 20-second optimization budget starts before task construction/copy and inclu
 - No personal paths, real file URLs, local development server addresses, source maps, TypeScript or dependencies directories in the archive. Binary font/CMap resources are inspected as files rather than decoded as text. The path scanner distinguishes PDF.js's generic diagnostic “file:// URLs” from a real file URL; a targeted test confirms actual path/authority URLs are still rejected. Upstream guarded Node-only branches are not used in browser processing; `process` is compile-defined as undefined and no external Node/native runtime module is loaded.
 - Source backup is on `fix/pdf-height-settings`, preserving the preceding unpushed cloud-handoff document commit. No Release/tag/store operation accompanies this ZIP.
 
-### Still awaiting maintainer acceptance
+### Awaiting maintainer acceptance at that time
 
 - [ ] Install the 0.5.3 ZIP on the reported Windows machine; exercise short/adaptive and long/final-remainder pages, full-save/edit-save, preview/download, settings persistence and optional metadata.
 - [ ] Windows/Linux current candidate installation and platform-specific behavior. Prior maintainer reports below are historical, not this version's acceptance.
@@ -84,7 +127,7 @@ Record the actual result when the candidate is built:
 - [x] TypeScript typecheck
 - [x] Filename regression tests, including Unicode, illegal characters, reserved names, blank input, byte limits, and repeated `.pdf` suffixes
 - [x] Export-plan regression tests, including the single-page boundary, maximum-height fallback, long-page planning, page counts, and PDF header/EOF validation
-- [x] All 52 locale catalogs have matching keys and valid placeholders
+- [x] All 11 locale catalogs have matching keys and valid placeholders
 - [x] Popup/source checks
 - [x] Production build
 - [x] Release-package validation, archive-root manifest, and absence of source/development debris
@@ -131,11 +174,10 @@ Static source or accessibility-tree inspection may support these items but does 
 
 ## Chrome Web Store work — maintainer owned
 
-- Enter `https://miengieh.com/save-web-as-pdf/privacy/` in the Developer Dashboard.
-- Confirm dashboard disclosures and Limited Use certification match `PRIVACY.md` and `CHROMEWEBSTORE.md`.
-- Upload the approved ZIP to the draft store item and perform the final store submission.
+- Keep the dashboard disclosures and the website's privacy policy in line with `PRIVACY.md` and `CHROMEWEBSTORE.md`; both change with 0.6.0 (see the readiness list in `CHROMEWEBSTORE.md`).
+- Upload the approved ZIP and submit it.
 
-The repository work may verify that the public policy URL is reachable and that a real current screenshot exists, but it must not mark the Developer Dashboard or store submission complete without maintainer action.
+The repository work may verify that the public policy URL is reachable and that a real current screenshot exists, but it must not mark dashboard or submission steps as done without the maintainer.
 
 ## Packaged-extension acceptance procedure
 

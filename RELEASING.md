@@ -23,7 +23,7 @@ Development setup is described in [DEVELOPMENT.md](DEVELOPMENT.md). Before packa
 npm run package
 ```
 
-This cleans previous `dist/` and `release/` output, runs filename, export-logic and locale tests, creates a fresh production build, validates `dist/`, creates the ZIP using the version in `manifest.json`, and validates its contents. Output:
+This cleans previous `dist/` and `release/` output, runs filename, export-logic and locale tests, creates a fresh production build, validates `dist/` (including every file the manifest names and a scope of their own for the injected scripts), creates the ZIP using the version in `manifest.json`, and checks that it holds exactly the files in `dist/`. Output:
 
 ```text
 release/save-web-as-pdf-vX.X.X.zip
