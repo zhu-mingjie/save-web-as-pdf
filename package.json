@@ -25,9 +25,9 @@
     "test:capture-range": "node scripts/test-capture-range-integration.mjs"
   },
   "devDependencies": {
-    "@types/chrome": "^0.0.287",
+    "@types/chrome": "^0.3.10",
     "esbuild": "^0.28.2",
-    "typescript": "^5.7.3"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "pdf-lib": "1.17.1",
