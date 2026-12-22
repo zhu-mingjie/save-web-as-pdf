@@ -61,6 +61,8 @@ export interface PreparationDiagnostics {
   horizontalOverflowClipped?: boolean;
   // Elements kept visible that the page hides again when scrolled back.
   revealed?: number;
+  // Set when the page scrolls in a pane: whether the pane could be unfolded.
+  paneExpanded?: boolean;
   contentBottom?: number;
   exportHeight?: number;
   feed?: FeedDiagnostics;

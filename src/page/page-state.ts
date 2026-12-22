@@ -17,6 +17,8 @@ export interface TemporaryAttributeChange {
 export interface PagePreparationState {
   scrollX: number;
   scrollY: number;
+  // The scrolling pane of a page whose window stays still, and its position.
+  pane?: { element: HTMLElement; top: number; left: number };
   styleElement: HTMLStyleElement;
   styleChanges: TemporaryStyleChange[];
   attributeChanges: TemporaryAttributeChange[];

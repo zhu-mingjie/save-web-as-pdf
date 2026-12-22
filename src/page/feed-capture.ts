@@ -10,6 +10,8 @@
 // contains exactly the captured range, in order, without duplicates or the
 // feed's estimated empty height.
 
+import type { Scroller } from "./scroller";
+
 const MIN_ITEM_HEIGHT_PX = 24;
 const MIN_ITEM_WIDTH_PX = 40;
 const MIN_CONTAINER_ITEMS = 3;
@@ -103,7 +105,7 @@ export class FeedRecorder {
   // Whether items were recently added at the end of an existing list, below a
   // document position. Replaced placeholders, sections filled in place and
   // advertisements between paragraphs are not appended items.
-  appendedBelow(top: number): boolean {
+  appendedBelow(top: number, scroller: Scroller): boolean {
     if (this.observer) this.handleMutations(this.observer.takeRecords());
     this.appended = this.appended.filter((item) => item.batch >= this.batch - 3);
     return this.appended.some(({ element, batch }) => {
@@ -113,7 +115,7 @@ export class FeedRecorder {
       let after = 0;
       for (let next = element.nextElementSibling; next && after <= 2; next = next.nextElementSibling) if (older(next)) after += 1;
       const rect = element.getBoundingClientRect();
-      return before !== null && after <= 2 && rect.height >= MIN_ITEM_HEIGHT_PX && rect.top + window.scrollY >= top;
+      return before !== null && after <= 2 && rect.height >= MIN_ITEM_HEIGHT_PX && scroller.locate(rect.top) >= top;
     });
   }
 

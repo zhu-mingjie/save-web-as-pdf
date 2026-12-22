@@ -14,6 +14,7 @@ import { paintedContentBottom } from "./content-bounds";
 import { FeedRecorder } from "./feed-capture";
 import { createCapturePlan } from "./capture-plan";
 import { preScroll } from "./page-scroll";
+import { expandPane, findMainPane, pageScroller, paneScroller } from "./scroller";
 import { resumeAnimations, RevealRecorder, settleAnimations } from "./reveal";
 import { clipPrintOnlyHorizontalOverflow, forgetHorizontalOverflow } from "./horizontal-overflow";
 import { forgetViewportSizes, freezeViewportDependentSizing, snapshotViewportSizes } from "./viewport-units";
@@ -61,12 +62,14 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
   try {
     const plan = createCapturePlan(state);
     eagerLoadImages(state, plan.resourceRoots);
+    const pane = plan.mode === "full-page" ? findMainPane() : null;
+    if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft };
     const recorder = plan.mode === "full-page" ? new FeedRecorder() : null;
     settleAnimations();
     const reveals = plan.mode === "full-page" ? new RevealRecorder() : null;
     let scroll;
     try {
-      scroll = await preScroll(signal, plan, startedAt, recorder, reveals);
+      scroll = await preScroll(signal, plan, startedAt, recorder, reveals, pane ? paneScroller(pane) : pageScroller);
       await reveals?.settle(signal);
     } finally {
       recorder?.dispose();
@@ -87,6 +90,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     throwIfPreparationTimedOut(startedAt);
     const hasDecorations = !!decorations && (decorations.header !== "none" || decorations.footer !== "none");
     const freeze = await freezeViewportDependentSizing(state, signal, startedAt, hasDecorations);
+    const paneExpanded = pane ? expandPane(state, pane) : undefined;
     await addDecorations(state, decorations, signal);
     const horizontalOverflowClipped = clipPrintOnlyHorizontalOverflow(state);
     window.scrollTo({ top: scrollY, left: scrollX, behavior: "instant" });
@@ -128,6 +132,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       resourceWaitTimedOut,
       horizontalOverflowClipped,
       revealed,
+      paneExpanded,
       scrollSteps: scroll.scrollSteps,
       contentBottom,
       exportHeight,
@@ -177,6 +182,7 @@ export async function cleanupPage(): Promise<void> {
     else change.element.setAttribute(change.name, change.originalValue);
   }
   state.styleElement.remove();
+  state.pane?.element.scrollTo({ top: state.pane.top, left: state.pane.left, behavior: "instant" });
   window.scrollTo({ top: state.scrollY, left: state.scrollX, behavior: "instant" });
   // Opening preview backgrounds the source tab, where animation frames may
   // pause indefinitely. Restoration is already applied; don't stall editor or
