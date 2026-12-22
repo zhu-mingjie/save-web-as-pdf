@@ -137,7 +137,6 @@ export function createSourcePageMetadata(
   return {
     title,
     url,
-    hostname: hostnameFromUrl(url),
     filename: createPdfFilename(title, url)
   };
 }

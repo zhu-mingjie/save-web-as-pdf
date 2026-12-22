@@ -8,13 +8,11 @@ import {
 } from "../shared/constants";
 import { userError } from "../shared/i18n";
 import { pageMetrics } from "../shared/page-metrics";
-import type { PageMetrics } from "../shared/types";
 import type { PagePreparationState } from "./page-state";
 
 export interface StabilityResult {
   stable: boolean;
   stableSamples: number;
-  metrics: PageMetrics;
 }
 
 export function throwIfCanceled(signal: AbortSignal): void {
@@ -151,9 +149,9 @@ export async function waitForStableLayout(signal: AbortSignal, timeoutMs: number
       Math.abs(current.height - previous.height) <= LAYOUT_STABILITY_TOLERANCE_PX;
     stableSamples = stable ? stableSamples + 1 : 0;
     if (stableSamples >= LAYOUT_STABLE_SAMPLE_COUNT) {
-      return { stable: true, stableSamples, metrics: current };
+      return { stable: true, stableSamples };
     }
     previous = current;
   }
-  return { stable: false, stableSamples, metrics: pageMetrics() };
+  return { stable: false, stableSamples };
 }

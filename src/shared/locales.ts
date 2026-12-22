@@ -72,8 +72,7 @@ const BASE_ALIASES: Record<string, LocaleCode> = {
   iw: "he",
   tl: "fil",
   in: "id",
-  pt: "pt_BR",
-  zh: "zh_CN"
+  pt: "pt_BR"
 };
 
 const TRADITIONAL_CHINESE_SUBTAGS = new Set(["hant", "tw", "hk", "mo"]);

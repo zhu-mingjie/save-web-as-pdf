@@ -7,7 +7,6 @@ import { pageMetrics } from "../shared/page-metrics";
 
 interface LayoutMetricsResponse {
   cssContentSize?: { width: number; height: number };
-  contentSize?: { width: number; height: number };
   cssLayoutViewport?: { clientWidth: number; clientHeight: number };
 }
 
@@ -25,7 +24,6 @@ function pageViewport(): { width: number; height: number; devicePixelRatio: numb
 
 interface PrintResponse {
   stream?: string;
-  data?: string;
 }
 
 interface ReadResponse {
@@ -125,7 +123,7 @@ export function isCompletePdfDocument(pdf: Uint8Array): boolean {
 }
 
 function normalizeMetrics(metrics: LayoutMetricsResponse): PageMetrics {
-  const size = metrics.cssContentSize ?? metrics.contentSize;
+  const size = metrics.cssContentSize;
   if (
     !size ||
     !Number.isFinite(size.width) ||
@@ -211,7 +209,7 @@ export async function generatePdf(
   prepared: PrepareResult,
   hooks?: PrintHooks,
   session = new DebuggerSession(tabId)
-): Promise<{ pdf: Uint8Array; metrics: PageMetrics; optimizeLastPage: boolean; diagnostics: Record<string, unknown> }> {
+): Promise<{ pdf: Uint8Array; optimizeLastPage: boolean; diagnostics: Record<string, unknown> }> {
   const attempts: Array<{
     scale: number;
     paperWidth: number;
@@ -379,7 +377,7 @@ export async function generatePdf(
         });
       }
       return {
-        pdf, metrics,
+        pdf,
         // Pages end exactly at the captured range unless printing moved content
         // onto an extra page; only then is the last page's height still open.
         optimizeLastPage: pageCount > plan.estimatedPageCount,

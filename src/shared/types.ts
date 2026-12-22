@@ -1,7 +1,6 @@
 export interface SourcePageMetadata {
   title: string;
   url: string;
-  hostname: string;
   filename: string;
 }
 

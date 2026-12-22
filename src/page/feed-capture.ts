@@ -45,7 +45,6 @@ interface ContainerRecord {
 
 export interface FeedAssembly {
   replacements: HTMLElement[];
-  hidden: HTMLElement[];
   capturedItems: number;
 }
 
@@ -300,7 +299,7 @@ export class FeedRecorder {
   // Builds a static copy of each virtualized list from the recorded items and
   // hides the original list. The caller owns undoing both through page state.
   assemble(hide: (element: HTMLElement) => void, neutralizeSpacer: (element: HTMLElement) => void): FeedAssembly {
-    const assembly: FeedAssembly = { replacements: [], hidden: [], capturedItems: 0 };
+    const assembly: FeedAssembly = { replacements: [], capturedItems: 0 };
     for (const record of this.virtualizedRecords()) {
       const items = this.exportableItems(record).sort((a, b) => a.top - b.top || a.left - b.left);
       // Close gaps the feed reserved for items that were never captured, so the
@@ -354,7 +353,6 @@ export class FeedRecorder {
         ancestor = ancestor.parentElement;
       }
       assembly.replacements.push(replacement);
-      assembly.hidden.push(record.container);
       assembly.capturedItems += items.length;
     }
     return assembly;

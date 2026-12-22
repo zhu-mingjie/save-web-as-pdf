@@ -2,7 +2,7 @@ import type { ExportStatus, MessageResponse, RuntimeRequest } from "../shared/me
 import { EXPORT_SESSION_PREFIX } from "../shared/constants";
 import { createSourcePageMetadata } from "../shared/filename";
 import { initializeI18n, onLanguageChange, localizeDocument, t, userError, UserFacingError, visibleError } from "../shared/i18n";
-import { LOCALES, readSettings, writeSettings, type Settings } from "../shared/settings";
+import { DEFAULT_SETTINGS, LOCALES, readSettings, writeSettings, type Settings } from "../shared/settings";
 import {
   CHROME_WEB_STORE_REVIEW_URL,
   GITHUB_URL,
@@ -56,7 +56,7 @@ document.addEventListener("keydown", event => {
 });
 displaySettings(await readSettings().catch(error => {
   settingsStatus.textContent = visibleError(error, "settingsSaveFailed"); settingsStatus.hidden = false;
-  return { language: "auto", header: "none", footer: "none" } as Settings;
+  return DEFAULT_SETTINGS;
 }));
 for (const select of selects) {
   select.disabled = false;
@@ -65,7 +65,7 @@ for (const select of selects) {
     settingsStatus.hidden = true;
     try { displaySettings(await writeSettings({ [select.id]: select.value })); }
     catch (error) {
-      displaySettings(await readSettings().catch(() => ({ language: "auto", header: "none", footer: "none" })));
+      displaySettings(await readSettings().catch(() => DEFAULT_SETTINGS));
       settingsStatus.textContent = visibleError(error, "settingsSaveFailed"); settingsStatus.hidden = false;
     } finally { for (const control of selects) control.disabled = false; }
   });
@@ -87,19 +87,6 @@ enableExternalLink(websiteLink, WEBSITE_URL);
 enableExternalLink(supportLink, SUPPORT_URL);
 enableExternalLink(githubLink, GITHUB_URL);
 enableExternalLink(reviewLink, CHROME_WEB_STORE_REVIEW_URL);
-
-footer.addEventListener("click", (event) => {
-  if (event.target instanceof Element && event.target.closest("a[aria-disabled='true']")) event.preventDefault();
-});
-footer.addEventListener("keydown", (event) => {
-  if (
-    (event.key === "Enter" || event.key === " ") &&
-    event.target instanceof Element &&
-    event.target.closest("a[aria-disabled='true']")
-  ) {
-    event.preventDefault();
-  }
-});
 
 function setFooterLinksBusy(busy: boolean): void {
   for (const link of [websiteLink, supportLink, githubLink, reviewLink]) {

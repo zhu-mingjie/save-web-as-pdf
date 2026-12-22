@@ -73,7 +73,6 @@ assert.deepEqual(
   {
     title: "Private page",
     url: "https://example.com/account",
-    hostname: "example.com",
     filename: "Private page.pdf"
   }
 );
@@ -83,7 +82,6 @@ assert.deepEqual(
     {
       title: "ä¸­æ–‡æ ‡é¢˜",
       url: "https://example.com/old?token=secret",
-      hostname: "example.com",
       filename: "ä¸­æ–‡æ ‡é¢˜.pdf"
     },
     "实时中文标题",
@@ -92,7 +90,6 @@ assert.deepEqual(
   {
     title: "实时中文标题",
     url: "https://example.com/current",
-    hostname: "example.com",
     filename: "实时中文标题.pdf"
   }
 );
