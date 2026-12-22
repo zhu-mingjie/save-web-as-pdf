@@ -224,6 +224,28 @@ try{
      console.log('Reopened popup shows and cancels the running export OK');
    }
    {
+     // Chrome's debugging bar has a Cancel button of its own. It ends the debugger
+     // session, which headless Chrome shows no bar for, so the test does that.
+     const before = await previews();
+     const [worker] = await targetsWith('/background/service-worker.js'), workerSession = await attach(worker.targetId);
+     await evaluateIn(workerSession, `{
+       const event = chrome.debugger.onDetach, add = event.addListener;
+       event.addListener = listener => { globalThis.endSession = listener; add.call(event, listener); };
+     }`);
+     const long = await openPage('/long');
+     const popup = await openPopup(long), tabId = await popup.tabId();
+     await popup.click('save');
+     await wait(500);
+     await evaluateIn(workerSession, `chrome.debugger.detach({ tabId: ${tabId} }).then(() => globalThis.endSession?.({ tabId: ${tabId} }, 'canceled_by_user'))`);
+     const canceled = await until('cancel from the debugging bar', async () => { const state = await popup.state(); return state.canSave && state; }, 3_000);
+     expect(canceled.text.toLowerCase().includes('cancel'), 'The popup must say that the export was canceled', canceled);
+     await popup.close();
+     const left = await evaluateIn(long.sessionId, "({ scroll: scrollY, styles: document.querySelectorAll('[data-swp-preparation]').length })");
+     expect((await previews()).length === before.length && left.scroll === 0 && left.styles === 0, 'The canceled export must leave no preview and no trace', left);
+     expect(await evaluate(`chrome.action.getBadgeText({ tabId: ${tabId} })`) === '', 'A cancel is not a failure to report', '');
+     console.log("Cancel in Chrome's debugging bar stops the export OK");
+   }
+   {
      // A failure that nobody saw waits behind a badge on the toolbar icon.
      const changing = await openPage('/changing');
      const first = await openPopup(changing), tabId = await first.tabId();

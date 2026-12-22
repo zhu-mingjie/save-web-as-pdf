@@ -149,7 +149,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
   let prepared = false;
   let pendingPdfId: string | undefined;
   let previewTabId: number | undefined;
-  const debuggerSession = new DebuggerSession(tabId);
+  const debuggerSession = new DebuggerSession(tabId, () => void cancelExport(tabId).catch(() => undefined));
   try {
     await assertExportActive(tabId, operationId);
     const settings = await readSettings();
@@ -206,7 +206,8 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     pendingPdfId = undefined;
     void deleteExpiredPdfs().catch(() => undefined);
   } catch (error) {
-    if (await exportWasCanceled(tabId, operationId)) throw userError("errorExportCanceled");
+    // A print that the debugging bar interrupts fails before the cancel is stored.
+    if (await exportWasCanceled(tabId, operationId) || debuggerSession.canceled) throw userError("errorExportCanceled");
     if (mode === "full") await keepError(tabId, friendlyError(error)).catch(() => undefined);
     throw error;
   } finally {

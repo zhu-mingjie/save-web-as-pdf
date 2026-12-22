@@ -63,7 +63,7 @@ let currentDom={width:960,height:1200};
 let zoom=1;const overrides=[];
 chrome.tabs={getZoom:async()=>zoom};
 chrome.scripting={executeScript:async()=>[{frameId:0,result:currentDom}]};
-chrome.debugger={attach:async()=>{},detach:async()=>{detached++;},sendCommand:async(_,method,params)=>{
+chrome.debugger={onDetach:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{detached++;},sendCommand:async(_,method,params)=>{
   if(method==='Emulation.setDeviceMetricsOverride')overrides.push(params);
   if(method==='Page.getLayoutMetrics')return {cssContentSize:{width:960,height:1200}};
   if(method==='Page.printToPDF'){

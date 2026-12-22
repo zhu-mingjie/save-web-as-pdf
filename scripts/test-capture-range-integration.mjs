@@ -85,7 +85,7 @@ const send = (method, params = {}, sessionId = browserSession) => new Promise((r
   chrome.stdio[3].write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }) + '\0');
 });
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const bridge = `<script>globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key,getUILanguage:()=>'en'},runtime:{sendMessage:async()=>({ok:false})},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`;
+const bridge = `<script>globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key,getUILanguage:()=>'en'},runtime:{sendMessage:async()=>({ok:false})},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{onDetach:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`;
 let mediaRequests = 0;
 const server = createServer(async (request, response) => {
   try {
