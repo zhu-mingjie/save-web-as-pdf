@@ -1,3 +1,5 @@
+import type { AnimationSettler } from "./reveal";
+
 export interface TemporaryStyleChange {
   element: HTMLElement;
   property: string;
@@ -24,6 +26,7 @@ export interface PagePreparationState {
   attributeChanges: TemporaryAttributeChange[];
   nodes: HTMLElement[];
   fonts: FontFace[];
+  animations?: AnimationSettler;
 }
 
 let activeState: PagePreparationState | null = null;

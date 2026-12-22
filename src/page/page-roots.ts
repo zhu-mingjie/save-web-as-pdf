@@ -4,7 +4,10 @@ export type PageRoot = Document | ShadowRoot;
 
 export function shadowRootOf(element: Element): ShadowRoot | null {
   if (element.shadowRoot) return element.shadowRoot;
-  if (!(element instanceof HTMLElement) || typeof chrome === "undefined" || !chrome.dom) return null;
+  // Asking for a closed root is slow, so only custom elements are asked: other
+  // elements rarely have one.
+  if (!element.tagName.includes("-") || !(element instanceof HTMLElement)) return null;
+  if (typeof chrome === "undefined" || !chrome.dom) return null;
   try {
     return chrome.dom.openOrClosedShadowRoot(element) as ShadowRoot | null;
   } catch {
@@ -15,10 +18,9 @@ export function shadowRootOf(element: Element): ShadowRoot | null {
 export function pageRoots(): PageRoot[] {
   const roots: PageRoot[] = [document];
   for (let index = 0; index < roots.length; index += 1) {
-    for (const element of Array.from(roots[index]!.querySelectorAll("*"))) {
-      if ((element as HTMLElement).dataset?.swpExtensionRoot) continue;
+    for (const element of roots[index]!.querySelectorAll<HTMLElement>("*")) {
       const root = shadowRootOf(element);
-      if (root) roots.push(root);
+      if (root && !element.dataset.swpExtensionRoot) roots.push(root);
     }
   }
   return roots;

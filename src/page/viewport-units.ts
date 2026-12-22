@@ -71,9 +71,9 @@ export interface FreezeResult {
   inaccessibleStyleSheets: number;
 }
 
-// Computed values are absolute lengths, track lists or matrices; keywords such
-// as "auto" or "normal" have nothing to freeze.
-const FREEZABLE_VALUE = /^(?:matrix(?:3d)?\(.+\)|(?:-?(?:\d*\.)?\d+px(?:,?\s+|$))+)$/i;
+// Computed values worth freezing are matrices and lists that hold an absolute
+// length, such as "900px" or "[main] 900px auto"; keywords alone are not.
+const FREEZABLE_VALUE = /^(?:matrix(?:3d)?\(.+\)|(?=.*\dpx)(?:(?:-?(?:\d*\.)?\d+(?:px|%)|auto|\[[^\]]*\])(?:,?\s+|$))+)$/i;
 
 const FORCED_PAGE_BREAK_PROPERTIES = [
   "break-before",
@@ -146,6 +146,47 @@ function neutralizeForcedPageBreaks(
   return neutralized;
 }
 
+// A rule that may size something by the viewport or force a page break.
+interface CandidateRule {
+  selector: string;
+  style: CSSStyleDeclaration;
+  viewport: boolean;
+  pageBreak: boolean;
+}
+
+const CANDIDATE_TEXT = /var\(|break-(?:before|after)|page-break/i;
+const HEIGHT_PROPERTY = /^(?:min-|max-)?(?:height|block-size)$/;
+
+function candidateRule(selector: string, style: CSSStyleDeclaration, includePercentages: boolean): CandidateRule | null {
+  // Most rules hold nothing of interest; one look at their text is enough.
+  const text = style.cssText;
+  if (!hasViewportUnitToken(text) && !CANDIDATE_TEXT.test(text) && !(includePercentages && text.includes("%"))) return null;
+  const viewport = VIEWPORT_LAYOUT_PROPERTIES.some((property) => {
+    const value = style.getPropertyValue(property);
+    return value.includes("var(") || hasViewportUnitToken(value) ||
+      (includePercentages && HEIGHT_PROPERTY.test(property) && value.includes("%"));
+  });
+  const pageBreak = FORCED_PAGE_BREAK_PROPERTIES.some((property) =>
+    FORCED_PAGE_BREAK_VALUES.has(style.getPropertyValue(property).trim().toLowerCase())
+  );
+  return viewport || pageBreak ? { selector, style, viewport, pageBreak } : null;
+}
+
+// Whether a selector in a shadow tree styles the element that holds the tree.
+function selectsHost(selector: string): boolean {
+  const flat = selector.replace(/\((?:[^()]|\([^()]*\))*\)/g, "");
+  return !flat.includes("::") && /(?:^|,)\s*:host[^\s,>+~]*\s*(?:,|$)/.test(flat);
+}
+
+function innerRules(rule: CSSRule): CSSRuleList | undefined {
+  try {
+    return (rule as CSSGroupingRule).cssRules;
+  } catch {
+    // Some browser-managed rule groups cannot be inspected from an isolated world.
+    return undefined;
+  }
+}
+
 export async function freezeViewportDependentSizing(
   state: PagePreparationState,
   signal: AbortSignal,
@@ -156,85 +197,79 @@ export async function freezeViewportDependentSizing(
   let forcedPageBreaksNeutralized = 0;
   let inaccessibleStyleSheets = 0;
   let deadline = performance.now() + 40;
+  const pause = async (): Promise<void> => {
+    throwIfCanceled(signal);
+    throwIfPreparationTimedOut(startedAt);
+    if (performance.now() < deadline) return;
+    await yieldToBrowser(signal);
+    deadline = performance.now() + 40;
+  };
 
-  const visitRules = async (rules: CSSRuleList, root: PageRoot, parentSelector = ""): Promise<void> => {
+  const collect = async (rules: CSSRuleList, candidates: CandidateRule[], parentSelector = ""): Promise<void> => {
     for (const rule of Array.from(rules)) {
-      throwIfCanceled(signal);
-      throwIfPreparationTimedOut(startedAt);
-      if (rule instanceof CSSMediaRule) {
-        if (!matchMedia(rule.conditionText).matches) continue;
-        await visitRules(rule.cssRules, root, parentSelector);
-        continue;
-      }
-      if (rule instanceof CSSImportRule) {
-        if (rule.styleSheet && (!rule.media.mediaText || matchMedia(rule.media.mediaText).matches)) await visitSheet(rule.styleSheet, root);
-        continue;
-      }
+      await pause();
+      if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue;
       if (rule instanceof CSSSupportsRule && !CSS.supports(rule.conditionText)) continue;
-      if (rule instanceof CSSStyleRule) {
-        const selector = nestedSelector(rule.selectorText, parentSelector);
-        if (rule.cssRules?.length) await visitRules(rule.cssRules, root, selector);
-        const hasViewportCandidate = VIEWPORT_LAYOUT_PROPERTIES.some((property) => {
-          const value = rule.style.getPropertyValue(property);
-          return value.includes("var(") || hasViewportUnitToken(value) ||
-            (freezeRootPercentages && /^(?:min-|max-)?(?:height|block-size)$/.test(property) && value.includes("%"));
-        });
-        const hasPageBreakCandidate = FORCED_PAGE_BREAK_PROPERTIES.some((property) =>
-          FORCED_PAGE_BREAK_VALUES.has(rule.style.getPropertyValue(property).trim().toLowerCase())
-        );
-        if (!hasViewportCandidate && !hasPageBreakCandidate) continue;
+      if (rule instanceof CSSImportRule) {
+        if (rule.styleSheet && (!rule.media.mediaText || matchMedia(rule.media.mediaText).matches)) {
+          candidates.push(...await candidatesOf(rule.styleSheet));
+        }
+        continue;
+      }
+      // Declarations between nested rules form a rule without a selector.
+      const selector = rule instanceof CSSStyleRule ? nestedSelector(rule.selectorText, parentSelector) : parentSelector;
+      const inner = innerRules(rule);
+      if (inner?.length) await collect(inner, candidates, selector);
+      const style = (rule as CSSStyleRule).style as CSSStyleDeclaration | undefined;
+      const candidate = selector && style ? candidateRule(selector, style, freezeRootPercentages) : null;
+      if (candidate) candidates.push(candidate);
+    }
+  };
+
+  // Components often share one sheet between thousands of shadow trees, so
+  // each sheet is read only once.
+  const collected = new Map<CSSStyleSheet, CandidateRule[]>();
+  const candidatesOf = async (sheet: CSSStyleSheet): Promise<CandidateRule[]> => {
+    const known = collected.get(sheet);
+    if (known) return known;
+    const candidates: CandidateRule[] = [];
+    collected.set(sheet, candidates);
+    let rules: CSSRuleList;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      inaccessibleStyleSheets += 1;
+      return candidates;
+    }
+    await collect(rules, candidates);
+    return candidates;
+  };
+
+  const roots = pageRoots();
+  for (const root of roots) {
+    for (const sheet of [...Array.from(root.styleSheets), ...root.adoptedStyleSheets]) {
+      if (sheet.disabled || (sheet.media.mediaText && !matchMedia(sheet.media.mediaText).matches)) continue;
+      for (const { selector, style, viewport, pageBreak } of await candidatesOf(sheet)) {
+        await pause();
         let matches: Element[];
         try {
           matches = Array.from(root.querySelectorAll(selector));
         } catch {
           continue;
         }
-        if (root instanceof ShadowRoot && /:host\b/.test(selector)) matches.push(root.host);
+        if (root instanceof ShadowRoot && selectsHost(selector)) matches.push(root.host);
         for (const element of matches) {
-          if (hasViewportCandidate) frozen += freezeDeclaration(state, element, rule.style, freezeRootPercentages);
-          if (hasPageBreakCandidate) {
-            forcedPageBreaksNeutralized += neutralizeForcedPageBreaks(state, element, rule.style);
-          }
-        }
-      } else if ("cssRules" in rule) {
-        try {
-          await visitRules((rule as CSSGroupingRule).cssRules, root, parentSelector);
-        } catch {
-          // Some browser-managed rule groups cannot be inspected from an isolated world.
+          if (viewport) frozen += freezeDeclaration(state, element, style, freezeRootPercentages);
+          if (pageBreak) forcedPageBreaksNeutralized += neutralizeForcedPageBreaks(state, element, style);
         }
       }
-      if (performance.now() >= deadline) {
-        await yieldToBrowser(signal);
-        deadline = performance.now() + 40;
-      }
     }
-  };
-
-  const visitSheet = async (sheet: CSSStyleSheet, root: PageRoot): Promise<void> => {
-    throwIfPreparationTimedOut(startedAt);
-    let rules: CSSRuleList;
-    try {
-      rules = sheet.cssRules;
-    } catch {
-      inaccessibleStyleSheets += 1;
-      return;
-    }
-    await visitRules(rules, root);
-  };
-
-  const roots = pageRoots();
-  for (const root of roots) {
-    for (const sheet of [...Array.from(root.styleSheets), ...root.adoptedStyleSheets]) await visitSheet(sheet, root);
   }
 
   for (const element of roots.flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("[style]")))) {
-    throwIfPreparationTimedOut(startedAt);
+    await pause();
     frozen += freezeDeclaration(state, element, element.style, freezeRootPercentages);
     forcedPageBreaksNeutralized += neutralizeForcedPageBreaks(state, element, element.style);
-    if (performance.now() >= deadline) {
-      await yieldToBrowser(signal);
-      deadline = performance.now() + 40;
-    }
   }
 
   return { frozen, forcedPageBreaksNeutralized, inaccessibleStyleSheets };
@@ -244,7 +279,9 @@ export async function freezeViewportDependentSizing(
 // script-set sizes) still follow the viewport, and printing uses the paper as
 // the viewport. Preparation records the screen lengths; when a print comes out
 // longer than the page, the background lays the page out with a taller
-// viewport and every length that moved is pinned to its screen value.
+// viewport and every length that moved is pinned to its screen value. They
+// cannot be read after a print: Chrome leaves viewport units at the size of the
+// paper until the viewport changes.
 const VIEWPORT_SIZED_PROPERTIES = [
   "height", "padding-top", "padding-bottom", "margin-top", "margin-bottom",
   // Horizontal lengths too: one that grows with the paper height widens the
@@ -273,6 +310,7 @@ export function snapshotViewportSizes(): void {
   viewportSizeSnapshot = snapshot;
 }
 
+// Returns how many lengths had moved since they were recorded.
 export function freezeViewportSizes(): number {
   const state = peekPageState();
   const snapshot = viewportSizeSnapshot;

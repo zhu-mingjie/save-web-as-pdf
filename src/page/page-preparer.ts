@@ -15,7 +15,7 @@ import { FeedRecorder } from "./feed-capture";
 import { createCapturePlan } from "./capture-plan";
 import { preScroll } from "./page-scroll";
 import { expandPane, findMainPane, pageScroller, paneScroller } from "./scroller";
-import { resumeAnimations, RevealRecorder, settleAnimations } from "./reveal";
+import { AnimationSettler, RevealRecorder } from "./reveal";
 import { clipPrintOnlyHorizontalOverflow, forgetHorizontalOverflow } from "./horizontal-overflow";
 import { forgetViewportSizes, freezeViewportDependentSizing, snapshotViewportSizes } from "./viewport-units";
 import {
@@ -66,8 +66,9 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const pane = plan.mode === "full-page" ? findMainPane() : null;
     if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft };
     const recorder = plan.mode === "full-page" ? new FeedRecorder() : null;
-    settleAnimations();
-    const reveals = plan.mode === "full-page" ? new RevealRecorder() : null;
+    const animations = new AnimationSettler();
+    state.animations = animations;
+    const reveals = plan.mode === "full-page" ? new RevealRecorder(animations) : null;
     let scroll;
     try {
       scroll = await preScroll(signal, plan, startedAt, recorder, reveals, pane ? paneScroller(pane) : pageScroller);
@@ -97,7 +98,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const horizontalOverflowClipped = clipPrintOnlyHorizontalOverflow(state);
     window.scrollTo({ top: scrollY, left: scrollX, behavior: "instant" });
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    settleAnimations();
+    animations.scan(true);
     const revealed = reveals?.apply(state) ?? 0;
     throwIfPreparationTimedOut(startedAt);
     const stabilityTimeout = Math.min(LAYOUT_STABILITY_TIMEOUT_MS, remainingPreparationTime(startedAt));
@@ -161,9 +162,9 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
 export async function cleanupPage(): Promise<void> {
   forgetViewportSizes();
   forgetHorizontalOverflow();
-  resumeAnimations();
   const state = takePageState();
   if (!state) return;
+  state.animations?.release();
   for (const node of state.nodes) node.remove();
   for (const font of state.fonts) document.fonts.delete(font);
 

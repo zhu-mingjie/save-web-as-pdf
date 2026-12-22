@@ -40,18 +40,20 @@ export function findMainPane(): HTMLElement | null {
   const pageHidden = Math.max(0, pageMetrics().height - viewport.height);
   let best: HTMLElement | null = null;
   let bestArea = viewport.width * viewport.height * MIN_VIEWPORT_SHARE;
-  for (const element of pageRoots().flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("*")))) {
-    if (!(element instanceof HTMLElement) || element === document.body || element === document.documentElement) continue;
-    const hidden = element.scrollHeight - element.clientHeight;
-    if (hidden <= Math.max(MIN_HIDDEN_PX, pageHidden * 2) || element.clientHeight < viewport.height / 2) continue;
-    const rect = element.getBoundingClientRect();
-    const width = Math.min(rect.right, viewport.width) - Math.max(rect.left, 0);
-    const height = Math.min(rect.bottom, viewport.height) - Math.max(rect.top, 0);
-    if (width <= 0 || height <= 0 || width * height < bestArea) continue;
-    const style = getComputedStyle(element);
-    if (!/^(?:auto|scroll|overlay)$/.test(style.overflowY) || style.visibility === "hidden" || element instanceof HTMLTextAreaElement) continue;
-    best = element;
-    bestArea = width * height;
+  for (const root of pageRoots()) {
+    for (const element of root.querySelectorAll<HTMLElement>("*")) {
+      if (element.clientHeight < viewport.height / 2 || element === document.body || element === document.documentElement) continue;
+      if (element.scrollHeight - element.clientHeight <= Math.max(MIN_HIDDEN_PX, pageHidden * 2)) continue;
+      if (!(element instanceof HTMLElement) || element instanceof HTMLTextAreaElement) continue;
+      const rect = element.getBoundingClientRect();
+      const width = Math.min(rect.right, viewport.width) - Math.max(rect.left, 0);
+      const height = Math.min(rect.bottom, viewport.height) - Math.max(rect.top, 0);
+      if (width <= 0 || height <= 0 || width * height < bestArea) continue;
+      const style = getComputedStyle(element);
+      if (!/^(?:auto|scroll|overlay)$/.test(style.overflowY) || style.visibility === "hidden") continue;
+      best = element;
+      bestArea = width * height;
+    }
   }
   return best;
 }

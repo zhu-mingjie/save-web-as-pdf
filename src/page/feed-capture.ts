@@ -180,15 +180,15 @@ export class FeedRecorder {
       // A list entirely outside the sampled band has no item to record.
       if (containerRect.bottom < viewportTop || containerRect.top > viewportBottom) continue;
       const maxItemHeight = window.innerHeight * MAX_ITEM_HEIGHT_VIEWPORTS;
-      const children = Array.from(container.children).filter((child) => {
+      const children: Array<{ child: Element; rect: DOMRect }> = [];
+      for (const child of container.children) {
         const rect = child.getBoundingClientRect();
-        return rect.height >= MIN_ITEM_HEIGHT_PX && rect.width >= MIN_ITEM_WIDTH_PX && rect.height <= maxItemHeight;
-      });
+        if (rect.height >= MIN_ITEM_HEIGHT_PX && rect.width >= MIN_ITEM_WIDTH_PX && rect.height <= maxItemHeight) children.push({ child, rect });
+      }
       if (children.length < MIN_CONTAINER_ITEMS) continue;
 
       let record = this.records.get(container);
-      for (const child of children) {
-        const rect = child.getBoundingClientRect();
+      for (const { child, rect } of children) {
         if (rect.bottom < viewportTop || rect.top > viewportBottom) continue;
         if (!record) {
           record = { container, items: [], byElement: new WeakMap(), lost: 0 };

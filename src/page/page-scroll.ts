@@ -13,7 +13,7 @@ import {
 import type { PreparationStopReason } from "../shared/types";
 import type { CapturePlan } from "./capture-plan";
 import type { FeedRecorder } from "./feed-capture";
-import { settleAnimations, type RevealRecorder } from "./reveal";
+import type { RevealRecorder } from "./reveal";
 import { pageScroller, type Scroller } from "./scroller";
 import { elementDocumentBottom, nextFrame, sleep, throwIfCanceled } from "./preparation-support";
 
@@ -83,7 +83,6 @@ export async function preScroll(
     const nextHeight = scroller.extent();
     const grew = nextHeight > lastHeight + LAYOUT_STABILITY_TOLERANCE_PX;
     if (grew) observedGrowth += 1;
-    settleAnimations();
     const changing = reveals?.sample() ?? false;
     quietSteps = recorder && !grew && !changing && !recorder.takeActivity() ? quietSteps + 1 : 0;
     if (grew && !appending && recorder?.appendedBelow(lastHeight - 3 * scroller.view(), scroller)) {
