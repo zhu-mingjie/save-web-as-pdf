@@ -271,6 +271,20 @@ try {
     console.log('forced-breaks.html OK', { neutralized: diagnostics.forcedPageBreaksNeutralized });
   }
   {
+    // The sheet has the size of the page, not of the paper that the page asks
+    // for, and is no reason to choose the layout of a tall or narrow window.
+    const conditions = "[document.styleSheets[0].cssRules[6].media, document.styleSheets[0].cssRules[7].cssRules[0].media, document.styleSheets[1].media].map(media => media.mediaText)";
+    await open('print-rules.html');
+    const before = await evaluate(conditions);
+    const { pdf, result } = await run('print-rules.html');
+    assert.equal(pdf.pages.length, 1);
+    assert.equal(result.diagnostics.attempts.length, 1);
+    assert.ok(!pdf.text.includes('OTHER_LAYOUT') && pdf.text.includes('SAME_LAYOUT') && pdf.text.includes('FOOTER_END'), 'print rules: the layout must be the one on screen');
+    assert.ok(pdf.items.every(item => item.left < 1) && pdf.items[0].baseline < 30, 'print rules: no margins');
+    assert.deepEqual(await evaluate(conditions), before, 'print rules: the conditions must be restored');
+    console.log('print-rules.html OK', { pdf: Math.round(pdf.total), conditions: before });
+  }
+  {
     const { pdf, diagnostics, result } = await run('cross-origin-viewport-height.html');
     assert.equal(diagnostics.inaccessibleStyleSheets, 1, 'cross-origin sheet must be unreadable');
     assert.ok(result.diagnostics.pinnedViewportSizes > 0, 'viewport-height box must be pinned');

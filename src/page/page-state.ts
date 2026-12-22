@@ -49,6 +49,8 @@ export interface PagePreparationState {
   styleElement: HTMLStyleElement;
   styleChanges: ChangeList<TemporaryStyleChange>;
   attributeChanges: ChangeList<TemporaryAttributeChange>;
+  // Conditions in style sheets that were settled for the export, as they were.
+  mediaChanges: Array<[MediaList, string]>;
   nodes: HTMLElement[];
   fonts: FontFace[];
   animations?: AnimationSettler;

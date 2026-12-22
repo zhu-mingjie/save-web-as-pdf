@@ -51,12 +51,15 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     .map((element) => ({ element, top: element.scrollTop, left: element.scrollLeft }));
   const styleElement = document.createElement("style");
   styleElement.dataset.swpPreparation = "true";
+  // The sheet is made to fit the page, whatever paper the page itself asks for.
   styleElement.textContent = `
+    @page { size: auto !important; margin: 0 !important; page-orientation: upright !important; }
     html, body {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
     *, *::before, *::after {
+      page: auto !important;
       transition-property: none !important;
       caret-color: transparent !important;
     }
@@ -71,7 +74,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     scrolled,
     styleElement,
     styleChanges: new ChangeList(),
-    attributeChanges: new ChangeList(), nodes: [], fonts: []
+    attributeChanges: new ChangeList(), mediaChanges: [], nodes: [], fonts: []
   };
   setPageState(state);
 
@@ -235,6 +238,7 @@ export async function cleanupPage(): Promise<void> {
     if (change.originalValue === null) change.element.removeAttribute(change.name);
     else change.element.setAttribute(change.name, change.originalValue);
   }
+  for (const [media, original] of state.mediaChanges) media.mediaText = original;
   state.styleElement.remove();
   // Boxes around an unfolded pane were stretched and lost their position as well.
   for (const { element, top, left } of state.scrolled) {

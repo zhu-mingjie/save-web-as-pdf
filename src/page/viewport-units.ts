@@ -189,6 +189,7 @@ export async function freezeViewportDependentSizing(
   // costs a new layout of the whole page.
   const frozen: PendingStyle[] = [];
   const pageBreaks: PendingStyle[] = [];
+  const settled = new Map<MediaList, { original: string; matches: boolean }>();
   let inaccessibleStyleSheets = 0;
   let deadline = performance.now() + 40;
   const pause = async (): Promise<void> => {
@@ -199,15 +200,22 @@ export async function freezeViewportDependentSizing(
     deadline = performance.now() + 40;
   };
 
+  // Whether a condition holds in the window. One on its height or orientation
+  // is settled here: in print, the sheet counts as a very tall window.
+  const holds = (media: MediaList): boolean => {
+    const original = media.mediaText;
+    const { matches } = matchMedia(original);
+    if (/height|orientation|aspect-ratio/.test(original)) settled.set(media, { original, matches });
+    return matches;
+  };
+
   const collect = async (rules: CSSRuleList, candidates: CandidateRule[], parentSelector = ""): Promise<void> => {
     for (const rule of Array.from(rules)) {
       await pause();
-      if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue;
+      if (rule instanceof CSSMediaRule && !holds(rule.media)) continue;
       if (rule instanceof CSSSupportsRule && !CSS.supports(rule.conditionText)) continue;
       if (rule instanceof CSSImportRule) {
-        if (rule.styleSheet && (!rule.media.mediaText || matchMedia(rule.media.mediaText).matches)) {
-          candidates.push(...await candidatesOf(rule.styleSheet));
-        }
+        if (holds(rule.media) && rule.styleSheet) candidates.push(...await candidatesOf(rule.styleSheet));
         continue;
       }
       // Declarations between nested rules form a rule without a selector.
@@ -242,7 +250,7 @@ export async function freezeViewportDependentSizing(
   const roots = pageRoots();
   for (const root of roots) {
     for (const sheet of [...Array.from(root.styleSheets), ...root.adoptedStyleSheets]) {
-      if (sheet.disabled || (sheet.media.mediaText && !matchMedia(sheet.media.mediaText).matches)) continue;
+      if (sheet.disabled || !holds(sheet.media)) continue;
       for (const { selector, style, viewport, pageBreak } of await candidatesOf(sheet)) {
         await pause();
         let matches: Element[];
@@ -267,6 +275,10 @@ export async function freezeViewportDependentSizing(
   }
 
   for (const [element, property, value] of [...frozen, ...pageBreaks]) applyTemporaryStyle(state, element, property, value);
+  for (const [media, { original, matches }] of settled) {
+    state.mediaChanges.push([media, original]);
+    media.mediaText = matches ? "all" : "not all";
+  }
   return { frozen: frozen.length, forcedPageBreaksNeutralized: pageBreaks.length, inaccessibleStyleSheets };
 }
 
