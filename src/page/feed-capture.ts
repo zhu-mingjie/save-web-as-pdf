@@ -145,11 +145,15 @@ const isSpacer = ({ child, rect }: Child) => rect.height >= window.innerHeight /
 // only the items in view. These can be one or two large ones, or many small
 // ones. The space can also be around the box of the items.
 function showsOnlyPart(list: Element, box: DOMRect, children: Child[]): boolean {
-  const items = children.filter((entry) => entry.rect.height > 0 && !isSpacer(entry));
-  if (items.length === 0) return false;
-  const before = Math.min(...items.map(({ rect }) => rect.top)) - box.top;
-  const after = box.bottom - Math.max(...items.map(({ rect }) => rect.bottom));
-  if (Math.max(before, after) >= window.innerHeight) return true;
+  let top = Number.POSITIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  for (const entry of children) {
+    if (entry.rect.height === 0 || isSpacer(entry)) continue;
+    top = Math.min(top, entry.rect.top);
+    bottom = Math.max(bottom, entry.rect.bottom);
+  }
+  if (top > bottom) return false;
+  if (Math.max(top - box.top, box.bottom - bottom) >= window.innerHeight) return true;
   const outer = list.parentElement;
   if (!outer || outer === document.body || outer === document.documentElement || outer.childElementCount > 3) return false;
   const siblings = childrenOf(outer);

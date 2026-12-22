@@ -143,7 +143,7 @@ export class RevealRecorder {
   }
 
   private collect(records: MutationRecord[]): void {
-    for (const record of records) this.added.push(...record.addedNodes);
+    for (const record of records) for (const node of record.addedNodes) this.added.push(node);
   }
 
   private watch(root: Element): void {
