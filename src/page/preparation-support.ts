@@ -121,6 +121,25 @@ export function eagerLoadImages(state: PagePreparationState, roots: ParentNode[]
   }
 }
 
+const WAITING_ADDRESS = ["src", "lazySrc", "original", "lazy", "actualsrc", "originalSrc", "echo", "url"];
+const WAITING_SET = ["srcset", "lazySrcset"];
+
+// Images whose own script did not get to them while the page was scrolled
+// through still keep their address in a data attribute.
+export function loadWaitingImages(state: PagePreparationState, roots: ParentNode[]): number {
+  let count = 0;
+  for (const image of imagesInRoots(roots)) {
+    if (!image.complete || (image.naturalWidth > 1 && !image.currentSrc.startsWith("data:"))) continue;
+    const kept = (names: string[]) => names.map((name) => image.dataset[name]?.trim()).find((value) => value && value !== image.currentSrc);
+    const address = kept(WAITING_ADDRESS);
+    const set = kept(WAITING_SET);
+    if (address && !/\s/.test(address)) applyTemporaryAttribute(state, image, "src", address);
+    if (set) applyTemporaryAttribute(state, image, "srcset", set);
+    if (address || set) count += 1;
+  }
+  return count;
+}
+
 export async function waitForResources(roots: ParentNode[], signal: AbortSignal, timeoutMs: number): Promise<boolean> {
   const fonts = "fonts" in document ? document.fonts.ready.then(() => undefined) : Promise.resolve();
   const images = imagesInRoots(roots)

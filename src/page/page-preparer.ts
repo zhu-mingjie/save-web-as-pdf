@@ -21,6 +21,7 @@ import { forgetViewportSizes, freezeViewportDependentSizing, snapshotViewportSiz
 import {
   applyTemporaryStyle,
   eagerLoadImages,
+  loadWaitingImages,
   remainingPreparationTime,
   throwIfPreparationTimedOut,
   waitForResources,
@@ -85,6 +86,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       }
     );
     if (feedAssembly) state.nodes.push(...feedAssembly.replacements);
+    loadWaitingImages(state, plan.resourceRoots);
     const resourceTimeout = Math.min(RESOURCE_WAIT_TIMEOUT_MS, remainingPreparationTime(startedAt));
     const resourceWaitTimedOut = await waitForResources(plan.resourceRoots, signal, resourceTimeout);
     throwIfPreparationTimedOut(startedAt);
