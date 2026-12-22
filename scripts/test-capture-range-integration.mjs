@@ -148,7 +148,7 @@ async function readPdf(base64) {
       // Sizes and baselines in CSS px, measured from the top of the document.
       const above = pages.slice(0, -1).reduce((sum, height) => sum + height, 0);
       for (const { str, transform } of content) {
-        if (str?.trim()) items.push({ text: str, size: Math.hypot(transform[2], transform[3]) / 72 * 96, baseline: above + (page.view[3] - transform[5]) / 72 * 96 });
+        if (str?.trim()) items.push({ text: str, size: Math.hypot(transform[2], transform[3]) / 72 * 96, left: transform[4] / 72 * 96, baseline: above + (page.view[3] - transform[5]) / 72 * 96 });
       }
     }
   } finally { await task.destroy(); }
@@ -405,6 +405,29 @@ try {
     console.log(`${label} OK`, { items: items.count, pdf: Math.round(pdf.total) });
   }
   await send('Emulation.clearDeviceMetricsOverride');
+  for (const kind of ['guessed', 'headings', 'reused', 'moved', 'emptied']) {
+    const { pdf, diagnostics } = await run(`list-kinds.html?${kind}`);
+    const items = feedItems(pdf.text), rows = pdf.items.filter(item => /^(?:ITEM \d+|SAME)$/.test(item.text)).sort((a, b) => a.baseline - b.baseline);
+    assert.deepEqual([items.count, items.duplicates, items.missing.length, rows.length], [40, 0, 0, 160], `list kinds: every row of the ${kind} list exactly once`);
+    for (const [index, { text, baseline }] of rows.entries()) {
+      assert.equal(text, index % 4 ? 'SAME' : `ITEM ${index / 4}`, `list kinds: order of the ${kind} list`);
+      assert.ok(Math.abs(baseline - rows[0].baseline - index * 40) <= 2, `list kinds: row ${index} of the ${kind} list at ${baseline}`);
+    }
+    assert.ok(pdf.total < 160 * 40 + 100, `list kinds: no space left over from the ${kind} list (${pdf.total})`);
+    console.log(`list-kinds.html?${kind} OK`, { rows: diagnostics.feed.assembledItems, pdf: Math.round(pdf.total) });
+  }
+  {
+    const { pdf, diagnostics } = await run('virtual-table.html');
+    const items = feedItems(pdf.text), count = text => pdf.items.filter(item => item.text === text).length;
+    assert.deepEqual([items.count, items.duplicates, items.missing.length], [50, 0, 0], 'virtual table: every numbered row exactly once');
+    assert.deepEqual([count('SAME'), count('PAID')], [150, 150], 'virtual table: rows with the same text are all kept');
+    // The columns still line up with their headings.
+    for (const [heading, texts] of [['NUMBER', ['ITEM 0', 'ITEM 49']], ['NAME', ['SAME']], ['STATE', ['PAID', 'OPEN']]]) {
+      const { left } = pdf.items.find(item => item.text === heading);
+      for (const item of pdf.items.filter(item => texts.includes(item.text))) assert.ok(Math.abs(item.left - left) <= 2, `virtual table: ${item.text} at ${item.left}, heading at ${left}`);
+    }
+    console.log('virtual-table.html OK', { rows: diagnostics.feed.assembledItems, pdf: Math.round(pdf.total) });
+  }
   {
     const { pdf, diagnostics } = await run('feed-media.html');
     const items = pdf.items.filter(item => item.text.startsWith('ITEM'));

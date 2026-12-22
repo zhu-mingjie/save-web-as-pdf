@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Capture range fixture</title>
+<style>
+  html { overflow-anchor: none; }
+  body { margin: 0; font: 13px sans-serif; }
+  .row { box-sizing: border-box; height: 40px; border-top: 1px solid #ccc; }
+  .heading { position: sticky; top: 0; background: #ffe; }
+</style>
+</head>
+<body>
+<header style="height: 60px">HEADER_TOP</header>
+<div id="list"></div>
+<footer>FOOTER_END</footer>
+<script>
+  // Five ways in which lists hold only the rows near the viewport. Three of four
+  // rows have the same text, so only their order tells them apart.
+  const COUNT = 160, HEIGHT = 40, list = document.getElementById('list');
+  const text = (i) => i % 4 ? 'SAME' : `ITEM ${i / 4}`;
+  const make = (i) => Object.assign(document.createElement('div'), { className: 'row', textContent: text(i) });
+  const range = (height) => {
+    const top = -list.getBoundingClientRect().top;
+    return [Math.max(0, Math.floor(top / height) - 6), Math.min(COUNT, Math.ceil((top + innerHeight) / height) + 6)];
+  };
+  // Every row keeps its element; spacers stand for the rows left out.
+  const keyed = (guess, isHeading) => () => {
+    const before = list.appendChild(document.createElement('div')), after = list.appendChild(document.createElement('div')), live = new Map();
+    return () => {
+      const [from, to] = range(guess), rows = Array.from({ length: to - from }, (_, index) => from + index);
+      // The heading of the first row in view is always there.
+      let heading = from ? from + 6 : 0;
+      while (heading > 0 && !isHeading(heading)) heading -= 1;
+      const extra = isHeading(heading) && heading < from ? [heading] : [];
+      for (const [i, row] of live) if (!rows.includes(i) && !extra.includes(i)) { row.remove(); live.delete(i); }
+      let last = before;
+      for (const i of [...extra, ...rows]) {
+        if (!live.has(i)) live.set(i, make(i));
+        live.get(i).classList.toggle('heading', isHeading(i));
+        if (last.nextElementSibling !== live.get(i)) last.after(live.get(i));
+        last = live.get(i);
+      }
+      before.style.height = `${(from - extra.length) * guess}px`;
+      after.style.height = `${(COUNT - to) * guess}px`;
+    };
+  };
+  const kinds = {
+    // The height of the other rows is guessed too low.
+    guessed: keyed(38, () => false),
+    // Headings stay in view while the rows below them pass.
+    headings: keyed(HEIGHT, (i) => i % 20 === 0),
+    // The same elements show other rows; the spacers are around their box.
+    reused: () => {
+      list.innerHTML = '<div></div><div></div><div></div>';
+      const [before, rows, after] = list.children;
+      return () => {
+        const [from, to] = range(HEIGHT);
+        while (rows.childElementCount < to - from) rows.append(make(0));
+        while (rows.childElementCount > to - from) rows.lastElementChild.remove();
+        [...rows.children].forEach((row, index) => { row.textContent = text(from + index); });
+        before.style.height = `${from * HEIGHT}px`;
+        after.style.height = `${(COUNT - to) * HEIGHT}px`;
+      };
+    },
+    // The box of the rows is moved inside a box as high as the whole list.
+    moved: () => {
+      const rows = list.appendChild(document.createElement('div')), live = new Map();
+      list.style.cssText = `position: relative; height: ${COUNT * HEIGHT}px`;
+      rows.style.cssText = 'position: absolute; inset: 0 0 auto';
+      return () => {
+        const [from, to] = range(HEIGHT);
+        for (let i = from; i < to; i += 1) if (!live.has(i)) live.set(i, make(i));
+        for (const i of live.keys()) if (i < from || i >= to) live.delete(i);
+        rows.replaceChildren(...[...live.keys()].sort((a, b) => a - b).map((i) => live.get(i)));
+        rows.style.transform = `translateY(${from * HEIGHT}px)`;
+      };
+    },
+    // Every row keeps its place, but only those in view keep their content.
+    emptied: () => {
+      for (let i = 0; i < COUNT; i += 1) list.append(make(i));
+      return () => {
+        const [from, to] = range(HEIGHT);
+        [...list.children].forEach((row, i) => { row.textContent = i >= from && i < to ? text(i) : ''; });
+      };
+    }
+  };
+  const render = kinds[location.search.slice(1)]();
+  addEventListener('scroll', render, { passive: true });
+  render();
+</script>
+</body>
+</html>

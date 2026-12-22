@@ -97,7 +97,7 @@ export async function preScroll(
     if (grew) observedGrowth += 1;
     const changing = await reveals?.observe(signal) ?? false;
     quietSteps = recorder && !grew && !changing && !recorder.takeActivity() ? quietSteps + 1 : 0;
-    if (grew && !appending && recorder?.appendedBelow(lastHeight - 3 * scroller.view(), scroller)) {
+    if (grew && !appending && recorder?.appendedBelow(lastHeight - 3 * scroller.view())) {
       appending = true;
       appendingBoundary = Math.min(MAX_PAGE_HEIGHT_PX, lastHeight + Math.max(
         window.innerHeight * MAX_CAPTURE_GROWTH_VIEWPORTS, lastHeight * MAX_CAPTURE_GROWTH_RATIO));

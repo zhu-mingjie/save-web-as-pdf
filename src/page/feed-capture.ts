@@ -14,6 +14,9 @@ import { strengthOf } from "./reveal";
 import type { Scroller } from "./scroller";
 
 const MIN_ITEM_HEIGHT_PX = 24;
+// Rows of a list that clearly renders only a part of itself, such as the lines
+// of a code viewer.
+const MIN_ROW_HEIGHT_PX = 8;
 const MIN_ITEM_WIDTH_PX = 40;
 const MIN_CONTAINER_ITEMS = 3;
 const MIN_LOST_ITEMS = 3;
@@ -25,18 +28,26 @@ const MAX_ITEM_HEIGHT_VIEWPORTS = 3;
 // items that were never captured; it is closed in the export.
 const MAX_GAP_VIEWPORTS = 0.5;
 
-interface RecordedItem {
-  clone: HTMLElement;
+interface Position {
+  // From the start of the scrolled content: the box of a list may move along
+  // while it is scrolled.
   top: number;
+  // From the left edge of the list.
   left: number;
   width: number;
   height: number;
+}
+
+interface RecordedItem extends Position {
+  clone: HTMLElement;
   signature: string;
   // How visible the item was when it was copied.
   strength: number;
   source: WeakRef<Element>;
   lost: boolean;
   effective: boolean;
+  // The sample in which it was last seen.
+  batch: number;
 }
 
 interface ContainerRecord {
@@ -44,7 +55,22 @@ interface ContainerRecord {
   items: RecordedItem[];
   byElement: WeakMap<Element, RecordedItem>;
   lost: number;
+  batch: number;
 }
+
+// What an element near the viewport shows now.
+interface SeenItem extends Position {
+  child: Element;
+  // A heading that stays in view while the rows below it pass.
+  sticky: boolean;
+  signature: string;
+  effective: boolean;
+  strength: number;
+}
+
+const inOrder = (a: Position, b: Position) => a.top - b.top || a.left - b.left;
+const isAt = (a: Position, b: Position) =>
+  Math.abs(a.top - b.top) <= POSITION_TOLERANCE_PX && Math.abs(a.left - b.left) <= POSITION_TOLERANCE_PX;
 
 export interface FeedAssembly {
   replacements: HTMLElement[];
@@ -76,29 +102,134 @@ function cloneItem(element: Element): HTMLElement {
   // Copies are placed far below the viewport; load their images immediately.
   for (const image of Array.from(clone.querySelectorAll("img"))) image.loading = "eager";
   if (clone instanceof HTMLImageElement) clone.loading = "eager";
+  // A copied table row stands outside its table, which gave the cells their size.
+  if (getComputedStyle(element).display === "table-row") {
+    for (const [index, cell] of Array.from(element.children).entries()) {
+      const { width, height } = cell.getBoundingClientRect();
+      const styles = { ...cellWidth(width), height: `${height}px` };
+      for (const [property, value] of Object.entries(styles)) (clone.children[index] as HTMLElement).style.setProperty(property, value, "important");
+    }
+  }
   return clone;
+}
+
+const cellWidth = (width: number) =>
+  ({ "box-sizing": "border-box", width: `${width}px`, "min-width": `${width}px`, "max-width": `${width}px` });
+
+// The cells of a table outside one of its sections, such as its head.
+function otherCells(section: Element): HTMLElement[] {
+  const table = section.closest("table");
+  return Array.from(table?.querySelectorAll<HTMLElement>("th, td") ?? [])
+    .filter((cell) => !section.contains(cell) && cell.closest("table") === table);
+}
+
+interface Child {
+  child: Element;
+  rect: DOMRect;
+}
+
+const childrenOf = (list: Element): Child[] =>
+  Array.from(list.children, (child) => ({ child, rect: child.getBoundingClientRect() }));
+
+// An element that holds nothing and only takes up space, such as the spacer rows
+// that stand for the rest of a table.
+function isSpace(element: Element): boolean {
+  if (element.childElementCount > 1 || /^(?:IMG|VIDEO|CANVAS|SVG|IFRAME|OBJECT|EMBED)$/i.test(element.tagName)) return false;
+  const inner = element.firstElementChild;
+  return inner ? isSpace(inner) && !element.textContent?.trim() : !element.textContent?.trim();
+}
+
+const isSpacer = ({ child, rect }: Child) => rect.height >= window.innerHeight / 2 && isSpace(child);
+
+// A box with much space before or after what it holds is a list that renders
+// only the items in view. These can be one or two large ones, or many small
+// ones. The space can also be around the box of the items.
+function showsOnlyPart(list: Element, box: DOMRect, children: Child[]): boolean {
+  const items = children.filter((entry) => entry.rect.height > 0 && !isSpacer(entry));
+  if (items.length === 0) return false;
+  const before = Math.min(...items.map(({ rect }) => rect.top)) - box.top;
+  const after = box.bottom - Math.max(...items.map(({ rect }) => rect.bottom));
+  if (Math.max(before, after) >= window.innerHeight) return true;
+  const outer = list.parentElement;
+  if (!outer || outer === document.body || outer === document.documentElement || outer.childElementCount > 3) return false;
+  const siblings = childrenOf(outer);
+  return siblings.every((entry) => entry.child === list || isSpacer(entry) || entry.rect.height === 0) &&
+    showsOnlyPart(outer, outer.getBoundingClientRect(), [{ child: list, rect: box }]);
 }
 
 function isListContainer(element: Element): boolean {
   if (element.childElementCount < 2 || !(element instanceof HTMLElement) || element.closest("[data-swp-extension-root]")) return false;
-  return element.childElementCount >= MIN_CONTAINER_ITEMS || showsOnlyPart(element);
+  return element.childElementCount >= MIN_CONTAINER_ITEMS || showsOnlyPart(element, element.getBoundingClientRect(), childrenOf(element));
 }
 
-// Two items in a box much taller than them: a list of large items that renders
-// no more than what is in view.
-function showsOnlyPart(list: HTMLElement): boolean {
-  const { height } = list.getBoundingClientRect();
-  if (list.childElementCount !== 2 || height < 2 * window.innerHeight) return false;
-  return Array.from(list.children).reduce((sum, item) => sum + item.getBoundingClientRect().height, 0) < height / 2;
+// The recorded items that the elements of a list show now. Moves what is out of
+// view along with them.
+function matchItems(record: ContainerRecord, seen: SeenItem[]): Map<SeenItem, RecordedItem> {
+  const matched = new Map<SeenItem, RecordedItem>();
+  // Usually an element stays with its item, even if that moves or changes.
+  let reused = false;
+  for (const entry of seen) {
+    const known = record.byElement.get(entry.child);
+    if (!known || known.lost) continue;
+    if (isAt(known, entry) || known.signature === entry.signature) matched.set(entry, known);
+    else reused = true;
+  }
+  // Lists that reuse their elements for other items, or make all of them anew,
+  // still show the end of what they showed before. Texts can repeat and places
+  // can shift by a few pixels, so the whole sequence has to fit.
+  const anew = matched.size === 0;
+  const now = seen.filter((entry) => !entry.sticky).sort(inOrder);
+  if ((reused || anew) && now.length > 0) {
+    const headings = new Set([...matched].filter(([entry]) => entry.sticky).map(([, item]) => item));
+    const before = record.items.filter((item) => item.batch === record.batch && !headings.has(item)).sort(inOrder);
+    const fits = before.map((item, start) => ({ start, drift: Math.abs(item.top - now[0]!.top) })).filter(({ start }) =>
+      now.every((entry, index) => start + index >= before.length || before[start + index]!.signature === entry.signature));
+    const best = fits.sort((a, b) => a.drift - b.drift)[0];
+    if (best) {
+      for (const entry of now) matched.delete(entry);
+      now.forEach((entry, index) => {
+        const item = before[best.start + index];
+        if (item) matched.set(entry, item);
+      });
+    }
+  }
+  keepAdjacent(record, matched);
+  // Items that come back where they were or, in a list made anew, elsewhere.
+  const taken = new Set(matched.values());
+  for (const entry of seen) {
+    if (matched.has(entry)) continue;
+    const alike = record.items.filter((item) => !taken.has(item) && item.signature === entry.signature);
+    const item = alike.find((item) => isAt(item, entry)) ?? (anew && entry.effective && alike.length === 1 && alike[0]!.lost ? alike[0] : undefined);
+    if (item) { matched.set(entry, item); taken.add(item); }
+  }
+  return matched;
+}
+
+// Lists that guess the height of the rows they leave out move the others when
+// they learn the real one, and images that load above a list move all of it.
+// What left the page before stays next to what is still there.
+function keepAdjacent(record: ContainerRecord, matched: Map<SeenItem, RecordedItem>): void {
+  const moves = [...matched].filter(([entry]) => !entry.sticky).sort(([a], [b]) => inOrder(a, b))
+    .map(([entry, item]) => ({ left: entry.left, top: item.top, drift: entry.top - item.top }));
+  const first = moves[0];
+  if (!first || Math.abs(first.drift) <= POSITION_TOLERANCE_PX) return;
+  const oneColumn = moves.every(({ left }) => Math.abs(left - first.left) <= POSITION_TOLERANCE_PX);
+  const together = moves.every(({ drift }) => Math.abs(drift - first.drift) <= POSITION_TOLERANCE_PX);
+  if (!oneColumn && !together) return;
+  const present = new Set(matched.values());
+  for (const item of record.items) if (!present.has(item) && (together || item.top < first.top)) item.top += first.drift;
 }
 
 export class FeedRecorder {
+  constructor(private readonly scroller: Scroller) {}
+
   private readonly records = new Map<HTMLElement, ContainerRecord>();
   // Elements that can hold a list, found once and then kept current from DOM
   // mutations, so a sample does not walk the whole page.
   private candidates: Set<HTMLElement> | null = null;
   private observer: MutationObserver | null = null;
   private active = false;
+  private virtualizing = false;
   private batch = 0;
   private readonly addedIn = new WeakMap<Element, number>();
   private appended: Array<{ element: Element; batch: number }> = [];
@@ -114,7 +245,7 @@ export class FeedRecorder {
   // Whether items were recently added at the end of an existing list, below a
   // document position. Replaced placeholders, sections filled in place and
   // advertisements between paragraphs are not appended items.
-  appendedBelow(top: number, scroller: Scroller): boolean {
+  appendedBelow(top: number): boolean {
     if (this.observer) this.handleMutations(this.observer.takeRecords());
     this.appended = this.appended.filter((item) => item.batch >= this.batch - 3);
     return this.appended.some(({ element, batch }) => {
@@ -124,7 +255,7 @@ export class FeedRecorder {
       let after = 0;
       for (let next = element.nextElementSibling; next && after <= 2; next = next.nextElementSibling) if (older(next)) after += 1;
       const rect = element.getBoundingClientRect();
-      return before !== null && after <= 2 && rect.height >= MIN_ITEM_HEIGHT_PX && scroller.locate(rect.top) >= top;
+      return before !== null && after <= 2 && rect.height >= MIN_ITEM_HEIGHT_PX && this.scroller.locate(rect.top) >= top;
     });
   }
 
@@ -184,73 +315,66 @@ export class FeedRecorder {
         candidates.delete(container);
         continue;
       }
-      // A list once found may show fewer items at another scroll position.
-      let record = this.records.get(container);
-      const minimum = record || showsOnlyPart(container) ? 1 : MIN_CONTAINER_ITEMS;
-      if (container.childElementCount < minimum) continue;
       const containerRect = container.getBoundingClientRect();
       if (containerRect.width < MIN_ITEM_WIDTH_PX) continue;
       // A list entirely outside the sampled band has no item to record.
       if (containerRect.bottom < viewportTop || containerRect.top > viewportBottom) continue;
-      const maxItemHeight = window.innerHeight * MAX_ITEM_HEIGHT_VIEWPORTS;
-      const children: Array<{ child: Element; rect: DOMRect }> = [];
-      for (const child of container.children) {
-        const rect = child.getBoundingClientRect();
-        if (rect.height >= MIN_ITEM_HEIGHT_PX && rect.width >= MIN_ITEM_WIDTH_PX && rect.height <= maxItemHeight) children.push({ child, rect });
-      }
-      if (children.length < minimum) continue;
-
-      for (const { child, rect } of children) {
-        if (rect.bottom < viewportTop || rect.top > viewportBottom) continue;
-        if (!record) {
-          record = { container, items: [], byElement: new WeakMap(), lost: 0 };
-          this.records.set(container, record);
-        }
-        const position = {
-          top: rect.top - containerRect.top,
-          left: rect.left - containerRect.left,
-          width: rect.width,
-          height: rect.height
+      const all = childrenOf(container);
+      const partial = showsOnlyPart(container, containerRect, all);
+      const minHeight = partial ? MIN_ROW_HEIGHT_PX : MIN_ITEM_HEIGHT_PX;
+      const maxHeight = window.innerHeight * MAX_ITEM_HEIGHT_VIEWPORTS;
+      const children = all.filter((entry) => entry.rect.height >= minHeight && entry.rect.height <= maxHeight &&
+        entry.rect.width >= MIN_ITEM_WIDTH_PX && !isSpacer(entry));
+      // A list once found may show fewer items at another scroll position. At
+      // first, a single box between spacers is rather the box of the items.
+      let record = this.records.get(container);
+      const minimum = record ? 1 : partial ? 2 : MIN_CONTAINER_ITEMS;
+      if (children.length < minimum || (!record && children.filter(({ child }) => !isSpace(child)).length < minimum)) continue;
+      const seen = children.filter(({ rect }) => rect.bottom >= viewportTop && rect.top <= viewportBottom).map(({ child, rect }): SeenItem => {
+        const style = getComputedStyle(child);
+        return {
+          child, top: this.scroller.locate(rect.top), left: rect.left - containerRect.left, width: rect.width, height: rect.height,
+          ...itemSignature(child), strength: strengthOf(style), sticky: style.position === "sticky"
         };
-        const { signature, effective } = itemSignature(child);
-        const strength = strengthOf(getComputedStyle(child));
+      });
+      if (seen.length === 0) continue;
+      if (!record) {
+        record = { container, items: [], byElement: new WeakMap(), lost: 0, batch: 0 };
+        this.records.set(container, record);
+      }
+      const matched = matchItems(record, seen);
+      const present = new Set(matched.values());
+      for (const { child } of seen) {
         const known = record.byElement.get(child);
-        if (known && !known.lost) {
-          const moved = Math.abs(known.top - position.top) > POSITION_TOLERANCE_PX;
-          if (!moved) {
-            // Same item in place: keep the latest rendering (loaded images,
-            // expanded text), and one made visible after it was measured.
-            if (known.signature !== signature || strength > known.strength) {
-              Object.assign(known, { clone: cloneItem(child), signature, strength, effective, ...position });
-            }
-            continue;
-          }
-          if (known.signature === signature) {
-            Object.assign(known, position, strength > known.strength ? { clone: cloneItem(child), strength } : {});
-            continue;
-          }
-          // The element was recycled for another item: the old item left the page.
-          known.lost = true;
-          record.lost += 1;
-        }
-        const samePlace = (item: RecordedItem) =>
-          Math.abs(item.top - position.top) <= POSITION_TOLERANCE_PX && Math.abs(item.left - position.left) <= POSITION_TOLERANCE_PX;
-        // A re-created element for an item already recorded: at the same place,
-        // or, for an item that left the page, anywhere (feeds re-measure heights).
-        const duplicate = record.items.find((item) => item.signature === signature && (samePlace(item) || (effective && item.lost)));
-        if (duplicate) {
-          duplicate.source = new WeakRef(child);
-          duplicate.clone = cloneItem(child);
-          Object.assign(duplicate, position, { effective, strength });
-          if (duplicate.lost) { duplicate.lost = false; record.lost -= 1; }
-          record.byElement.set(child, duplicate);
+        // The element was reused for another item: the old one left the page.
+        if (known && !known.lost && !present.has(known)) { known.lost = true; record.lost += 1; }
+      }
+      for (const entry of seen) {
+        const { child, sticky, ...look } = entry;
+        const item = matched.get(entry);
+        // Its own place is the first one at which it was seen.
+        if (item && sticky) look.top = Math.min(look.top, item.top);
+        if (!item) {
+          const added: RecordedItem = { ...look, clone: cloneItem(child), source: new WeakRef(child), lost: false, batch: this.batch };
+          record.items.push(added);
+          record.byElement.set(child, added);
+          if (entry.effective) effectiveNewItems += 1;
           continue;
         }
-        const item: RecordedItem = { clone: cloneItem(child), signature, strength, source: new WeakRef(child), lost: false, effective, ...position };
-        record.items.push(item);
-        record.byElement.set(child, item);
-        if (effective) effectiveNewItems += 1;
+        // Feeds may empty an item that is far from the view and keep its space.
+        if (item.effective && !entry.effective) {
+          if (!item.lost) { item.lost = true; record.lost += 1; }
+          continue;
+        }
+        // Keep the latest rendering (loaded images, expanded text), and the one
+        // of an item made visible after it was measured.
+        const sameElement = record.byElement.get(child) === item;
+        const renew = !sameElement || item.signature !== entry.signature || entry.strength > item.strength;
+        Object.assign(item, look, renew ? { clone: cloneItem(child) } : { strength: item.strength }, { batch: this.batch });
+        if (item.lost) { item.lost = false; record.lost -= 1; }
+        if (!sameElement) { item.source = new WeakRef(child); record.byElement.set(child, item); }
       }
+      record.batch = this.batch;
     }
     return effectiveNewItems;
   }
@@ -266,17 +390,17 @@ export class FeedRecorder {
     }
   }
 
-  // Items worth exporting: an item later covered by another recorded item in
-  // the same place (a placeholder replaced by real content) is dropped.
+  // Items worth exporting. One with text or media is dropped if a later one took
+  // its place. One without either is space, such as a placeholder or the spacer
+  // row of a table, and gives way to any item in its place.
   private exportableItems(record: ContainerRecord): RecordedItem[] {
     const overlaps = (a: RecordedItem, b: RecordedItem) => {
       const vertical = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
       const horizontal = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left);
       return vertical > Math.min(a.height, b.height) * 0.5 && horizontal > Math.min(a.width, b.width) * 0.5;
     };
-    const items = record.items.filter((item, index) =>
-      !record.items.some((other, otherIndex) => otherIndex > index && overlaps(item, other))
-    );
+    const items = record.items.filter((item, index) => !record.items.some((other, otherIndex) =>
+      (item.effective ? other.effective && otherIndex > index : other.effective || otherIndex > index) && overlaps(item, other)));
     // Placeholders after the last item with text or media are where the feed
     // stopped delivering content; they are not part of the captured range.
     const lastEffectiveTop = Math.max(...items.filter((item) => item.effective).map((item) => item.top));
@@ -299,7 +423,8 @@ export class FeedRecorder {
   }
 
   isVirtualizing(): boolean {
-    return this.virtualizedRecords().length > 0;
+    this.virtualizing ||= this.virtualizedRecords().length > 0;
+    return this.virtualizing;
   }
 
   statistics(): FeedStatistics {
@@ -313,8 +438,8 @@ export class FeedRecorder {
   }
 
   // Builds a static copy of each virtualized list from the recorded items and
-  // hides the original list. The caller owns undoing both through page state.
-  assemble(hide: (element: HTMLElement) => void, neutralizeSpacer: (element: HTMLElement) => void): FeedAssembly {
+  // hides the original list. The caller sets the styles and owns undoing them.
+  assemble(setStyle: (element: HTMLElement, property: string, value: string) => void): FeedAssembly {
     const assembly: FeedAssembly = { replacements: [], capturedItems: 0 };
     for (const record of this.virtualizedRecords()) {
       const items = this.exportableItems(record).sort((a, b) => a.top - b.top || a.left - b.left);
@@ -331,7 +456,7 @@ export class FeedRecorder {
       gaps.sort((a, b) => a - b);
       const usualGap = gaps.length > 0 ? gaps[Math.floor(gaps.length / 2)]! : 0;
       const placed = new Map<RecordedItem, number>();
-      let shift = Math.max(0, Math.min(...items.map((item) => item.top)));
+      let shift = Math.min(...items.map((item) => item.top));
       let reachedBottom = shift;
       for (const item of items) {
         const gap = item.top - reachedBottom;
@@ -356,8 +481,17 @@ export class FeedRecorder {
         ] as const) clone.style.setProperty(property, value, "important");
         replacement.append(clone);
       }
+      // Without its own rows a table would give its columns other widths.
+      const widths = otherCells(record.container).map((cell) => ({ cell, width: cell.getBoundingClientRect().width }));
+      for (const { cell, width } of widths) for (const [property, value] of Object.entries(cellWidth(width))) setStyle(cell, property, value);
+      const spaces = childrenOf(record.container.parentElement!).filter(({ child }) => child !== record.container && isSpace(child));
       record.container.after(replacement);
-      hide(record.container);
+      setStyle(record.container, "display", "none");
+      // Spacers around the list go with it. One without height now would get
+      // some as soon as the page is back at its start.
+      if (spaces.some(isSpacer)) {
+        for (const entry of spaces) if (entry.child instanceof HTMLElement && (isSpacer(entry) || entry.rect.height === 0)) setStyle(entry.child, "display", "none");
+      }
       // Estimated feed heights are often set inline on a wrapper around the list.
       let ancestor = record.container.parentElement;
       for (let depth = 0; ancestor && ancestor !== document.body && depth < ANCESTOR_SPACER_DEPTH; depth += 1) {
@@ -365,7 +499,10 @@ export class FeedRecorder {
           Number.parseFloat(ancestor.style.minHeight) || 0,
           Number.parseFloat(ancestor.style.height) || 0
         );
-        if (declared > height + window.innerHeight) neutralizeSpacer(ancestor);
+        if (declared > height + window.innerHeight) {
+          setStyle(ancestor, "min-height", "0px");
+          setStyle(ancestor, "height", "auto");
+        }
         ancestor = ancestor.parentElement;
       }
       assembly.replacements.push(replacement);

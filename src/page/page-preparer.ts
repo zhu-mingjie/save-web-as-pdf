@@ -66,13 +66,14 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     eagerLoadImages(state, plan.resourceRoots);
     const pane = plan.mode === "full-page" ? findMainPane() : null;
     if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft };
-    const recorder = plan.mode === "full-page" ? new FeedRecorder() : null;
+    const scroller = pane ? paneScroller(pane) : pageScroller;
+    const recorder = plan.mode === "full-page" ? new FeedRecorder(scroller) : null;
     const animations = new AnimationSettler();
     state.animations = animations;
     const reveals = plan.mode === "full-page" ? new RevealRecorder(animations) : null;
     let scroll;
     try {
-      scroll = await preScroll(signal, plan, startedAt, recorder, reveals, pane ? paneScroller(pane) : pageScroller);
+      scroll = await preScroll(signal, plan, startedAt, recorder, reveals, scroller);
       await reveals?.settle(signal);
     } finally {
       recorder?.dispose();
@@ -81,13 +82,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     if (scroll.stopReason === "height-limit") throw userError("errorPageSizeLimit");
     throwIfPreparationTimedOut(startedAt);
     const feed = recorder?.statistics();
-    const feedAssembly = recorder?.assemble(
-      (element) => applyTemporaryStyle(state, element, "display", "none"),
-      (element) => {
-        applyTemporaryStyle(state, element, "min-height", "0px");
-        applyTemporaryStyle(state, element, "height", "auto");
-      }
-    );
+    const feedAssembly = recorder?.assemble((element, property, value) => applyTemporaryStyle(state, element, property, value));
     if (feedAssembly) state.nodes.push(...feedAssembly.replacements);
     loadWaitingImages(state, plan.resourceRoots);
     const resourceTimeout = Math.min(RESOURCE_WAIT_TIMEOUT_MS, Math.max(0, remainingPreparationTime(startedAt) - FINISHING_TIME_MS));

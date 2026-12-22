@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Capture range fixture</title>
+<style>
+  body { margin: 0; font: 13px sans-serif; }
+  table { width: 900px; table-layout: fixed; border-collapse: collapse; }
+  th, td { height: 19px; padding: 0 8px; border: 1px solid #ccc; text-align: left; }
+  td[colspan] { padding: 0; }
+</style>
+</head>
+<body>
+<header style="height: 60px">HEADER_TOP</header>
+<table><thead><tr><th style="width: 25%">NUMBER</th><th>NAME</th><th style="width: 15%">STATE</th></tr></thead><tbody></tbody></table>
+<footer>FOOTER_END</footer>
+<script>
+  // Only the rows near the viewport exist, between two spacer rows. They are as
+  // low as a line of text, and most of them look the same but for their number.
+  const COUNT = 200, HEIGHT = 20, body = document.querySelector('tbody');
+  const space = (rows) => `<tr><td colspan="3" style="height: ${rows * HEIGHT}px"></td></tr>`;
+  let first = -1;
+  const render = () => {
+    const top = body.getBoundingClientRect().top;
+    const from = Math.max(0, Math.floor((-top - 100) / HEIGHT)), to = Math.min(COUNT, Math.ceil((innerHeight - top + 100) / HEIGHT));
+    if (from === first) return;
+    first = from;
+    let rows = '';
+    for (let i = from; i < to; i += 1) rows += i % 4 ? '<tr><td>-</td><td>SAME</td><td>PAID</td></tr>' : `<tr><td>ITEM ${i / 4}</td><td>NAME</td><td>OPEN</td></tr>`;
+    body.innerHTML = space(from) + rows + space(COUNT - to);
+  };
+  addEventListener('scroll', render, { passive: true });
+  render();
+</script>
+</body>
+</html>
