@@ -1,6 +1,30 @@
 import type { ExportDecorations, Decoration } from "../shared/settings";
 import { createSourcePageMetadata } from "../shared/filename";
+import { pageRoots } from "./page-roots";
 import type { PagePreparationState } from "./page-state";
+import { applyTemporaryStyle } from "./preparation-support";
+
+// Moves the page down to make room for the header. Bars and app frames that are
+// positioned from the top of the window would stay and cover it.
+function insertAbovePage(state: PagePreparationState, header: HTMLElement): void {
+  const positioned = pageRoots()
+    .flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("*")))
+    .filter((element) => element instanceof HTMLElement && /^(?:absolute|fixed)$/.test(getComputedStyle(element).position))
+    .map((element) => ({ element, top: element.getBoundingClientRect().top }));
+  // Chrome would scroll by the same distance to keep the view in place.
+  applyTemporaryStyle(state, document.documentElement, "overflow-anchor", "none");
+  document.documentElement.insertBefore(header, document.body);
+  const height = header.getBoundingClientRect().height;
+  const moved: Array<[HTMLElement, string]> = [];
+  for (const { element, top } of positioned) {
+    const offset = String(element.computedStyleMap().get("top"));
+    if (offset === "auto" || Math.abs(element.getBoundingClientRect().top - top) > 0.5) continue;
+    // Inside a box that is moved itself, only fixed ones do not come along.
+    if (getComputedStyle(element).position === "absolute" && moved.some(([outer]) => outer.contains(element))) continue;
+    moved.push([element, `calc(${offset} + ${height}px)`]);
+  }
+  for (const [element, offset] of moved) applyTemporaryStyle(state, element, "top", offset);
+}
 
 // Regular document flow: Chrome lays out metadata once, with the same searchable
 // text/link pipeline as the body, before the common print-height plan is made.
@@ -18,7 +42,9 @@ export async function addDecorations(
   const loadedFont = await font.load();
   signal.throwIfAborted();
   document.fonts.add(loadedFont);
-  const width = Math.max(document.documentElement.clientWidth, document.body.scrollWidth);
+  // What a clipping body hides does not count.
+  const clips = getComputedStyle(document.body).overflowX === "clip";
+  const width = Math.max(document.documentElement.clientWidth, clips ? document.body.offsetWidth : document.body.scrollWidth);
   const make = (choice: Decoration): HTMLElement | null => {
     if (choice === "none") return null;
     const host = document.createElement("div");
@@ -49,7 +75,7 @@ export async function addDecorations(
     return host;
   };
   const header = make(settings.header);
-  if (header) document.documentElement.insertBefore(header, document.body);
+  if (header) insertAbovePage(state, header);
   // Body overflow may extend beyond its flow box. Locate the actual prepared
   // document bottom before adding the footer, then compensate only that gap.
   const root = document.documentElement;

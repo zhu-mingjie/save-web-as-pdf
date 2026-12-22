@@ -13,13 +13,16 @@
   .room { flex: 1 1 0; position: relative; contain: size; }
   .pane { position: absolute; inset: 0; overflow-y: auto; }
   .item { height: 220px; margin-bottom: 10px; border: 1px solid #ccc; }
+  /* As high as the pane, and scrolling a little itself: not the page's pane. */
+  .intro { height: 100%; overflow-y: auto; }
+  .intro div { height: calc(100% + 100px); }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">HEADER_TOP</header>
   <nav class="side"><div style="height: 1500px">SIDEBAR</div></nav>
-  <div class="content"><h2 style="margin: 0">HEADING</h2><div class="room"><main class="pane" tabindex="0"></main></div><div class="bar">TOOLBAR</div></div>
+  <div class="content"><h2 style="margin: 0">HEADING</h2><div class="room"><main class="pane" tabindex="0"><section class="intro"><div>INTRO</div></section></main></div><div class="bar">TOOLBAR</div></div>
   <footer class="bar">FOOTER_END</footer>
 </div>
 <script>

@@ -375,17 +375,19 @@ try {
     assert.equal(diagnostics.paneExpanded, true);
     assert.deepEqual([items.count, items.duplicates, items.missing.length], [30, 0, 0], 'pane: every item exactly once');
     const baseline = text => pdf.items.find(item => item.text === text).baseline;
-    const order = ['HEADER_TOP', 'ITEM 0', 'ITEM 29', 'TOOLBAR', 'FOOTER_END'].map(baseline);
+    const order = ['HEADER_TOP', 'INTRO', 'ITEM 0', 'ITEM 29', 'TOOLBAR', 'FOOTER_END'].map(baseline);
     assert.deepEqual(order, [...order].sort((a, b) => a - b), 'pane: the bars stay above and below');
+    const paneHeight = await evaluate("document.querySelector('.pane').clientHeight");
+    assert.ok(Math.abs(order[2] - order[1] - paneHeight) <= 2, `pane: a section of 100% keeps its height (${order[2] - order[1]} of ${paneHeight})`);
     assert.equal(await evaluate("document.querySelector('.pane').scrollTop"), 500, 'pane: scroll position restored');
     console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
   }
-  for (const query of ['?window', '?body', '?beside', '?desktop']) {
+  for (const query of ['?window', '?body', '?beside', '?beside-rtl', '?desktop']) {
     const file = `full-height-body.html${query}`;
     const { pdf, diagnostics } = await run(file);
     const items = feedItems(pdf.text), { prepared, viewport } = diagnostics;
     assert.deepEqual([items.count, items.missing.length], [20, 0], `${file}: everything below the first screen`);
-    assert.ok(pdf.text.includes('RIGHT_EDGE') && pdf.text.includes('FOOTER_END'), `${file}: whole page`);
+    assert.ok(pdf.text.includes('FAR_EDGE') && pdf.text.includes('FOOTER_END'), `${file}: whole page`);
     // What sticks out of the page does not widen it; a wider layout does.
     if (query === '?desktop') assert.equal(prepared.width, 1700, `${file}: nothing may be cut off`);
     else assert.ok(prepared.width <= viewport.width && !pdf.text.includes('MENU'), `${file}: page is ${prepared.width} px wide`);

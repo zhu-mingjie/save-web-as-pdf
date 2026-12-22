@@ -96,8 +96,8 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const hasDecorations = !!decorations && (decorations.header !== "none" || decorations.footer !== "none");
     const freeze = await freezeViewportDependentSizing(state, signal, startedAt, hasDecorations);
     const paneExpanded = pane ? expandPane(state, pane) : undefined;
-    await addDecorations(state, decorations, signal);
     const horizontalOverflowClipped = clipPrintOnlyHorizontalOverflow(state);
+    await addDecorations(state, decorations, signal);
     window.scrollTo({ top: scrollY, left: scrollX, behavior: "instant" });
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     animations.scan(true);

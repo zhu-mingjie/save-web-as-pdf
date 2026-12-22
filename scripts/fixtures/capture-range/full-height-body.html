@@ -10,7 +10,7 @@
   .item.on { opacity: 1; }
   .row { display: flex; gap: 10px; height: 100px; }
   .row div { flex: 0 0 300px; background: #9cf; }
-  .menu { position: absolute; top: 0; left: 100%; width: 320px; height: 500px; background: #fcc; }
+  .menu { position: absolute; top: 0; inset-inline-start: 100%; width: 320px; height: 500px; background: #fcc; }
 </style>
 <script>
   // A body exactly as high as the window, with overflow of its own.
@@ -18,9 +18,10 @@
     // The window takes the body's overflow over and scrolls.
     '?window': 'body { overflow-y: scroll }',
     // The root has a value as well, so the body itself scrolls. A closed menu
-    // and a row of slides stick out to the right, where nobody can scroll.
+    // and a row of slides stick out sideways, where nobody can scroll.
     '?body': 'html, body { overflow-x: hidden }',
     '?beside': 'body { overflow-x: hidden }',
+    '?beside-rtl': 'body { overflow-x: hidden; direction: rtl }',
     // All of the page is wider than the window; nothing of it may be missing.
     '?desktop': 'body { overflow-x: hidden } main { width: 1700px }'
   }[location.search]}</style>`);
@@ -28,7 +29,7 @@
 </head>
 <body>
 <main>
-<header style="height: 60px">HEADER_TOP <span style="float: right">RIGHT_EDGE</span></header>
+<header style="height: 60px">HEADER_TOP <span style="float: inline-end">FAR_EDGE</span></header>
 <script>
   document.write(Array.from({ length: 20 }, (_, i) => `<div class="item">ITEM ${i}</div>`).join(''));
   const observer = new IntersectionObserver((entries) => {

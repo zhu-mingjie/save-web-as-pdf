@@ -1,7 +1,7 @@
 // What scrolls the page's content: the window, or a pane inside a page that
 // itself stays still (chat, mail and document apps).
 import { pageMetrics } from "../shared/page-metrics";
-import { pageRoots } from "./page-roots";
+import { pageRoots, shadowRootOf } from "./page-roots";
 import type { PagePreparationState } from "./page-state";
 import { applyTemporaryStyle } from "./preparation-support";
 
@@ -33,6 +33,12 @@ const MIN_VIEWPORT_SHARE = 0.3;
 const parentOf = (element: Element): Element | null =>
   element.assignedSlot ?? element.parentElement ?? (element.getRootNode() as ShadowRoot).host ?? null;
 
+function isInside(element: Element, outer: Element): boolean {
+  let node = parentOf(element);
+  while (node && node !== outer) node = parentOf(node);
+  return node !== null;
+}
+
 // Overflow set on the body applies to the window unless the root sets its own.
 export function viewportTakesBodyOverflow(): boolean {
   const { overflowX, overflowY } = getComputedStyle(document.documentElement);
@@ -45,24 +51,28 @@ export function findMainPane(): HTMLElement | null {
   const viewport = { width: window.innerWidth, height: window.innerHeight };
   const windowPane = viewportTakesBodyOverflow() ? document.body : null;
   const pageHidden = Math.max(0, (document.scrollingElement ?? document.documentElement).scrollHeight - viewport.height);
-  let best: HTMLElement | null = null;
-  let bestArea = viewport.width * viewport.height * MIN_VIEWPORT_SHARE;
+  const minimumArea = viewport.width * viewport.height * MIN_VIEWPORT_SHARE;
+  let best: { element: HTMLElement; area: number; hidden: number } | null = null;
   for (const root of pageRoots()) {
     for (const element of root.querySelectorAll<HTMLElement>("*")) {
       if (element.clientHeight < viewport.height / 2 || element === windowPane || element === document.documentElement) continue;
-      if (element.scrollHeight - element.clientHeight <= Math.max(MIN_HIDDEN_PX, pageHidden * 2)) continue;
+      const hidden = element.scrollHeight - element.clientHeight;
+      if (hidden <= Math.max(MIN_HIDDEN_PX, pageHidden * 2)) continue;
       if (!(element instanceof HTMLElement) || element instanceof HTMLTextAreaElement) continue;
       const rect = element.getBoundingClientRect();
       const width = Math.min(rect.right, viewport.width) - Math.max(rect.left, 0);
       const height = Math.min(rect.bottom, viewport.height) - Math.max(rect.top, 0);
-      if (width <= 0 || height <= 0 || width * height < bestArea) continue;
+      const area = Math.max(0, width) * Math.max(0, height);
+      if (area < minimumArea) continue;
       const style = getComputedStyle(element);
       if (!/^(?:auto|scroll|overlay)$/.test(style.overflowY) || style.visibility === "hidden") continue;
-      best = element;
-      bestArea = width * height;
+      // The largest one, but as with the window: a box inside a pane counts only
+      // if it holds clearly more than the pane around it.
+      if (best && (isInside(element, best.element) ? hidden <= best.hidden * 2 : area < best.area)) continue;
+      best = { element, area, hidden };
     }
   }
-  return best;
+  return best?.element ?? null;
 }
 
 // Lets the pane and everything around it grow to the full content, which turns
@@ -77,6 +87,7 @@ export function expandPane(state: PagePreparationState, pane: HTMLElement): bool
   for (let node: Element | null = pane; node; node = parentOf(node)) if (node instanceof HTMLElement) chain.push(node);
   // Measure everything before changing anything.
   const boxes = chain.map((element) => ({ element, style: { ...pick(getComputedStyle(element)) }, rect: element.getBoundingClientRect() }));
+  for (const [element, styles] of heightsByShare(pane)) set(element, styles);
   for (const [index, { element, style, rect }] of boxes.entries()) {
     if (style.display === "contents") continue;
     const inner = boxes[index - 1];
@@ -105,6 +116,34 @@ export function expandPane(state: PagePreparationState, pane: HTMLElement): bool
     }
   }
   return pageMetrics().height >= content * 0.95;
+}
+
+// The present heights of everything in the pane that is as high as a share of
+// it, such as sections of 100%. They would shrink to their content when the
+// pane has no height of its own any more.
+function heightsByShare(pane: HTMLElement): Array<[HTMLElement, Record<string, string>]> {
+  const found = new Set<Element>([pane]);
+  for (const element of found) {
+    for (const child of element.children) found.add(child);
+    for (const child of shadowRootOf(element)?.children ?? []) found.add(child);
+    if (element instanceof HTMLSlotElement) for (const child of element.assignedElements()) found.add(child);
+  }
+  const heights: Array<[HTMLElement, Record<string, string>]> = [];
+  for (const element of found) {
+    if (!(element instanceof HTMLElement)) continue;
+    const specified = element.computedStyleMap();
+    const isShare = (property: string) => String(specified.get(property)).includes("%");
+    const { display, height, gridTemplateRows } = getComputedStyle(element);
+    const styles: Record<string, string> = {};
+    if (display.endsWith("grid") && (isShare("grid-auto-rows") || isShare("grid-template-rows"))) styles["grid-template-rows"] = gridTemplateRows;
+    if (element !== pane && height.endsWith("px")) {
+      for (const property of ["height", "min-height", "max-height"]) if (isShare(property)) styles[property] = height;
+      const outer = isShare("flex-basis") ? getComputedStyle(parentOf(element)!) : null;
+      if (outer?.display.endsWith("flex") && outer.flexDirection.startsWith("column")) styles["flex-basis"] = height;
+    }
+    if (Object.keys(styles).length > 0) heights.push([element, styles]);
+  }
+  return heights;
 }
 
 // Lets the grid row that starts at the given offset grow with its content.

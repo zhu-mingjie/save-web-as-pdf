@@ -32,22 +32,32 @@ export function clipPrintOnlyHorizontalOverflow(state: PagePreparationState): bo
 // the page does not let the window scroll sideways.
 function layoutIsWider(width: number): boolean {
   const height = 0.75 * pageMetrics().height;
-  return Array.from(document.body.querySelectorAll("*")).some((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.height >= height && rect.left < width && rect.right > width + 2 &&
-      !/^(?:absolute|fixed)$/.test(getComputedStyle(element).position);
-  });
+  const place = placeBeside(width);
+  return Array.from(document.body.querySelectorAll("*")).some((element) =>
+    element.getBoundingClientRect().height >= height && place(element) === "crossing" &&
+    !/^(?:absolute|fixed)$/.test(getComputedStyle(element).position));
 }
 
 // Boxes positioned beside the page, such as a closed side menu, are not inside
 // the body for clipping. They are out of reach on screen as well.
-function hideBesidePage(state: PagePreparationState, pageWidth: number): void {
-  const beside = (element: Element) => element.getBoundingClientRect().left + window.scrollX >= pageWidth - 0.5;
-  const empty = (element: Element) => element.getBoundingClientRect().width === 0;
+function hideBesidePage(state: PagePreparationState, width: number): void {
+  const place = placeBeside(width);
   const boxes = Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) =>
-    element instanceof HTMLElement && !empty(element) && beside(element) && getComputedStyle(element).position === "absolute" &&
-    Array.from(element.querySelectorAll("*")).every((child) => empty(child) || beside(child)));
+    element instanceof HTMLElement && place(element) === "beside" && getComputedStyle(element).position === "absolute" &&
+    Array.from(element.querySelectorAll("*")).every((child) => /beside|empty/.test(place(child))));
   for (const element of boxes) applyTemporaryStyle(state, element, "display", "none");
+}
+
+// Where a box lies relative to the edge at which the page grows: the right one,
+// or the left one in right-to-left pages.
+function placeBeside(width: number): (element: Element) => "empty" | "beside" | "crossing" | "inside" {
+  const rightToLeft = getComputedStyle(document.body).direction === "rtl";
+  return (element) => {
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0) return "empty";
+    const [start, end] = rightToLeft ? [width - rect.right, width - rect.left] : [rect.left, rect.right];
+    return start >= width - 0.5 ? "beside" : end > width + 2 ? "crossing" : "inside";
+  };
 }
 
 // Chrome also counts positioned content that a box clips horizontally (the

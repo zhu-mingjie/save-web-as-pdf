@@ -66,9 +66,10 @@ const server = createServer(async (request, response) => {
     const choice = url.searchParams.get('style') || 'percentage';
     response.setHeader('content-type', 'text/html; charset=utf-8');
     response.end(`<!doctype html><meta charset="utf-8"><title>Layout regression</title>
-      <style>html,body{margin:0}html{zoom:${zoom}}${choice === 'percentage' ? 'html,body{height:100%}' : choice === 'constrained' ? 'body{max-width:700px;margin:24px auto}' : ''}
+      <style>html,body{margin:0}html{zoom:${zoom}}${choice === 'percentage' ? 'html,body{height:100%}' : choice === 'constrained' ? 'body{max-width:700px;margin:24px auto}' : choice === 'fixed-bar' ? 'nav{position:fixed;top:0;left:0;right:0}main{margin-top:50px}' : choice === 'absolute-frame' ? '#frame{position:absolute;top:0;left:0;right:0}' : ''}
+      nav{height:50px;background:#345;color:#fff}
       main{height:${height}px;display:flex;flex-direction:column;justify-content:space-between}p{margin:0}</style>
-      <main><p>BODY_START searchable</p><a href="https://example.com/body-end">BODY_END searchable</a></main>
+      <div id="frame">${/bar|frame/.test(choice) ? '<nav>TOP_BAR</nav>' : ''}<main><p>BODY_START searchable</p><a href="https://example.com/body-end">BODY_END searchable</a></main></div>
       <script>globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`);
   } catch (error) { response.statusCode = 500; response.end(String(error)); }
 });
@@ -102,6 +103,9 @@ try {
     ['percentage-long', 'percentage', 19500, '1', 'url-time', 'url-time'],
     ['scaled-root', 'percentage', 2100, '.8', 'url-time', 'url-time'],
     ['constrained-body', 'constrained', 2100, '1', 'url-time', 'url-time'],
+    // Neither stays where the header goes.
+    ['fixed-bar', 'fixed-bar', 2100, '1', 'url-time', 'none'],
+    ['absolute-frame', 'absolute-frame', 2100, '1', 'url-time', 'none'],
     ['real-layout-change', 'percentage', 2100, '1', 'url-time', 'url-time', true]
   ];
   let baselineFailures = 0;
@@ -127,14 +131,20 @@ try {
     const task = getDocument({ data: new Uint8Array(Buffer.from(result.base64, 'base64')), useSystemFonts: true, isEvalSupported: false });
     const document = await task.promise;
     let text = '', links = [], pageTexts = [];
+    const items = [];
     try { for (let n = 1; n <= document.numPages; n++) {
-      const page = await document.getPage(n); const pageText = (await page.getTextContent()).items.map(item => item.str || '').join(' '); text += pageText; pageTexts.push(pageText);
+      const page = await document.getPage(n); const content = (await page.getTextContent()).items; const pageText = content.map(item => item.str || '').join(' '); text += pageText; pageTexts.push(pageText); items.push(...content);
       links.push(...(await page.getAnnotations()).filter(item => item.subtype === 'Link').map(item => item.url));
     } } finally { await task.destroy(); }
     assert.ok(text.includes('BODY_START searchable') && text.includes('BODY_END searchable'), `${name}: body text lost`);
     assert.ok(links.includes('https://example.com/body-end'), `${name}: body link lost`);
     if (header.includes('url') || footer.includes('url')) assert.ok(links.some(link => link.startsWith('http://127.0.0.1:')), `${name}: metadata link lost`);
     if (header.includes('time') || footer.includes('time')) assert.ok(text.includes('2026-10-09'), `${name}: timestamp lost`);
+    if (/bar|frame/.test(style)) {
+      // PDF coordinates grow upwards.
+      const [time, bar, body] = ['2026-10-09', 'TOP_BAR', 'BODY_START'].map(marker => items.find(item => item.str?.includes(marker)).transform[5]);
+      assert.ok(time > bar + 20 && bar > body + 20, `${name}: header line, bar and page must not overlap (${time}, ${bar}, ${body})`);
+    }
     if (height >= 19000) {
       assert.ok(pageTexts[0].includes('BODY_START searchable') && !pageTexts[0].includes('BODY_END searchable'));
       assert.ok(pageTexts.at(-1).includes('BODY_END searchable'));
