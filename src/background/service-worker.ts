@@ -19,7 +19,7 @@ const POPUP_URL = chrome.runtime.getURL("popup/popup.html");
 function friendlyError(error: unknown): string {
   if (error instanceof UserFacingError) return error.message;
   const message = error instanceof Error ? error.message : String(error);
-  if (/Cannot access|Missing host permission|chrome:\/\/|Chrome Web Store/i.test(message)) {
+  if (/Cannot access|Cannot attach to this target|Missing host permission|chrome:\/\/|Chrome Web Store|extensions gallery/i.test(message)) {
     return t("errorRestrictedPage");
   }
   if (/Another debugger|target is already attached/i.test(message)) {
@@ -166,7 +166,8 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     // A tab in the background paints no frames and slows its timers down, so
     // preparation would stall as soon as the user switches tabs.
     await debuggerSession.attach();
-    await debuggerSession.send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await debuggerSession.send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => undefined);
+    await assertExportActive(tabId, operationId);
     const page = await prepareTab(tabId, decorations);
     prepared = true;
     await assertExportActive(tabId, operationId);
