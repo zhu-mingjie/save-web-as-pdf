@@ -23,7 +23,7 @@
     '?beside': 'body { overflow-x: hidden }',
     '?beside-rtl': 'body { overflow-x: hidden; direction: rtl }',
     // All of the page is wider than the window; nothing of it may be missing.
-    '?desktop': 'body { overflow-x: hidden } main { width: 1700px }'
+    '?desktop': `body { overflow-x: hidden } main { width: ${innerWidth + 420}px }`
   }[location.search]}</style>`);
 </script>
 </head>

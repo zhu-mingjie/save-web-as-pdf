@@ -58,6 +58,12 @@ jobs:
           CHROME_WINDOW_SIZE: 1366,768
           CHROME_SCALE: '1.75'
 
+      - name: Captured range and feeds, 4K display at 175 %
+        run: npm run test:capture-range
+        env:
+          CHROME_WINDOW_SIZE: 2180,1250
+          CHROME_SCALE: '1.75'
+
       - name: Package and verify release
         run: |
           npm run package

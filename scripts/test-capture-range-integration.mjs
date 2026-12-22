@@ -403,7 +403,7 @@ try {
     assert.deepEqual([items.count, items.missing.length], [20, 0], `${file}: everything below the first screen`);
     assert.ok(pdf.text.includes('FAR_EDGE') && pdf.text.includes('FOOTER_END'), `${file}: whole page`);
     // What sticks out of the page does not widen it; a wider layout does.
-    if (query === '?desktop') assert.equal(prepared.width, 1700, `${file}: nothing may be cut off`);
+    if (query === '?desktop') assert.equal(prepared.width, viewport.width + 420, `${file}: nothing may be cut off`);
     else assert.ok(prepared.width <= viewport.width && !pdf.text.includes('MENU'), `${file}: page is ${prepared.width} px wide`);
     console.log(file, 'OK', { width: prepared.width, pdf: Math.round(pdf.total) });
   }
