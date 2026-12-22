@@ -90,7 +90,8 @@ export function applyTemporaryStyle(
       originalValue: element.style.getPropertyValue(property),
       originalPriority: element.style.getPropertyPriority(property),
       appliedValue: "",
-      appliedPriority: "important"
+      appliedPriority: "important",
+      hadStyle: element.hasAttribute("style")
     };
     state.styleChanges.add(property, change);
   }

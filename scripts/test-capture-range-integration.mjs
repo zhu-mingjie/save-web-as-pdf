@@ -17,11 +17,12 @@ const bundle = await build({
   stdin: { contents: `
     import { preparePage, cleanupPage, freezeViewportSizes, describeHorizontalOverflow, neutralizeHorizontalOverflow, undoHorizontalOverflow } from './src/page/page-preparer';
     import { generatePdf } from './src/background/pdf-generator';
-    const importantStyles = () => [...document.querySelectorAll('[style]')].filter(element => element.getAttribute('style').includes('!important')).length;
-    const isClean = importantBefore => importantStyles() === importantBefore &&
-      !document.querySelector('[data-swp-feed-capture], [data-swp-preparation], [data-swp-reveal], [data-swp-hidden], [style=""]');
+    // Styles that an export could leave behind: with !important, or empty.
+    const oddStyles = () => [...document.querySelectorAll('[style]')].map(element => element.getAttribute('style')).filter(style => !style || style.includes('!important')).join('|');
+    const isClean = before => oddStyles() === before &&
+      !document.querySelector('[data-swp-feed-capture], [data-swp-preparation], [data-swp-reveal], [data-swp-hidden]');
     globalThis.testOverflowSteps = async () => {
-      const importantBefore = importantStyles();
+      const stylesBefore = oddStyles();
       const measure = () => {
         const pageWidth = document.documentElement.clientWidth;
         const rendered = [...document.querySelectorAll('.row > .slide, .row > .slide *')].filter(element => element.getBoundingClientRect().width > 0);
@@ -42,15 +43,15 @@ const bundle = await build({
       undoHorizontalOverflow();
       const restored = measure();
       await cleanupPage();
-      return { before, step1, after1, step2, after2, restored, clean: isClean(importantBefore), describe: describeHorizontalOverflow() };
+      return { before, step1, after1, step2, after2, restored, clean: isClean(stylesBefore), describe: describeHorizontalOverflow() };
     };
     globalThis.testRejection = async () => {
-      const importantBefore = importantStyles(), startedAt = performance.now();
+      const stylesBefore = oddStyles(), startedAt = performance.now();
       const error = await preparePage(new AbortController().signal).then(() => undefined, error => error.message);
-      return { error, durationMs: performance.now() - startedAt, clean: isClean(importantBefore) };
+      return { error, durationMs: performance.now() - startedAt, clean: isClean(stylesBefore) };
     };
     globalThis.testCapture = async (decorations = { header: 'none', footer: 'none', timestamp: '' }) => {
-      const importantBefore = importantStyles();
+      const stylesBefore = oddStyles();
       const prepared = await preparePage(new AbortController().signal, decorations);
       const markers = [...document.querySelectorAll('[data-marker]')].map(element => ({
         text: element.textContent, top: element.getBoundingClientRect().top + scrollY, size: Number.parseFloat(getComputedStyle(element).fontSize)
@@ -70,7 +71,7 @@ const bundle = await build({
         base64 = btoa(binary);
       }
       return { prepared, diagnostics: generated?.diagnostics, optimizeLastPage: generated?.optimizeLastPage, failure, base64,
-        markers, revealed, loadedImages, restored: isClean(importantBefore) };
+        markers, revealed, loadedImages, restored: isClean(stylesBefore) };
     };
   `, resolveDir: root, loader: 'ts' },
   bundle: true, format: 'iife', target: 'chrome120', write: false

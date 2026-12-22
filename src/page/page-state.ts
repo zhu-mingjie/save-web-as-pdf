@@ -7,6 +7,8 @@ export interface TemporaryStyleChange {
   originalPriority: string;
   appliedValue: string;
   appliedPriority: string;
+  // Whether the element had a style attribute, which can be empty.
+  hadStyle: boolean;
 }
 
 export interface TemporaryAttributeChange {
