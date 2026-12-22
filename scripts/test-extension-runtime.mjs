@@ -113,7 +113,7 @@ try{
  let editorClean;
  for(let attempt=0;attempt<40;attempt++){
    await wait(250);
-   editorClean=await send('Runtime.evaluate',{expression:"({editor:!!document.getElementById('__swp_editor_host__'),fonts:[...document.fonts].filter(f=>f.family.startsWith('SWP_Metadata')).length})",returnByValue:true},page.sessionId);
+   editorClean=await send('Runtime.evaluate',{expression:"({editor:!!document.getElementById('__swp_editor_host__')||!!document.getElementById('__swp_removal_style__'),fonts:[...document.fonts].filter(f=>f.family.startsWith('SWP_Metadata')).length})",returnByValue:true},page.sessionId);
    if(!editorClean.result.value.editor&&!editorClean.result.value.fonts)break;
  }
  if(editorClean.result.value.editor||editorClean.result.value.fonts)throw Error('Editor/page resources leaked: '+JSON.stringify(editorClean.result.value));

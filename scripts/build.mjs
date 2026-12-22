@@ -8,17 +8,8 @@ const outdir = path.join(root, "dist");
 await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
 
-await build({
-  entryPoints: {
-    "background/service-worker": "src/background/service-worker.ts",
-    "popup/popup": "src/popup/popup.ts",
-    "page/page-agent": "src/page/page-agent.ts",
-    "editor/editor": "src/editor/editor-controller.ts",
-    "preview/preview": "src/preview/preview.ts",
-    "preview/optimizer-worker": "src/preview/optimizer-worker.ts"
-  },
+const options = {
   bundle: true,
-  format: "esm",
   target: "chrome120",
   platform: "browser",
   define: { process: "undefined" },
@@ -26,6 +17,26 @@ await build({
   outdir,
   sourcemap: false,
   logLevel: "info"
+};
+await build({
+  ...options,
+  format: "esm",
+  entryPoints: {
+    "background/service-worker": "src/background/service-worker.ts",
+    "popup/popup": "src/popup/popup.ts",
+    "preview/preview": "src/preview/preview.ts",
+    "preview/optimizer-worker": "src/preview/optimizer-worker.ts"
+  }
+});
+// Both scripts are injected as classic scripts into the same isolated world.
+// Without a function scope their minified top-level names overwrite each other.
+await build({
+  ...options,
+  format: "iife",
+  entryPoints: {
+    "page/page-agent": "src/page/page-agent.ts",
+    "editor/editor": "src/editor/editor-controller.ts"
+  }
 });
 
 
