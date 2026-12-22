@@ -166,10 +166,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     pendingPdfId = id;
     await putPdf({
       id,
-      blob: new Blob(
-        [pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer],
-        { type: "application/pdf" }
-      ),
+      blob: new Blob([pdf as BlobPart], { type: "application/pdf" }),
       metadata,
       optimizeLastPage,
       printDiagnostics: diagnostics,

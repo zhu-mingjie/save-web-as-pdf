@@ -1,7 +1,7 @@
 import { takePdf } from "../shared/pdf-store";
 import { createPdfDownloadFilename } from "../shared/filename";
 import { initializeI18n, onLanguageChange, localizeDocument, userError, visibleError } from "../shared/i18n";
-import { optimizeLastPageHeight } from "./last-page-optimizer";
+import { optimizeLastPageHeight, type LastPageOptimizationResult } from "./last-page-optimizer";
 
 await initializeI18n().catch(() => undefined);
 localizeDocument();
@@ -26,11 +26,10 @@ async function load(): Promise<void> {
   filenameInput.value = record.metadata.filename;
   source.textContent = record.metadata.url;
   source.title = record.metadata.url;
-  const originalPdf = new Uint8Array(await record.blob.arrayBuffer());
   console.info("PDF print diagnostics:", record.printDiagnostics);
-  const result = record.optimizeLastPage === false
-    ? { pdf: originalPdf, status: "unchanged" as const, reason: "pages-end-at-captured-range" }
-    : await optimizeLastPageHeight(originalPdf, { signal: controller.signal });
+  const result: Omit<LastPageOptimizationResult, "pdf"> & { pdf: Uint8Array | null } = record.optimizeLastPage === false
+    ? { pdf: null, status: "unchanged" as const, reason: "pages-end-at-captured-range" }
+    : await optimizeLastPageHeight(new Uint8Array(await record.blob.arrayBuffer()), { signal: controller.signal });
   controller.signal.throwIfAborted();
   console.info("Last-page height optimization:", {
     status: result.status,
@@ -38,7 +37,8 @@ async function load(): Promise<void> {
     originalLastPageHeight: result.originalLastPageHeight,
     optimizedLastPageHeight: result.optimizedLastPageHeight
   });
-  pdfBlob = new Blob([result.pdf.slice().buffer], { type: "application/pdf" });
+  // Unchanged PDFs are shown and saved from the stored file, without copies.
+  pdfBlob = result.pdf && result.status === "optimized" ? new Blob([result.pdf as BlobPart], { type: "application/pdf" }) : record.blob;
   objectUrl = URL.createObjectURL(pdfBlob);
   preview.src = objectUrl;
   preview.style.display = "block";
