@@ -393,7 +393,7 @@ try {
     assert.deepEqual(order, [...order].sort((a, b) => a - b), 'pane: the bars stay above and below');
     const paneHeight = await evaluate("document.querySelector('.pane').clientHeight");
     assert.ok(Math.abs(order[2] - order[1] - paneHeight) <= 2, `pane: a section of 100% keeps its height (${order[2] - order[1]} of ${paneHeight})`);
-    assert.equal(await evaluate("document.querySelector('.pane').scrollTop"), 500, 'pane: scroll position restored');
+    assert.deepEqual(await evaluate("[document.querySelector('.pane').scrollTop, document.querySelector('.side').scrollTop]"), [500, 300], 'pane: scroll positions restored, also the one of the other pane');
     console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
   }
   {

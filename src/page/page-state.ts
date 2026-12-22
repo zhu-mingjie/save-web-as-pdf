@@ -39,9 +39,11 @@ export class ChangeList<Change extends { element: Element }> {
 export interface PagePreparationState {
   scrollX: number;
   scrollY: number;
-  // The scrolling pane of a page whose window stays still, and its position. A
-  // chat goes back to its end, also when older messages were loaded meanwhile.
-  pane?: { element: HTMLElement; top: number; left: number; atEnd: boolean };
+  // The scrolling pane of a page whose window stays still. A chat goes back to
+  // its end, also when older messages were loaded meanwhile.
+  pane?: { element: HTMLElement; atEnd: boolean };
+  // Every box in the page that was scrolled, the pane in any case, and where to.
+  scrolled: Array<{ element: Element; top: number; left: number }>;
   styleElement: HTMLStyleElement;
   styleChanges: ChangeList<TemporaryStyleChange>;
   attributeChanges: ChangeList<TemporaryAttributeChange>;

@@ -30,6 +30,7 @@
   const pane = document.querySelector('.pane');
   for (let i = 0; i < 30; i += 1) pane.insertAdjacentHTML('beforeend', `<div class="item">ITEM ${i}</div>`);
   pane.scrollTop = 500;
+  document.querySelector('.side').scrollTop = 300;
 </script>
 </body>
 </html>

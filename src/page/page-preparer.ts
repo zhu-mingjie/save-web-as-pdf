@@ -14,6 +14,7 @@ import type { ExportDecorations } from "../shared/settings";
 import { pageMetrics } from "../shared/page-metrics";
 import { paintedContentBottom } from "./content-bounds";
 import { FeedRecorder } from "./feed-capture";
+import { pageRoots } from "./page-roots";
 import { createCapturePlan } from "./capture-plan";
 import { holdLists } from "./late-items";
 import { preScroll, preScrollUp } from "./page-scroll";
@@ -45,6 +46,9 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
   const initial = pageMetrics();
+  const scrolled = pageRoots().flatMap((root) => Array.from(root.querySelectorAll("*")))
+    .filter((element) => element.scrollTop !== 0 || element.scrollLeft !== 0)
+    .map((element) => ({ element, top: element.scrollTop, left: element.scrollLeft }));
   const styleElement = document.createElement("style");
   styleElement.dataset.swpPreparation = "true";
   styleElement.textContent = `
@@ -62,6 +66,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
   const state: PagePreparationState = {
     scrollX,
     scrollY,
+    scrolled,
     styleElement,
     styleChanges: new ChangeList(),
     attributeChanges: new ChangeList(), nodes: [], fonts: []
@@ -78,11 +83,15 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const pane = plan.mode === "full-page" ? findMainPane() : null;
     const scroller = pane ? paneScroller(pane) : pageScroller;
     const isChat = !!pane && standsAtEnd(scroller);
-    if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft, atEnd: isChat };
+    const isScrolled = scrollX > 0 || scrollY > 0 || (pane?.scrollTop ?? 0) !== 0;
+    if (pane) {
+      state.pane = { element: pane, atEnd: isChat };
+      scrolled.push({ element: pane, top: pane.scrollTop, left: pane.scrollLeft });
+    }
     if (!isChat) scroller.to(0);
     const animations = new AnimationSettler();
     state.animations = animations;
-    if (scrollX > 0 || scrollY > 0 || (state.pane?.top ?? 0) > 0) {
+    if (isScrolled) {
       await sleep(SCROLL_REACTION_MS, signal);
       animations.scan(true);
       if (plan.mode === "full-page") await settleHidden(signal);
@@ -219,9 +228,10 @@ export async function cleanupPage(): Promise<void> {
     else change.element.setAttribute(change.name, change.originalValue);
   }
   state.styleElement.remove();
-  if (state.pane) {
-    const { element, top, left, atEnd } = state.pane;
-    element.scrollTo({ top: atEnd && top > 0 ? element.scrollHeight : top, left, behavior: "instant" });
+  // Boxes around an unfolded pane were stretched and lost their position as well.
+  for (const { element, top, left } of state.scrolled) {
+    const toEnd = state.pane?.element === element && state.pane.atEnd && top > 0;
+    element.scrollTo({ top: toEnd ? element.scrollHeight : top, left, behavior: "instant" });
   }
   window.scrollTo({ top: state.scrollY, left: state.scrollX, behavior: "instant" });
   // Opening preview backgrounds the source tab, where animation frames may
