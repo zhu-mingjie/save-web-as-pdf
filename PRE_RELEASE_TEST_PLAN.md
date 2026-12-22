@@ -7,17 +7,20 @@ What a release candidate has to pass, and what was actually checked for each ver
 Install the test ZIP over the previous unpacked folder and reload the extension in `chrome://extensions`. The changes affect how pages are prepared, so ordinary pages matter as much as the new cases.
 
 - [ ] Pages with entrance animations (product and landing pages): nothing is blank, nothing is shifted or doubled
-- [ ] Web apps that scroll inside a pane (documents, chats, mail): the whole pane is saved, bars stay above and below it
+- [ ] Web apps that scroll inside a pane (documents, chats, mail): the whole pane is saved, bars stay above and below it; a chat ends with its newest message
+- [ ] Scroll to the middle of a page whose header stays at the top of the window, then export: the header is at the top of the PDF and covers nothing
 - [ ] Pages that keep only the visible rows (long tables in web apps, code viewers, long lists): every row is there once and the columns line up
-- [ ] Michelin Guide Japan, a long article with many images, a feed, a Wikipedia article, a Zhihu answer: as good as in 0.5.9
+- [ ] Any ordinary page: it fills the sheet as it fills the window, its last lines and its footer are in the PDF, and no blank strip follows them
+- [ ] Wikipedia and CSDN articles: complete, not only the first screen or the top bar
+- [ ] Michelin Guide Japan, a long article with many images, a feed, a WeChat article, a Zhihu answer: as good as in 0.5.9
 - [ ] Switch to another tab during an export; close the popup during an export and open it again; cancel from the reopened popup
 - [ ] Edit Before Saving: remove an embedded frame, cancel an export, press Escape; the removed parts stay removed
 - [ ] Header and footer with URL and time; dark theme; one other interface language
-- [ ] Chrome's debugging bar now appears when the export starts
+- [ ] Chrome's debugging bar now appears when the export starts; its Cancel button stops the export
 
 ## 0.6.0 — automated verification, 2026-12-22
 
-Package `save-web-as-pdf-v0.6.0.zip`: 929,812 bytes, 78 files, built from commit `74469cd`, SHA-256 `cdc9ebbf0e1409d94badbbad937b687a979e53a509e91b8cc1add6e77935b969`. Later commits change documents and the store screenshot only.
+Package `save-web-as-pdf-v0.6.0.zip`: 934,880 bytes, 78 files, built from commit `8429996`, SHA-256 `0325c9f5aaf1c2675581d41430b85ac92b459859e3c00e8dc6be1b18ef0011f1`. Later commits change documents only.
 
 | Check | Chrome 159.0.8154.112 | Chromium 121 (old headless mode) |
 | --- | --- | --- |
@@ -25,16 +28,20 @@ Package `save-web-as-pdf-v0.6.0.zip`: 929,812 bytes, 78 files, built from commit
 | `test:page-layout` | pass | pass |
 | `test:capture-range`, 1280 × 900 at 100 % | pass | pass |
 | `test:capture-range`, 1366 × 768 at 175 % | pass | pass |
+| `test:capture-range`, 2180 × 1250 at 175 % (4K display) | pass | pass |
 | `test:pdf-integration` | pass | pass |
 | `test:extension-runtime` | pass | not possible (needs the Extensions debugging API) |
 
 - New cases were run against the code before each fix and failed there.
-- 112 page templates from npm packages, exported with 0.5.9 and 0.6.0: 110 look the same page by page. The AOS demo grew from 689 to 4,277 px, because its boxes are no longer left out. `invoice-print.html` fails with both versions in the test setup, because the page calls `window.print()` itself.
-- Restoration: after 140 exports at 175 % scaling, markup and scroll positions were as before, except for whitespace that Chrome rewrites in existing `style` attributes (8 pages).
+- 112 page templates from npm packages, exported with 0.5.9 and 0.6.0: the text of three differs. The last line of AdminLTE's `pages/tables/simple.html` is no longer cut off, and two demos of AOS (entrance animations) show their boxes, of which 0.5.9 left most blank. As pictures, the others look the same. `invoice-print.html` fails with both versions in the test setup, because the page calls `window.print()` itself. Exports from the top, the middle and the end of the pages are the same, except for two pages that change by themselves (a random text, a layout script).
+- 307 copies of real pages that people saved with SingleFile (108 home pages, articles from WeChat, CSDN, cnblogs, Zhihu, Juejin, Jianshu, Wikipedia, GitHub, blogs and news sites; most without scripts), exported with both versions at 1280 × 900. No page fails. 21 pages came out of 0.5.9 with their first screen only or nearly without text and are complete now. Where 0.6.0 has less text, it is a closed dialog or menu outside the window, or a blank last sheet. Mean time per page 4.8 → 3.8 s, at most four prints.
+- 149 of these pages also at 2194 × 1250 and 175 % (4K display): in 0.5.9, 12 with their first screen only or nearly without text and 24 without their last lines; all complete in 0.6.0. Mean time 4.4 → 4.2 s; 147 pages take at most four prints, the others five and six.
+- These PDFs were also compared with screenshots of the window, the last 420 px once more by themselves. What still differs: boxes that are fixed to the window (bars at its lower edge stand at the end of the PDF, centered dialogs in its middle), backgrounds that are fixed to the window (stretched over the whole page), and frames of other sites (without background colors).
+- Restoration: after 140 exports at 175 % scaling, from the top, the middle and the end, markup and the scroll positions of all boxes were as before, except for whitespace that Chrome rewrites in existing `style` attributes (9 pages).
 - Rows of numbered test lists that reached the PDF, 0.5.9 → 0.6.0: Clusterize.js table 7 → 100 of 100; keyed table with a wrong height guess 11 → 60 of 60; rows reused in place 8 → 60 of 60; block of rows that is moved 9 → 60 of 60; posts emptied outside the view 2 → 15 of 15.
 - Time: a page with 17,400 elements is prepared in about 5 s, one with 54,000 in about 18 s. A page with 12,000 elements sized in `vh` and a virtualized grid of 13,500 cells ran into the 20-second limit in 0.5.9; they are now prepared in 2.5 s and 5.4 s.
-- The unpacked ZIP was loaded in a normal window (Xvfb) with Chrome's debugging bar visible, and ten fixture pages were exported.
-- Not tested: real websites, Windows, macOS, a real download manager. Not covered by design: viewport lengths on `::before` and `::after`, panes that scroll by script only, content drawn on a canvas.
+- The unpacked ZIP was loaded in a normal window (Xvfb) with Chrome's debugging bar visible, and 25 fixture pages were exported.
+- Not tested: live websites, Windows, macOS, a real download manager. Not covered by design: viewport lengths on `::before` and `::after`, panes that scroll by script only, content drawn on a canvas.
 
 ## 0.5.6 to 0.5.9 — verification records
 

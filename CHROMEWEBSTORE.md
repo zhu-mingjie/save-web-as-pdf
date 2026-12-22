@@ -119,11 +119,13 @@ For 0.6.0:
 ### 0.6.0 — 2026-12-22 (test build; not published)
 
 - Content that appears only while scrolling (entrance animations) is saved instead of left blank
-- Pages that scroll inside a pane, such as web apps, chats and mail, are saved in full instead of only their first screen
+- Pages that scroll inside a pane, such as web apps, chats and mail, are saved in full instead of only their first screen; chats that load older messages are saved with the newest ones
+- The PDF is the same wherever you have scrolled to: headers and bars that follow the window no longer cover text in the middle
 - Long lists, tables and code views that keep only the visible rows are saved with every row
 - Very long pages and long articles with late images are saved completely
-- Text and boxes sized by the window height keep their size in the PDF; content hidden beside the page no longer shrinks it
-- An export goes on when you switch tabs or close the popup, and the popup shows it again when reopened
+- Fixed pages that lost most of their text or their last lines, such as Wikipedia and CSDN articles, and long pages with picture carousels that could not be saved at all
+- Text and boxes sized by the window height keep their size in the PDF; content hidden beside the page no longer shrinks it, and the PDF has the same layout as the window also at common window widths, on pages with paper settings of their own and in centered columns with late pictures
+- An export goes on when you switch tabs or close the popup, and the popup shows it again when reopened; Cancel in Chrome's debugging bar stops it
 - The editor can remove embedded frames, and keeps your edits when an export fails or is canceled
 - Fixed titles with quotation marks after capital letters, hard-to-read errors in the dark theme and an error message that stayed after saving had worked
 - Faster on large pages, and a smaller download (about 0.93 MB)
