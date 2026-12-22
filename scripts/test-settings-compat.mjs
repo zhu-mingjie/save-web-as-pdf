@@ -60,8 +60,11 @@ ReadableStream.prototype[Symbol.asyncIterator]=nativeIterator;
 const generator=await load('export {generatePdf} from "./src/background/pdf-generator.ts";');
 let printNumber=0, lastPdf, detached=0;
 let currentDom={width:960,height:1200};
+let zoom=1;const overrides=[];
+chrome.tabs={getZoom:async()=>zoom};
 chrome.scripting={executeScript:async()=>[{frameId:0,result:currentDom}]};
-chrome.debugger={attach:async()=>{},detach:async()=>{detached++;},sendCommand:async(_,method)=>{
+chrome.debugger={attach:async()=>{},detach:async()=>{detached++;},sendCommand:async(_,method,params)=>{
+  if(method==='Emulation.setDeviceMetricsOverride')overrides.push(params);
   if(method==='Page.getLayoutMetrics')return {cssContentSize:{width:960,height:1200}};
   if(method==='Page.printToPDF'){
     printNumber++;const pageCount=printNumber<=3?2:1;
@@ -81,6 +84,11 @@ await assert.rejects(generator.generatePdf(1,{width:960,height:1200,captureMode:
 assert.equal(printNumber,beforeRejectedPrint,'changed DOM must be rejected before printing');
 assert.equal(detached,2,'layout rejection must detach');
 currentDom={width:960,height:1200};
+// Chrome sizes the viewport in unzoomed pixels, the page measures zoomed ones.
+zoom=1.5;printNumber=0;
+const zoomed=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{},viewport:{width:960,height:800}}},{pinViewportSizes:async()=>1});
+assert.equal(zoomed.diagnostics.pinnedViewportSizes,1);
+assert.deepEqual(overrides.map(({width,height})=>[width,height]),[[1440,2100]]);
 const wrapper=await load('export * from "./src/preview/last-page-optimizer.ts";');
 chrome.runtime={getURL:path=>'extension:'+path};
 let workers=[];

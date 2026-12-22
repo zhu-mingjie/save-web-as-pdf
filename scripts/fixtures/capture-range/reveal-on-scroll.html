@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Capture range fixture</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  section { height: 500px; margin: 0 40px 200px; background: #eef; }
+  .toggled { opacity: 0; transform: translateY(80px); transition: opacity .4s, transform .4s; }
+  .toggled.in { opacity: 1; transform: none; }
+  @keyframes appear { from { opacity: 0; } }
+  .waiting { visibility: hidden; }
+  .entered { visibility: visible; animation: appear .8s .2s both; }
+  @keyframes scrub { from { opacity: 0; } to { opacity: 1; } }
+  @supports (animation-timeline: view()) { .driven { animation: scrub linear both; animation-timeline: view(); animation-range: entry; } }
+  .scripted { opacity: 0; }
+  .menu { position: absolute; top: 60px; right: 0; width: 300px; height: 200px; visibility: hidden; }
+  .slider { position: relative; height: 300px; margin: 0 40px; }
+  .slide { position: absolute; inset: 0; opacity: 0; background: #ffd; }
+  .slide.on { opacity: 1; }
+  @keyframes spin { to { rotate: 1turn; } }
+  .spinner { width: 40px; height: 40px; background: #999; animation: spin 1s infinite linear; }
+</style>
+</head>
+<body>
+<header style="height: 80px">HEADER_TOP<nav class="menu">HIDDEN MENU</nav></header>
+<div class="slider"><div class="slide on">SLIDE 0</div><div class="slide">SLIDE 1</div><div class="slide">SLIDE 2</div></div>
+<div class="spinner"></div>
+<script>
+  // Four ways to reveal a section when it is scrolled into view. The first and
+  // the third hide it again when it leaves the viewport.
+  const kinds = ['toggled', 'waiting', 'driven', 'scripted'];
+  for (let i = 0; i < 12; i += 1) document.write(`<section class="${kinds[i % 4]}">SECTION ${i}</section>`);
+  const reveal = {
+    toggled: (section, visible) => section.classList.toggle('in', visible),
+    waiting: (section, visible) => { if (visible) section.classList.add('entered'); },
+    driven: () => {},
+    scripted: (section, visible) => { if (visible && !section.getAnimations().length) section.animate({ opacity: [0, 1] }, { duration: 700, delay: 200, fill: 'forwards' }); }
+  };
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) reveal[target.classList[0]](target, isIntersecting);
+  }, { threshold: 0.2 });
+  for (const section of document.querySelectorAll('section')) observer.observe(section);
+  // The slide show moves on while the page is being prepared.
+  let shown = 0;
+  setInterval(() => {
+    const slides = document.querySelectorAll('.slide');
+    slides[shown].classList.remove('on');
+    shown = (shown + 1) % slides.length;
+    slides[shown].classList.add('on');
+  }, 400);
+</script>
+<footer style="height: 160px; background: #222; color: #fff">FOOTER_END</footer>
+</body>
+</html>

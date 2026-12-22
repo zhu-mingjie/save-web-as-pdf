@@ -54,4 +54,20 @@ assert.match(css, /\.website-link\s*\{[^}]*min-width:\s*24px;[^}]*min-height:\s*
 assert.match(css, /\.footer-link\s*\{[^}]*min-height:\s*24px;/s);
 assert.doesNotMatch(css, /(?:html|body|main)\s*\{[^}]*(?:^|[;\s])(?:height|min-height)\s*:/ms);
 
+// Status and error text needs a contrast of at least 4.5:1 in both color schemes.
+const [lightRules, darkRules] = css.split("@media (prefers-color-scheme: dark)");
+const luminance = (hex) => {
+  const [red, green, blue] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+for (const [scheme, rules] of Object.entries({ light: lightRules, dark: darkRules })) {
+  const color = (name) => rules.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i"))?.[1];
+  for (const name of ["error", "text-muted"]) {
+    assert.ok(color(name), `${scheme}: --${name} must be set`);
+    const [dark, light] = [luminance(color(name)), luminance(color("surface"))].sort((a, b) => a - b);
+    assert.ok((light + 0.05) / (dark + 0.05) >= 4.5, `${scheme}: --${name} is hard to read`);
+  }
+}
+
 console.log("Popup UI/link tests: OK");

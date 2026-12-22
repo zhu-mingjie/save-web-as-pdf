@@ -7,16 +7,21 @@ import path from 'node:path';
 import { build } from 'esbuild';
 
 // Real Chrome runs production page preparation and PDF generation on fixtures
-// for the captured range: feeds that drop, recycle or keep their items, a long
-// blank tail, overlays fixed to the viewport, and viewport-height boxes from a
-// cross-origin stylesheet. Only Chrome API transport is bridged.
+// for the captured range: feeds that drop, recycle or keep their items, very
+// long pages, content revealed on scroll or inside a scrolling pane, a long
+// blank tail, overlays fixed to the viewport, and lengths in viewport units.
+// Only Chrome API transport is bridged.
 const root = process.cwd();
 const fixtures = path.join(root, 'scripts/fixtures/capture-range');
 const bundle = await build({
   stdin: { contents: `
     import { preparePage, cleanupPage, freezeViewportSizes, describeHorizontalOverflow, neutralizeHorizontalOverflow, undoHorizontalOverflow } from './src/page/page-preparer';
     import { generatePdf } from './src/background/pdf-generator';
+    const importantStyles = () => [...document.querySelectorAll('[style]')].filter(element => element.getAttribute('style').includes('!important')).length;
+    const isClean = importantBefore => importantStyles() === importantBefore &&
+      !document.querySelector('[data-swp-feed-capture], [data-swp-preparation], [data-swp-reveal], [style=""]');
     globalThis.testOverflowSteps = async () => {
+      const importantBefore = importantStyles();
       const measure = () => {
         const pageWidth = document.documentElement.clientWidth;
         const rendered = [...document.querySelectorAll('.row > .slide, .row > .slide *')].filter(element => element.getBoundingClientRect().width > 0);
@@ -37,10 +42,20 @@ const bundle = await build({
       undoHorizontalOverflow();
       const restored = measure();
       await cleanupPage();
-      return { before, step1, after1, step2, after2, restored, describe: describeHorizontalOverflow() };
+      return { before, step1, after1, step2, after2, restored, clean: isClean(importantBefore), describe: describeHorizontalOverflow() };
+    };
+    globalThis.testRejection = async () => {
+      const importantBefore = importantStyles(), startedAt = performance.now();
+      const error = await preparePage(new AbortController().signal).then(() => undefined, error => error.message);
+      return { error, durationMs: performance.now() - startedAt, clean: isClean(importantBefore) };
     };
     globalThis.testCapture = async () => {
+      const importantBefore = importantStyles();
       const prepared = await preparePage(new AbortController().signal, { header: 'none', footer: 'none', timestamp: '' });
+      const markers = [...document.querySelectorAll('[data-marker]')].map(element => ({
+        text: element.textContent, top: element.getBoundingClientRect().top + scrollY, size: Number.parseFloat(getComputedStyle(element).fontSize)
+      }));
+      const loadedImages = [...document.images].filter(image => image.naturalWidth > 1).length;
       let generated, failure;
       try { generated = await generatePdf(1, prepared, { pinViewportSizes: async () => freezeViewportSizes(), horizontalOverflow: async action => action === 'describe' ? describeHorizontalOverflow() : action === 'undo' ? (undoHorizontalOverflow(), 0) : neutralizeHorizontalOverflow(action === 'step1' ? 1 : 2) }); }
       catch (error) { failure = error.message; }
@@ -51,7 +66,7 @@ const bundle = await build({
         base64 = btoa(binary);
       }
       return { prepared, diagnostics: generated?.diagnostics, optimizeLastPage: generated?.optimizeLastPage, failure, base64,
-        restored: !document.querySelector('[data-swp-feed-capture]') && !document.querySelector('[data-swp-preparation]') };
+        markers, loadedImages, restored: isClean(importantBefore) };
     };
   `, resolveDir: root, loader: 'ts' },
   bundle: true, format: 'iife', target: 'chrome120', write: false
@@ -66,10 +81,17 @@ const send = (method, params = {}, sessionId = browserSession) => new Promise((r
   chrome.stdio[3].write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }) + '\0');
 });
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const bridge = `<script>globalThis.chrome={i18n:{getMessage:key=>key,getUILanguage:()=>'en'},runtime:{sendMessage:async()=>({ok:false})},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`;
+const bridge = `<script>globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key,getUILanguage:()=>'en'},runtime:{sendMessage:async()=>({ok:false})},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`;
+let mediaRequests = 0;
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
+    if (url.pathname.startsWith('/media/')) {
+      mediaRequests += 1;
+      if (!url.pathname.endsWith('.svg')) { response.statusCode = 404; response.end(); return; }
+      response.setHeader('content-type', 'image/svg+xml');
+      response.end('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#9c9"/></svg>'); return;
+    }
     if (url.pathname === '/cdp') {
       let body = ''; for await (const chunk of request) body += chunk;
       const { method, params } = JSON.parse(body);
@@ -102,6 +124,7 @@ async function readPdf(base64) {
   const document = await task.promise;
   const pages = [];
   const scales = [];
+  const items = [];
   let text = '';
   try {
     for (let n = 1; n <= document.numPages; n++) {
@@ -116,10 +139,16 @@ async function readPdf(base64) {
         if (operators.fnArray[i] === OPS.transform) transforms.push(operators.argsArray[i][0]);
       }
       scales.push(transforms.length === 2 ? transforms[0] * transforms[1] : undefined);
-      text += (await page.getTextContent()).items.map(item => item.str || '').join(' ') + ' ';
+      const content = (await page.getTextContent()).items;
+      text += content.map(item => item.str || '').join(' ') + ' ';
+      // Sizes and baselines in CSS px, measured from the top of the document.
+      const above = pages.slice(0, -1).reduce((sum, height) => sum + height, 0);
+      for (const { str, transform } of content) {
+        if (str?.trim()) items.push({ text: str, size: Math.hypot(transform[2], transform[3]) / 72 * 96, baseline: above + (page.view[3] - transform[5]) / 72 * 96 });
+      }
     }
   } finally { await task.destroy(); }
-  return { pages, scales, total: pages.reduce((sum, height) => sum + height, 0), text };
+  return { pages, scales, items, total: pages.reduce((sum, height) => sum + height, 0), text };
 }
 
 function feedItems(text) {
@@ -140,7 +169,8 @@ try {
     if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   };
-  const run = async file => {
+  const open = async file => {
+    mediaRequests = 0;
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/${file}` });
     for (let n = 0; n < 100; n++) { if (await evaluate("document.readyState==='complete'")) break; await wait(50); }
     if (file.startsWith('cross-origin') || file.startsWith('absolute-viewport')) {
@@ -148,16 +178,19 @@ try {
     }
     await wait(200);
     await evaluate(bundle.outputFiles[0].text);
+  };
+  const run = async (file, printScale = 1) => {
+    await open(file);
     const result = await evaluate('testCapture()');
     assert.equal(result.failure, undefined, `${file}: ${result.failure}`);
-    assert.ok(result.restored, `${file}: temporary nodes must be removed`);
+    assert.ok(result.restored, `${file}: temporary nodes, attributes and styles must be removed`);
     const pdf = await readPdf(result.base64);
     const diagnostics = result.prepared.diagnostics;
     // The PDF covers exactly the captured range: no blank remainder.
-    assert.ok(Math.abs(pdf.total - diagnostics.exportHeight) <= 2 * pdf.pages.length + 1, `${file}: PDF height ${pdf.total} vs range ${diagnostics.exportHeight}`);
+    assert.ok(Math.abs(pdf.total - diagnostics.exportHeight * printScale) <= 2 * pdf.pages.length + 1, `${file}: PDF height ${pdf.total} vs range ${diagnostics.exportHeight}`);
     assert.ok(pdf.pages.every(height => Math.abs(height - pdf.pages[0]) < 1), `${file}: pages must have equal height`);
     assert.equal(result.optimizeLastPage, false, `${file}: pages already end at the captured range`);
-    assert.ok(pdf.scales.every(scale => Math.abs(scale - 0.75) < 0.002), `${file}: page drawn at ${pdf.scales} pt per CSS px; Chrome shrank it`);
+    assert.ok(pdf.scales.every(scale => Math.abs(scale - 0.75 * printScale) < 0.002), `${file}: page drawn at ${pdf.scales} pt per CSS px; Chrome shrank it`);
     return { result, pdf, diagnostics };
   };
 
@@ -249,10 +282,7 @@ try {
     // Chrome 159 counted content clipped by carousels when deciding to
     // shrink the printed page (Michelin Guide Japan). Chrome here does not, so
     // the steps that remove that overflow are checked on the layout directly.
-    await send('Page.navigate', { url: `http://127.0.0.1:${port}/clipped-carousels.html` });
-    for (let n = 0; n < 100; n++) { if (await evaluate("document.readyState==='complete'")) break; await wait(50); }
-    await wait(200);
-    await evaluate(bundle.outputFiles[0].text);
+    await open('clipped-carousels.html');
     const steps = await evaluate('testOverflowSteps()');
     assert.ok(steps.before.outside > 0 && steps.before.crossing > 0, 'fixture must clip overflow past the page edge');
     assert.equal(steps.after1.outside, 0, 'step 1 removes what lies entirely outside the clip');
@@ -260,6 +290,7 @@ try {
     assert.equal(steps.after2.crossing, 0, 'step 2 leaves nothing past the page edge');
     for (const state of [steps.after1, steps.after2, steps.restored]) assert.equal(state.height, steps.before.height, 'page height unchanged');
     assert.deepEqual(steps.restored, steps.before, 'undo restores the page');
+    assert.ok(steps.clean, 'a length frozen before the undone step must be restored too');
     const { pdf } = await run('clipped-carousels.html');
     assert.ok(pdf.text.includes('FOOTER_END'));
     console.log('clipped-carousels.html OK', { before: steps.before, after1: steps.after1, after2: steps.after2 });
@@ -272,6 +303,85 @@ try {
     assert.deepEqual(steps.map(step => [step.step, step.kept]), [[1, true]], 'step 1 must restore full scale');
     assert.ok(pdf.text.includes('SLIDE 0') && pdf.text.includes('FOOTER_END'));
     console.log('absolute-slides.html OK', { firstScale: measured, steps: steps.length });
+  }
+  {
+    // Text, margins, offsets, grid rows and transforms in viewport units, from
+    // nested rules, imported and constructed sheets and a shadow tree: all of
+    // them must print at their screen size, without a second print.
+    const { pdf, result } = await run('viewport-units.html');
+    assert.equal(result.diagnostics.attempts.length, 1, 'viewport units: every length is known before printing');
+    assert.equal(result.diagnostics.pinnedViewportSizes, 0);
+    const found = result.markers.map(marker => ({ ...marker, ...pdf.items.find(item => item.text === marker.text) && { printed: pdf.items.find(item => item.text === marker.text) } }));
+    const reference = found.find(marker => marker.text === 'RAISED');
+    for (const marker of found) {
+      assert.ok(marker.printed, `viewport units: ${marker.text} is missing`);
+      assert.ok(Math.abs(marker.printed.size - marker.size) < 0.5, `viewport units: ${marker.text} printed at ${marker.printed.size}px instead of ${marker.size}px`);
+      if (marker.size !== reference.size) continue;
+      const moved = (marker.printed.baseline - reference.printed.baseline) - (marker.top - reference.top);
+      assert.ok(Math.abs(moved) < 2, `viewport units: ${marker.text} moved by ${moved}px`);
+    }
+    assert.ok(pdf.text.includes('HEADER_TOP') && pdf.text.includes('FOOTER_END'));
+    console.log('viewport-units.html OK', { markers: found.length, pdf: Math.round(pdf.total) });
+  }
+  {
+    // The planned scale of a very wide page is no sign of Chrome shrinking it.
+    const { pdf, result } = await run('wide.html', 0.8);
+    assert.equal(result.diagnostics.attempts.length, 1);
+    assert.deepEqual(result.diagnostics.shrink.steps, [], 'wide: nothing to undo');
+    assert.ok(pdf.text.includes('FOOTER_END'));
+    console.log('wide.html OK', { scale: result.diagnostics.plan.scale });
+  }
+  {
+    const { pdf, diagnostics } = await run('content-end.html');
+    assert.equal(diagnostics.exportHeight, diagnostics.prepared.height, 'content without own boxes must not be cut off');
+    assert.ok(pdf.text.includes('SHADOW_END'));
+    console.log('content-end.html OK', { pdf: Math.round(pdf.total) });
+  }
+  {
+    // Far beyond the range of a feed, growing in place while images load.
+    const { pdf, diagnostics, result } = await run('long-article.html');
+    assert.equal(diagnostics.stopReason, 'target-bottom', 'an article is no feed');
+    assert.equal(diagnostics.captureMode, 'full-page');
+    assert.equal(result.loadedImages, 60, 'every image must be loaded');
+    assert.ok(diagnostics.prepared.height > 130_000 && pdf.text.includes('PARAGRAPH 59') && pdf.text.includes('FOOTER_END'));
+    console.log('long-article.html OK', { height: diagnostics.prepared.height, images: result.loadedImages, pages: pdf.pages.length, steps: diagnostics.scrollSteps });
+  }
+  {
+    await open('over-limit.html');
+    const { error, durationMs, clean } = await evaluate('testRejection()');
+    assert.equal(error, 'errorPageSizeLimit');
+    assert.ok(durationMs < 3_000 && clean, `an impossible export must be refused at once (${Math.round(durationMs)} ms)`);
+    console.log('over-limit.html OK', { refusedAfterMs: Math.round(durationMs) });
+  }
+  {
+    const { pdf, diagnostics } = await run('reveal-on-scroll.html');
+    for (let i = 0; i < 12; i++) assert.ok(new RegExp(`SECTION ${i}\\b`).test(pdf.text), `reveal: section ${i} is blank`);
+    assert.ok(diagnostics.revealed > 0, 'reveal: sections that hide again must be kept visible');
+    assert.ok(!pdf.text.includes('HIDDEN MENU'), 'reveal: what never appears must stay hidden');
+    assert.equal(pdf.text.match(/SLIDE \d/g)?.length, 1, 'reveal: a slide show prints one slide');
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.spinner')).animationPlayState + document.querySelector('.spinner').getAnimations()[0].playState"), 'runningrunning');
+    console.log('reveal-on-scroll.html OK', { revealed: diagnostics.revealed });
+  }
+  {
+    const { pdf, diagnostics } = await run('scroll-pane.html');
+    const items = feedItems(pdf.text);
+    assert.equal(diagnostics.paneExpanded, true);
+    assert.deepEqual([items.count, items.duplicates, items.missing.length], [30, 0, 0], 'pane: every item exactly once');
+    const baseline = text => pdf.items.find(item => item.text === text).baseline;
+    assert.ok(baseline('HEADER_TOP') < baseline('ITEM 0') && baseline('ITEM 0') < baseline('ITEM 29') && baseline('ITEM 29') < baseline('FOOTER_END'), 'pane: the bars stay above and below');
+    assert.equal(await evaluate("document.querySelector('.pane').scrollTop"), 500, 'pane: scroll position restored');
+    console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
+  }
+  {
+    const { pdf, diagnostics } = await run('feed-media.html');
+    const items = pdf.items.filter(item => item.text.startsWith('ITEM'));
+    assert.equal(diagnostics.feed.assembledItems, 40);
+    assert.deepEqual([...new Set(items.map(item => Math.round(item.size)))], [22], 'rebuilt list keeps the styles of its id');
+    const { built, rendered } = await evaluate('({ built, rendered })');
+    // Only the 40 exported copies count, not every copy taken on the way.
+    assert.ok(built <= rendered + 40, `copies must not run constructors (${built} for ${rendered} items)`);
+    assert.ok(mediaRequests <= rendered + 40, `copies must not request media (${mediaRequests} requests for ${rendered} items)`);
+    console.log('feed-media.html OK', { items: items.length, built, rendered, mediaRequests });
   }
   console.log('Capture range integration: OK');
 } finally {

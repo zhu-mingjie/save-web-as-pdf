@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Capture range fixture</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  p { height: 300px; margin: 0; }
+  img { display: block; width: 300px; min-height: 1px; }
+</style>
+</head>
+<body>
+<header style="height: 80px">HEADER_TOP</header>
+<script>
+  // An article much longer than a feed's range. Its images have no reserved
+  // height, so the page grows in place while they load: the first half when they
+  // come near the viewport, the others only 150 ms after scrolling stopped.
+  const address = (i) => `media/article-${i}.svg`;
+  for (let i = 0; i < 60; i += 1) document.write(`<p>PARAGRAPH ${i}</p><img data-src="${address(i)}">`);
+  const images = [...document.images];
+  const observer = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) if (isIntersecting) { target.src = target.dataset.src; observer.unobserve(target); }
+  }, { rootMargin: '300px' });
+  for (const image of images.slice(0, 30)) observer.observe(image);
+  let timer = 0;
+  addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      for (const image of images.slice(30)) {
+        const { top, bottom } = image.getBoundingClientRect();
+        if (top < innerHeight && bottom > 0) image.src = image.dataset.src;
+      }
+    }, 150);
+  });
+</script>
+<!-- This height keeps page breaks away from the images, which would move them. -->
+<div style="height: 110800px; background: #f4f4f4">APPENDIX</div>
+<footer style="height: 160px; background: #222; color: #fff">FOOTER_END</footer>
+</body>
+</html>

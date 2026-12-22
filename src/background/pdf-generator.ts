@@ -226,7 +226,7 @@ export async function generatePdf(
     const metrics = normalizeMetrics(layout);
     await validatePreparedMetrics(tabId, metrics, prepared);
     // Device metrics are set in unzoomed pixels, the page reports zoomed ones.
-    const zoom = await chrome.tabs?.getZoom(tabId).catch(() => 1) ?? 1;
+    const zoom = await chrome.tabs.getZoom(tabId).catch(() => 1);
     const viewports = {
       chrome: layout.cssLayoutViewport,
       page: (await chrome.scripting.executeScript({ target: { tabId }, func: pageViewport })).find((entry) => entry.frameId === 0)?.result

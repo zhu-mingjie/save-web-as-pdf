@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Capture range fixture</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  header { height: 120px; background: #c33; }
+  footer { height: 160px; background: #222; color: #fff; }
+  #list { position: relative; width: 700px; margin: 0 auto; font-size: 22px; }
+  #list > * { position: absolute; inset-inline: 0; height: 280px; box-sizing: border-box; border: 1px solid #ccc; overflow: hidden; }
+</style>
+</head>
+<body>
+<header>HEADER_TOP</header>
+<div id="list"></div>
+<footer>FOOTER_END</footer>
+<script>
+  // A virtualized feed styled through its id. Its items are custom elements
+  // with a video, and their text changes shortly after they appear. Copying an
+  // item, every time it changes, must neither build it again nor request its
+  // video again.
+  globalThis.built = 0;
+  customElements.define('feed-item', class extends HTMLElement { constructor() { super(); globalThis.built += 1; } });
+  const COUNT = 40, STEP = 300, live = new Map(), list = document.getElementById('list');
+  globalThis.rendered = 0;
+  list.style.height = `${COUNT * STEP}px`;
+  const render = () => {
+    const { top } = list.getBoundingClientRect(), from = -top - innerHeight, to = -top + 2 * innerHeight;
+    for (const [i, item] of live) if ((i + 1) * STEP < from || i * STEP > to) { item.remove(); live.delete(i); }
+    for (let i = 0; i < COUNT; i += 1) {
+      if ((i + 1) * STEP < from || i * STEP > to || live.has(i)) continue;
+      const item = document.createElement('feed-item');
+      item.style.top = `${i * STEP}px`;
+      item.innerHTML = `ITEM ${i}<video src="media/feed-${i}.webm" preload="auto" width="300" height="200" style="display: block"></video><span></span>`;
+      setTimeout(() => { item.lastChild.textContent = '12 likes'; }, 100);
+      list.append(item);
+      live.set(i, item);
+      globalThis.rendered += 1;
+    }
+  };
+  addEventListener('scroll', render, { passive: true });
+  render();
+</script>
+</body>
+</html>

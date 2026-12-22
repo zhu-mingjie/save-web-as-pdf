@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Capture range fixture</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  picture, .no-box { display: contents; }
+  img { display: block; }
+</style>
+</head>
+<body>
+<header style="height: 80px">HEADER_TOP</header>
+<script>
+  // Only boxes without an own rectangle hold the content: pictures laid out as
+  // their image, and a shadow tree whose host is laid out as its children.
+  const image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#9c9"/></svg>');
+  for (let i = 0; i < 4; i += 1) document.body.insertAdjacentHTML('beforeend', `<picture><img src="${image}" width="600" height="400"></picture>`);
+  const host = document.createElement('div');
+  host.className = 'no-box';
+  host.attachShadow({ mode: 'open' }).innerHTML =
+    Array.from({ length: 6 }, (_, i) => `<p style="height: 300px; margin: 0">SHADOW ${i}</p>`).join('') + '<p style="margin: 0">SHADOW_END</p>';
+  document.body.append(host);
+</script>
+</body>
+</html>

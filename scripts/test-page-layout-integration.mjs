@@ -69,7 +69,7 @@ const server = createServer(async (request, response) => {
       <style>html,body{margin:0}html{zoom:${zoom}}${choice === 'percentage' ? 'html,body{height:100%}' : choice === 'constrained' ? 'body{max-width:700px;margin:24px auto}' : ''}
       main{height:${height}px;display:flex;flex-direction:column;justify-content:space-between}p{margin:0}</style>
       <main><p>BODY_START searchable</p><a href="https://example.com/body-end">BODY_END searchable</a></main>
-      <script>globalThis.chrome={i18n:{getMessage:key=>key},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`);
+      <script>globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`);
   } catch (error) { response.statusCode = 500; response.end(String(error)); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Capture range fixture</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  .app { display: grid; grid-template: 60px calc(100vh - 100px) 40px / 240px 1fr; }
+  .bar { grid-column: 1 / -1; background: #333; color: #fff; }
+  .side { overflow-y: auto; background: #eef; }
+  .content { display: flex; flex-direction: column; min-height: 0; }
+  .pane { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .item { height: 220px; margin-bottom: 10px; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">HEADER_TOP</header>
+  <nav class="side"><div style="height: 1500px">SIDEBAR</div></nav>
+  <div class="content"><h2 style="margin: 0">HEADING</h2><main class="pane" tabindex="0"></main></div>
+  <footer class="bar">FOOTER_END</footer>
+</div>
+<script>
+  // The window itself never scrolls; the items do, inside the pane.
+  const pane = document.querySelector('.pane');
+  for (let i = 0; i < 30; i += 1) pane.insertAdjacentHTML('beforeend', `<div class="item">ITEM ${i}</div>`);
+  pane.scrollTop = 500;
+</script>
+</body>
+</html>
