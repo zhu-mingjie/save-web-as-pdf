@@ -199,22 +199,21 @@ export class RevealRecorder {
     return changing;
   }
 
+  // Waits until everything that scrolling set in motion has come to rest.
   async settle(signal: AbortSignal): Promise<void> {
     const until = performance.now() + SETTLE_LIMIT_MS;
     this.animations.scan(true);
-    let calm = 0;
-    while (calm < 2 && performance.now() < until) {
-      await sleep(80, signal);
+    for (let calm = 0; performance.now() < until;) {
       calm = this.sample() ? 0 : calm + 1;
+      if (calm === 2 || this.entries.size === 0) return;
+      await sleep(80, signal);
     }
   }
 
   // Waits until what is in view after scrolling back has come to rest again.
   async settleViewport(signal: AbortSignal): Promise<void> {
     const until = performance.now() + SETTLE_LIMIT_MS;
-    let calm = 0;
-    let before = "";
-    while (calm < 2 && performance.now() < until) {
+    for (let calm = 0, before = ""; calm < 2 && performance.now() < until;) {
       this.animations.scan();
       const now = viewportLook();
       calm = now === before ? calm + 1 : 0;
