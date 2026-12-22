@@ -90,14 +90,18 @@ async function saveWithFilePicker(blob: Blob, filename: string): Promise<"saved"
   return "saved";
 }
 
+let failed = false;
 downloadButton.addEventListener("click", async () => {
   if (!objectUrl || !pdfBlob) return;
   downloadButton.disabled = true;
+  if (failed) status.hidden = true;
+  failed = false;
   const filename = createPdfDownloadFilename(filenameInput.value);
   try {
     const result = await saveWithFilePicker(pdfBlob, filename);
     if (result === "unavailable") await chrome.downloads.download({ url: objectUrl, filename, saveAs: true });
   } catch (error) {
+    failed = true;
     status.hidden = false;
     status.textContent = visibleError(error, "errorDownloadFailed");
   } finally {
