@@ -1,6 +1,7 @@
 import type { MessageResponse, RuntimeRequest } from "../shared/messages";
 import { createSourcePageMetadata } from "../shared/filename";
 import { initializeI18n, onLanguageChange, localizeDocument, t, UserFacingError, visibleError } from "../shared/i18n";
+import { Keepalive } from "../shared/keepalive";
 import type { SourcePageMetadata } from "../shared/types";
 import { ElementSelector } from "./element-selector";
 import { RemovalHistory } from "./removal-history";
@@ -26,8 +27,7 @@ class EditorController {
   private saving = false;
   private canceling = false;
   private metadata: SourcePageMetadata | null = null;
-  private keepalivePort: chrome.runtime.Port | null = null;
-  private keepaliveTimer: number | null = null;
+  private readonly keepalive = new Keepalive();
   private instructionsOpen = false;
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -166,7 +166,7 @@ class EditorController {
     this.canceling = false;
     this.selector?.stop();
     this.updateControls();
-    this.startKeepalive();
+    this.keepalive.start();
     try {
       const response = (await chrome.runtime.sendMessage({
         type: "EDIT_SAVE_REQUEST",
@@ -178,7 +178,7 @@ class EditorController {
       this.resume();
       if (!this.canceling) alert(`${t("extensionName")}: ${visibleError(error)}`);
     } finally {
-      this.stopKeepalive();
+      this.keepalive.stop();
     }
   }
 
@@ -202,22 +202,9 @@ class EditorController {
     }
   }
 
-  private startKeepalive(): void {
-    this.keepalivePort = chrome.runtime.connect({ name: "export-keepalive" });
-    this.keepalivePort.postMessage({ type: "PING" });
-    this.keepaliveTimer = window.setInterval(() => this.keepalivePort?.postMessage({ type: "PING" }), 20_000);
-  }
-
-  private stopKeepalive(): void {
-    if (this.keepaliveTimer !== null) window.clearInterval(this.keepaliveTimer);
-    this.keepaliveTimer = null;
-    this.keepalivePort?.disconnect();
-    this.keepalivePort = null;
-  }
-
   private destroy(): void {
     this.selector?.stop();
-    this.stopKeepalive();
+    this.keepalive.stop();
     this.selector = null;
     this.history.restoreAll();
     this.host?.remove();

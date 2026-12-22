@@ -1,7 +1,9 @@
 import type { ExportStatus, MessageResponse, RuntimeRequest } from "../shared/messages";
 import { EXPORT_SESSION_PREFIX } from "../shared/constants";
+import { defaultCaptureMode } from "../shared/capture-rules";
 import { createSourcePageMetadata } from "../shared/filename";
 import { initializeI18n, onLanguageChange, localizeDocument, t, userError, UserFacingError, visibleError } from "../shared/i18n";
+import { Keepalive } from "../shared/keepalive";
 import { DEFAULT_SETTINGS, LOCALES, readSettings, writeSettings, type Settings } from "../shared/settings";
 import {
   CHROME_WEB_STORE_REVIEW_URL,
@@ -25,8 +27,7 @@ const githubLink = document.querySelector<HTMLAnchorElement>("#github-link")!;
 const footer = document.querySelector<HTMLElement>("footer")!;
 let currentTabId: number | null = null;
 let exporting = false;
-let keepalivePort: chrome.runtime.Port | null = null;
-let keepaliveTimer: number | null = null;
+const keepalive = new Keepalive();
 const settingsOpen = document.querySelector<HTMLButtonElement>("#settings-open")!;
 const settingsBack = document.querySelector<HTMLButtonElement>("#settings-back")!;
 const settingsView = document.querySelector<HTMLElement>("#settings-view")!;
@@ -110,31 +111,16 @@ function setStatus(message = "", kind: "busy" | "error" | "" = ""): void {
   status.hidden = message.length === 0;
 }
 
-function preparationStatus(url?: string): string {
-  return /^https:\/\/(?:www\.)?zhihu\.com\/question\/\d+\/answer\/\d+(?:[/?#]|$)/i.test(url ?? "")
-    ? t("preparingZhihuAnswer")
-    : /^(?:https:\/\/)?(?:www\.)?zhihu\.com\//i.test(url ?? "")
-      ? t("preparingZhihuSnapshot")
-      : t("preparingFullPage");
+function preparationStatus(url = ""): string {
+  const mode = defaultCaptureMode(url);
+  if (mode === "zhihu-answer") return t("preparingZhihuAnswer");
+  return mode === "loaded-snapshot" ? t("preparingZhihuSnapshot") : t("preparingFullPage");
 }
 
 async function activeTab(): Promise<chrome.tabs.Tab> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) throw userError("errorNoActiveTab");
   return tab;
-}
-
-function startKeepalive(): void {
-  keepalivePort = chrome.runtime.connect({ name: "export-keepalive" });
-  keepalivePort.postMessage({ type: "PING" });
-  keepaliveTimer = window.setInterval(() => keepalivePort?.postMessage({ type: "PING" }), 20_000);
-}
-
-function stopKeepalive(): void {
-  if (keepaliveTimer !== null) window.clearInterval(keepaliveTimer);
-  keepaliveTimer = null;
-  keepalivePort?.disconnect();
-  keepalivePort = null;
 }
 
 function setBusy(busy: boolean, busyText = ""): void {
@@ -158,7 +144,7 @@ async function exportStatus(tabId: number): Promise<ExportStatus | undefined> {
 async function request(message: RuntimeRequest, busyText: string, tabId: number): Promise<void> {
   currentTabId = tabId;
   setBusy(true, busyText);
-  startKeepalive();
+  keepalive.start();
   try {
     const response = (await chrome.runtime.sendMessage(message)) as MessageResponse;
     if (!response.ok) throw new UserFacingError(response.error);
@@ -168,7 +154,7 @@ async function request(message: RuntimeRequest, busyText: string, tabId: number)
     setStatus(visibleError(error), "error");
     void exportStatus(tabId).catch(() => undefined);
   } finally {
-    stopKeepalive();
+    keepalive.stop();
     currentTabId = null;
   }
 }
@@ -236,11 +222,11 @@ async function resumeExport(): Promise<void> {
   if (!current?.running) return;
   currentTabId = tabId;
   setBusy(true, current.canceling ? t("cancelingExport") : preparationStatus(tab.url));
-  startKeepalive();
+  keepalive.start();
   chrome.storage.session.onChanged.addListener(async (changes) => {
     const change = changes[`${EXPORT_SESSION_PREFIX}${tabId}`];
     if (!change || change.newValue) return;
-    stopKeepalive();
+    keepalive.stop();
     currentTabId = null;
     setBusy(false);
     const ended = await exportStatus(tabId);

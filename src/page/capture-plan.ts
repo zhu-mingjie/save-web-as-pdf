@@ -2,7 +2,7 @@
 // with its question header.
 import { userError } from "../shared/i18n";
 import type { CaptureMode } from "../shared/types";
-import { defaultCaptureMode, extractZhihuAnswerId } from "./capture-rules";
+import { defaultCaptureMode, extractZhihuAnswerId } from "../shared/capture-rules";
 import type { PagePreparationState } from "./page-state";
 import { applyTemporaryStyle } from "./preparation-support";
 

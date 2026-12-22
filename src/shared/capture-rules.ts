@@ -1,4 +1,4 @@
-import type { CaptureMode } from "../shared/types";
+import type { CaptureMode } from "./types";
 
 // Units that follow the viewport height, which printing replaces with the
 // paper height (vmin/vmax pick whichever side is smaller or larger).

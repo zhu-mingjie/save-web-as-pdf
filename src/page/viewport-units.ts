@@ -3,7 +3,7 @@
 // are frozen to their screen values during preparation; lengths that no
 // readable rule explains are recorded and, when a print shows they moved,
 // pinned back to their screen values.
-import { hasViewportUnitToken } from "./capture-rules";
+import { hasViewportUnitToken } from "../shared/capture-rules";
 import { peekPageState } from "./page-state";
 import type { PagePreparationState } from "./page-state";
 import { pageRoots, type PageRoot } from "./page-roots";

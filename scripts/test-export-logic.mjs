@@ -15,7 +15,7 @@ async function loadSourceModule(source) {
 }
 
 const rules = await loadSourceModule(`
-  export { defaultCaptureMode, extractZhihuAnswerId, hasViewportUnitToken } from "./src/page/capture-rules.ts";
+  export { defaultCaptureMode, extractZhihuAnswerId, hasViewportUnitToken } from "./src/shared/capture-rules.ts";
 `);
 
 assert.equal(rules.extractZhihuAnswerId("https://www.zhihu.com/question/123/answer/456"), "456");
