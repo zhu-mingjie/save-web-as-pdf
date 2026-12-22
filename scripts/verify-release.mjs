@@ -7,5 +7,5 @@ const distDirectory = path.join(root, "dist");
 const manifest = await readManifest(distDirectory);
 await validateDist(distDirectory);
 const releasePath = path.join(root, "release", `save-web-as-pdf-v${manifest.version}.zip`);
-const entries = validateZip(await readFile(releasePath), manifest.version);
+const entries = await validateZip(await readFile(releasePath), distDirectory);
 console.log(`Release verification: OK (${entries.length} files)`);

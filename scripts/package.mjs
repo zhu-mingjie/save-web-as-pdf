@@ -20,5 +20,5 @@ const releasePath = path.join(releaseDirectory, `save-web-as-pdf-v${manifest.ver
 await mkdir(releaseDirectory, { recursive: true });
 const archive = await createZip(distDirectory);
 await writeFile(releasePath, archive);
-validateZip(await readFile(releasePath), manifest.version);
+await validateZip(await readFile(releasePath), distDirectory);
 console.log(`Release package: ${path.relative(root, releasePath)}`);

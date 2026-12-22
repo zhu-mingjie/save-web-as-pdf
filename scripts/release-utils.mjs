@@ -1,6 +1,6 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
-import { deflateRawSync } from "node:zlib";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 
 const FORBIDDEN_NAMES = new Set([
   ".git",
@@ -19,7 +19,7 @@ const FORBIDDEN_TEXT = [
   { label: "Linux home path", pattern: /\/home\/(?!web_user(?:["'/:]|$))/ },
   { label: "Windows drive path", pattern: /[A-Za-z]:\\\\/ }
 ];
-const RUNTIME_EXTENSIONS = new Set([".css", ".html", ".js", ".json", ".png", ".svg", ".txt", ".webp", ".ttf", ".pfb", ".bcmap"]);
+const RUNTIME_EXTENSIONS = new Set([".css", ".html", ".js", ".json", ".png", ".svg", ".txt", ".ttf"]);
 
 export async function walkFiles(directory) {
   const files = [];
@@ -54,6 +54,13 @@ export async function validateDist(distDirectory) {
   const manifest = await readManifest(distDirectory);
   const files = await walkFiles(distDirectory);
   if (files.length === 0) throw new Error("dist is empty.");
+  const present = new Set(files.map((file) => path.relative(distDirectory, file).split(path.sep).join("/")));
+  const referenced = [
+    manifest.background?.service_worker, manifest.action?.default_popup,
+    ...Object.values(manifest.icons ?? {}), ...Object.values(manifest.action?.default_icon ?? {}),
+    ...(manifest.default_locale ? [`_locales/${manifest.default_locale}/messages.json`] : [])
+  ].filter(Boolean);
+  for (const file of referenced) if (!present.has(file)) throw new Error(`manifest.json refers to a missing file: ${file}`);
 
   for (const absolute of files) {
     const relative = path.relative(distDirectory, absolute);
@@ -64,8 +71,7 @@ export async function validateDist(distDirectory) {
     if (!RUNTIME_EXTENSIONS.has(path.extname(relative).toLowerCase())) {
       throw new Error(`Non-runtime file in dist: ${relative}`);
     }
-    if (/\.(?:ts|map)$/i.test(relative)) throw new Error(`Development artifact in dist: ${relative}`);
-    if ([".png", ".webp", ".ttf", ".pfb", ".bcmap"].includes(path.extname(relative).toLowerCase())) continue;
+    if ([".png", ".ttf"].includes(path.extname(relative).toLowerCase())) continue;
     const text = await readFile(absolute, "utf8");
     for (const check of FORBIDDEN_TEXT) {
       if (check.pattern.test(text)) throw new Error(`Found ${check.label} in dist file: ${relative}`);
@@ -156,19 +162,28 @@ export function listZipEntries(buffer) {
   let cursor = buffer.readUInt32LE(endOffset + 16);
   const entries = [];
   for (let index = 0; index < entryCount; index += 1) {
+    const position = cursor;
     if (buffer.readUInt32LE(cursor) !== 0x02014b50) throw new Error("ZIP central directory is invalid.");
     const nameLength = buffer.readUInt16LE(cursor + 28);
     const extraLength = buffer.readUInt16LE(cursor + 30);
     const commentLength = buffer.readUInt16LE(cursor + 32);
-    entries.push(buffer.subarray(cursor + 46, cursor + 46 + nameLength).toString("utf8"));
+    const local = buffer.readUInt32LE(cursor + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
+    const data = buffer.subarray(start, start + buffer.readUInt32LE(cursor + 20));
+    entries.push({
+      name: buffer.subarray(cursor + 46, cursor + 46 + nameLength).toString("utf8"),
+      read: () => (buffer.readUInt16LE(position + 10) === 0 ? data : inflateRawSync(data))
+    });
     cursor += 46 + nameLength + extraLength + commentLength;
   }
   return entries;
 }
 
-export function validateZip(buffer, version) {
+// Checks the archive's layout and that it holds exactly the files in dist.
+export async function validateZip(buffer, distDirectory) {
   if (buffer.length <= 22) throw new Error("Release ZIP is empty.");
-  const entries = listZipEntries(buffer);
+  const contents = listZipEntries(buffer);
+  const entries = contents.map((entry) => entry.name);
   if (!entries.includes("manifest.json")) throw new Error("ZIP does not contain manifest.json at its root.");
   if (entries.some((entry) => entry.split("/")[0]?.startsWith("save-web-as-pdf-v"))) {
     throw new Error("ZIP contains an extra version directory above manifest.json.");
@@ -180,7 +195,12 @@ export function validateZip(buffer, version) {
     }
     if (/\.(?:ts|map)$/i.test(entry)) throw new Error(`Development artifact in ZIP: ${entry}`);
   }
-  const manifestEntry = entries.find((entry) => entry === "manifest.json");
-  if (!manifestEntry || !version) throw new Error("ZIP version validation failed.");
+  const files = (await walkFiles(distDirectory)).map((file) => path.relative(distDirectory, file).split(path.sep).join("/"));
+  const missing = files.filter((file) => !entries.includes(file));
+  const extra = entries.filter((entry) => !files.includes(entry));
+  if (missing.length || extra.length) throw new Error(`ZIP and dist differ. Missing: ${missing.join(", ") || "none"}. Extra: ${extra.join(", ") || "none"}.`);
+  for (const entry of contents) {
+    if (!entry.read().equals(await readFile(path.join(distDirectory, entry.name)))) throw new Error(`ZIP entry differs from dist: ${entry.name}`);
+  }
   return entries;
 }
