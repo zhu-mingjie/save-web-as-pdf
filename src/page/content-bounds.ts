@@ -3,10 +3,11 @@
 // viewport, not to the document's length. The result is the DOM-known end of
 // the captured range; export compares it with the document height to decide
 // how much of the document the PDF has to cover.
+import { shadowRootOf } from "./page-roots";
 
 const REPLACED_ELEMENTS = new Set([
   "IMG", "VIDEO", "CANVAS", "SVG", "IFRAME", "OBJECT", "EMBED", "INPUT", "TEXTAREA",
-  "SELECT", "BUTTON", "HR", "PICTURE", "AUDIO", "METER", "PROGRESS"
+  "SELECT", "BUTTON", "HR", "AUDIO", "METER", "PROGRESS"
 ]);
 
 function hasVisibleColor(value: string): boolean {
@@ -18,7 +19,7 @@ function hasVisibleColor(value: string): boolean {
 
 function paintsOwnBox(element: Element, style: CSSStyleDeclaration): boolean {
   if (REPLACED_ELEMENTS.has(element.tagName.toUpperCase())) return true;
-  if (element.shadowRoot || element.tagName.includes("-")) return true;
+  if (element.tagName.includes("-")) return true;
   if (hasVisibleColor(style.backgroundColor) || style.backgroundImage !== "none") return true;
   if (style.boxShadow !== "none" || style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0) return true;
   for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
@@ -67,7 +68,9 @@ export function paintedContentBottom(): number {
       (style.overflowY !== "visible" || /\b(paint|strict|content)\b/.test(style.contain));
     const childClip = clipsChildren ? Math.min(clipBottom, rect.bottom) : clipBottom;
     if (REPLACED_ELEMENTS.has(element.tagName.toUpperCase())) return;
-    for (const child of Array.from(element.childNodes)) {
+    // Shadow content can be taller than its host, or the host may have no box.
+    const shadow = shadowRootOf(element);
+    for (const child of [...(shadow ? Array.from(shadow.childNodes) : []), ...Array.from(element.childNodes)]) {
       if (child.nodeType === Node.TEXT_NODE) {
         if (visible) bottom = Math.max(bottom, Math.min(textBottom(child as Text), childClip));
       } else if (child.nodeType === Node.ELEMENT_NODE && (child as Element).tagName.toUpperCase() !== "HEAD") {
