@@ -52,6 +52,12 @@ jobs:
       - name: Captured range and feeds
         run: npm run test:capture-range
 
+      - name: Captured range and feeds, small window and display at 175 %
+        run: npm run test:capture-range
+        env:
+          CHROME_WINDOW_SIZE: 1366,768
+          CHROME_SCALE: '1.75'
+
       - name: Package and verify release
         run: |
           npm run package
