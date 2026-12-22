@@ -286,7 +286,6 @@ export class FeedRecorder {
       }
       const height = Math.max(...items.map((item) => placed.get(item)! + item.height));
       const replacement = record.container.cloneNode(false) as HTMLElement;
-      replacement.removeAttribute("id");
       replacement.dataset.swpFeedCapture = "true";
       for (const [property, value] of [
         ["position", "relative"], ["display", "block"], ["height", `${Math.ceil(height)}px`],
