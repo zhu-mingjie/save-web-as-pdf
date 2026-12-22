@@ -4,7 +4,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>本地导出测试 Mixed Title</title>
-    <link id="forced-break-styles" rel="stylesheet" disabled />
     <style>
       * { box-sizing: border-box; }
       html, body { margin: 0; background: #fff; color: #1f1f1f; font: 20px/1.5 system-ui, sans-serif; }
@@ -37,11 +36,6 @@
       const parameters = new URLSearchParams(location.search);
       const height = Math.max(1200, Number(parameters.get("height")) || 12000);
       document.querySelector("#content").style.height = `${height}px`;
-      if (parameters.get("forced") === "1") {
-        const sheet = document.querySelector("#forced-break-styles");
-        sheet.href = `http://localhost:${location.port}/forced-break.css`;
-        sheet.disabled = false;
-      }
       if (parameters.get("title")) document.title = parameters.get("title");
       const ending = parameters.get("ending") || "text";
       const finalMarker = document.querySelector("#final-marker");

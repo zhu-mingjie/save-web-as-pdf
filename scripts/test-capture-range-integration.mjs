@@ -207,6 +207,15 @@ try {
     console.log('fixed-overlays.html OK', { pdf: Math.round(pdf.total) });
   }
   {
+    // Page breaks forced by the page's own styles would split a page that is
+    // meant to be one sheet.
+    const { pdf, diagnostics } = await run('forced-breaks.html');
+    assert.ok(diagnostics.forcedPageBreaksNeutralized >= 4, 'forced breaks found');
+    assert.equal(pdf.pages.length, 1, 'forced breaks must not split the page');
+    assert.ok(pdf.text.includes('CHAPTER 3') && pdf.text.includes('FOOTER_END'));
+    console.log('forced-breaks.html OK', { neutralized: diagnostics.forcedPageBreaksNeutralized });
+  }
+  {
     const { pdf, diagnostics, result } = await run('cross-origin-viewport-height.html');
     assert.equal(diagnostics.inaccessibleStyleSheets, 1, 'cross-origin sheet must be unreadable');
     assert.ok(result.diagnostics.pinnedViewportSizes > 0, 'viewport-height box must be pinned');
