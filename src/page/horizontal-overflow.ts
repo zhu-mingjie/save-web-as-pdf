@@ -131,9 +131,14 @@ export function neutralizeHorizontalOverflow(step: 1 | 2): number {
 }
 
 export function undoHorizontalOverflow(): void {
+  const recorded = peekPageState()?.styleChanges ?? [];
   for (const change of overflowChanges.reverse()) {
     if (change.value) change.element.style.setProperty(change.property, change.value, change.priority);
     else change.element.style.removeProperty(change.property);
+    // A length that preparation had frozen before this step stays recorded, so
+    // cleanup must look for the frozen value again.
+    const entry = recorded.find((item) => item.element === change.element && item.property === change.property);
+    if (entry) { entry.appliedValue = change.value; entry.appliedPriority = change.priority; }
   }
   overflowChanges = [];
 }
