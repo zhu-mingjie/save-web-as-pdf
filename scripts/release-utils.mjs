@@ -19,6 +19,9 @@ const FORBIDDEN_TEXT = [
   { label: "Linux home path", pattern: /\/home\/(?!web_user(?:["'/:]|$))/ },
   { label: "Windows drive path", pattern: /[A-Za-z]:\\\\/ }
 ];
+// Both run in the same isolated world of the page. Without a function scope
+// their minified top-level names overwrite each other.
+const INJECTED_SCRIPTS = new Set(["page/page-agent.js", "editor/editor.js"]);
 const RUNTIME_EXTENSIONS = new Set([".css", ".html", ".js", ".json", ".png", ".svg", ".txt", ".ttf"]);
 
 export async function walkFiles(directory) {
@@ -73,6 +76,9 @@ export async function validateDist(distDirectory) {
     }
     if ([".png", ".ttf"].includes(path.extname(relative).toLowerCase())) continue;
     const text = await readFile(absolute, "utf8");
+    if (INJECTED_SCRIPTS.has(relative.split(path.sep).join("/")) && !/^(?:"use strict";)?\(\(\)=>\{/.test(text)) {
+      throw new Error(`Injected script without a function scope: ${relative}`);
+    }
     for (const check of FORBIDDEN_TEXT) {
       if (check.pattern.test(text)) throw new Error(`Found ${check.label} in dist file: ${relative}`);
     }

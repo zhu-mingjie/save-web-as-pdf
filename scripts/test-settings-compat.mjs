@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { readdir,mkdtemp,writeFile,rm } from 'node:fs/promises';
+import { mkdir,readdir,mkdtemp,writeFile,rm } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
-import {validateDist} from './release-utils.mjs';
+import {createZip,validateDist,validateZip} from './release-utils.mjs';
 async function load(contents) {
   const output = await build({stdin:{contents,resolveDir:process.cwd(),sourcefile:'settings-test.ts'},bundle:true,format:'esm',platform:'browser',target:'chrome120',write:false});
   return import(`data:text/javascript;base64,${Buffer.from(output.outputFiles[0].text).toString('base64')}`);
@@ -107,5 +107,16 @@ try {
  await writeFile(path.join(sample,'runtime.js'),'throw new Error("PDFNodeStream only supports file:// URLs.")');await validateDist(sample);
  await writeFile(path.join(sample,'runtime.js'),'const resource="file:///private/test.txt"');await assert.rejects(validateDist(sample),/file URL/);
  await writeFile(path.join(sample,'runtime.js'),'const resource="file://example.test/path"');await assert.rejects(validateDist(sample),/file URL/);
+ await writeFile(path.join(sample,'runtime.js'),'const ready=true;');await validateDist(sample);
+ // Scripts injected into the same page need their own scope.
+ await mkdir(path.join(sample,'editor'));
+ await writeFile(path.join(sample,'editor/editor.js'),'var a=1;');await assert.rejects(validateDist(sample),/without a function scope/);
+ await writeFile(path.join(sample,'editor/editor.js'),'"use strict";(()=>{var a=1})();');await validateDist(sample);
+ // The archive must hold exactly the build it was made from.
+ const zip=await createZip(sample);await validateZip(zip,sample);
+ await writeFile(path.join(sample,'runtime.js'),'const ready=false;');await assert.rejects(validateZip(zip,sample),/differs from dist/);
+ await writeFile(path.join(sample,'extra.js'),'');await assert.rejects(validateZip(zip,sample),/Missing: extra.js/);
+ await writeFile(path.join(sample,'manifest.json'),JSON.stringify({manifest_version:3,version:'0.5.3',background:{service_worker:'worker.js'}}));
+ await assert.rejects(validateDist(sample),/missing file: worker.js/);
 } finally {await rm(sample,{recursive:true,force:true});}
 console.log('Settings/compatibility tests: OK (storage, locale resources, stale reads, stream API simulation, maximum-height single-page branch, old-worker isolation)');
