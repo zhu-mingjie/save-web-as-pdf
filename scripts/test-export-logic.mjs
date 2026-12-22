@@ -52,7 +52,9 @@ assert.equal(pdf.isCompletePdfDocument(bytes("not-a-pdf\n%%EOF")), false);
 const normalPlan = pdf.createPrintPlan({ width: 1440, height: 12000 });
 assert.equal(normalPlan.mode, "single-page");
 assert.equal(normalPlan.scale, 1);
-assert.equal(normalPlan.paperWidth, 15.01);
+// A width of whole print units needs no padding.
+assert.equal(normalPlan.paperWidth, 15);
+assert.equal(pdf.createPrintPlan({ width: 1425, height: 12000 }).paperWidth, 1425 / 96 + 0.01);
 assert.deepEqual(normalPlan.paperHeights, [125.01, 125.04, 125.1]);
 assert.equal(normalPlan.estimatedPageCount, 1);
 assert.equal(pdf.isAcceptablePageCount(normalPlan, 1), true);

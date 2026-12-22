@@ -249,6 +249,18 @@ try {
     assert.ok(!pdf.text.includes('CLOSED') && pdf.text.includes('FIXED IN A BOX'), 'fixed overlays: only what is outside the window is left out');
     console.log('fixed-overlays.html OK', { pdf: Math.round(pdf.total) });
   }
+  for (const file of ['breakpoints.html', 'breakpoints.html?exact']) {
+    // The scroll bar belongs to the window's width but not to the paper's, and
+    // Chrome rounds the paper up to its own units.
+    await open(file);
+    const [width, outer] = await evaluate('[document.documentElement.clientWidth, innerWidth]');
+    if (file.endsWith('?exact') ? outer % 32 !== 0 : width === outer) { console.log(file, 'skipped', { width, outer }); continue; }
+    const { pdf, result } = await run(file);
+    assert.ok(!pdf.text.includes('OTHER_LAYOUT') && pdf.text.includes('FOOTER_END'), `${file}: the layout must be the one on screen`);
+    assert.equal(result.diagnostics.attempts.length, 1);
+    assert.equal(await evaluate('document.documentElement.clientWidth'), width, `${file}: the scroll bar must come back`);
+    console.log(file, 'OK', { page: width, window: outer, paper: result.diagnostics.plan.paperWidth * 96 });
+  }
   {
     // Page breaks forced by the page's own styles would split a page that is
     // meant to be one sheet.

@@ -12,6 +12,7 @@ import { addDecorations } from "./decorations";
 import { userError } from "../shared/i18n";
 import type { ExportDecorations } from "../shared/settings";
 import { pageMetrics } from "../shared/page-metrics";
+import { hasBreakpointAtScrollBar } from "./breakpoints";
 import { paintedContentBottom } from "./content-bounds";
 import { FeedRecorder } from "./feed-capture";
 import { pageRoots } from "./page-roots";
@@ -45,7 +46,6 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
   const startedAt = performance.now();
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
-  const initial = pageMetrics();
   const scrolled = pageRoots().flatMap((root) => Array.from(root.querySelectorAll("*")))
     .filter((element) => element.scrollTop !== 0 || element.scrollLeft !== 0)
     .map((element) => ({ element, top: element.scrollTop, left: element.scrollLeft }));
@@ -61,8 +61,10 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       caret-color: transparent !important;
     }
     [${HIDDEN_ATTRIBUTE}] { display: none !important; }
+    ${hasBreakpointAtScrollBar() ? "html { scrollbar-width: none !important; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }" : ""}
   `;
   (document.head ?? document.documentElement).append(styleElement);
+  const initial = pageMetrics();
   const state: PagePreparationState = {
     scrollX,
     scrollY,
@@ -136,9 +138,9 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     await nextFrame(signal);
     await nextFrame(signal);
     releaseBottomBars(state);
+    hideParkedBoxes(state);
     animations.scan(true);
     const revealed = reveals?.apply(state) ?? 0;
-    hideParkedBoxes(state);
     throwIfPreparationTimedOut(startedAt);
     const stabilityTimeout = Math.min(LAYOUT_STABILITY_TIMEOUT_MS, remainingPreparationTime(startedAt));
     const [stability] = await Promise.all([

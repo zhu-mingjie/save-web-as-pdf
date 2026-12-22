@@ -42,6 +42,10 @@ export interface PrintPlan {
 
 const MIN_PRINT_SCALE = 0.1;
 const PAPER_WIDTH_PADDING_INCHES = 0.01;
+// Chrome rounds the paper up to its own units. Multiples of this width, as most
+// windows have (1280, 1440, 1536, 1920), are whole numbers of them. Without any
+// padding the page's breakpoints then see the same width as on screen.
+const WHOLE_WIDTH_PX = 32;
 const MAX_ROUNDING_PADDING_INCHES = 0.1;
 // The printed layout can be longer than the one on screen: a box gets a scroll
 // bar, a line breaks elsewhere. The paper follows so far before the rest is cut
@@ -146,10 +150,11 @@ function createPrintSizing({ width, height }: PageMetrics): PrintSizing | undefi
   const maximumContentWidth = MAX_PAPER_INCHES - PAPER_WIDTH_PADDING_INCHES;
   const requiredScale = Math.min(1, maximumContentWidth / widthInches);
   if (!Number.isFinite(requiredScale) || requiredScale < MIN_PRINT_SCALE) return undefined;
+  const padding = requiredScale === 1 && width % WHOLE_WIDTH_PX === 0 ? 0 : PAPER_WIDTH_PADDING_INCHES;
 
   return {
     scale: requiredScale,
-    paperWidth: Math.min(MAX_PAPER_INCHES, widthInches * requiredScale + PAPER_WIDTH_PADDING_INCHES),
+    paperWidth: Math.min(MAX_PAPER_INCHES, widthInches * requiredScale + padding),
     scaledHeight: (height * requiredScale) / PDF_DPI
   };
 }

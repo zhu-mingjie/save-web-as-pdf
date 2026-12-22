@@ -170,7 +170,7 @@ function selectsHost(selector: string): boolean {
   return !flat.includes("::") && /(?:^|,)\s*:host[^\s,>+~]*\s*(?:,|$)/.test(flat);
 }
 
-function innerRules(rule: CSSRule): CSSRuleList | undefined {
+export function innerRules(rule: CSSRule): CSSRuleList | undefined {
   try {
     return (rule as CSSGroupingRule).cssRules;
   } catch {
