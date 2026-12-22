@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Inaghairi…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Picha ya maudhui yaliyopakiwa"
-  },
-  "captureFullPage": {
-    "message": "Ukurasa mzima"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Swali la Zhihu na jibu lililochaguliwa"
-  },
   "errorNoActiveTab": {
     "message": "Hakuna kichupo kinachotumika."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Ukurasa huu unazidi kikomo salama cha ukubwa wa maandalizi ya uhamishaji wa PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Ukurasa huu haukuweza kuandaliwa ndani ya kikomo salama cha uhamishaji. Hakuna PDF isiyokamilika iliyohifadhiwa."
   },
   "errorMeasureWebpage": {
     "message": "Chrome imeshindwa kupima ukurasa huu wa wavuti."

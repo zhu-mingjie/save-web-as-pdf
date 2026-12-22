@@ -92,15 +92,6 @@
   "canceling": {
     "message": "正在取消…"
   },
-  "captureLoadedSnapshot": {
-    "message": "已加载内容快照"
-  },
-  "captureFullPage": {
-    "message": "完整网页"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "知乎问题和指定回答"
-  },
   "errorNoActiveTab": {
     "message": "没有可用的活动标签页。"
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "网页超过 PDF 导出的安全准备尺寸上限。"
-  },
-  "errorPreparationLimit": {
-    "message": "无法在安全导出限制内完成网页准备，未保存不完整的 PDF。"
   },
   "errorMeasureWebpage": {
     "message": "Chrome 无法测量此网页。"

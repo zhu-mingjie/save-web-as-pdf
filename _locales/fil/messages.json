@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Kinakansela…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Snapshot ng na-load na content"
-  },
-  "captureFullPage": {
-    "message": "Buong page"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Tanong sa Zhihu at napiling sagot"
-  },
   "errorNoActiveTab": {
     "message": "Walang aktibong tab."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Lumampas ang page na ito sa ligtas na limitasyon ng laki sa paghahanda para sa pag-export ng PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Hindi naihanda ang page na ito sa loob ng ligtas na limitasyon ng pag-export. Walang na-save na hindi kumpletong PDF."
   },
   "errorMeasureWebpage": {
     "message": "Hindi masukat ng Chrome ang web page na ito."

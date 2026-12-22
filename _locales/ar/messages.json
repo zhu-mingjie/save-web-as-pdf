@@ -92,15 +92,6 @@
   "canceling": {
     "message": "جارٍ الإلغاء…"
   },
-  "captureLoadedSnapshot": {
-    "message": "لقطة للمحتوى المحمَّل"
-  },
-  "captureFullPage": {
-    "message": "الصفحة كاملة"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "سؤال Zhihu والإجابة المحددة"
-  },
   "errorNoActiveTab": {
     "message": "لا تتوفر علامة تبويب نشطة."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "تتجاوز هذه الصفحة الحد الآمن لحجم التجهيز لتصدير PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "تعذر تجهيز هذه الصفحة ضمن الحد الآمن للتصدير. لم يتم حفظ ملف PDF غير مكتمل."
   },
   "errorMeasureWebpage": {
     "message": "تعذر على Chrome قياس صفحة الويب هذه."

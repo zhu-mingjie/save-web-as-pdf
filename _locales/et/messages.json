@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Tühistamine…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Laaditud sisu hetketõmmis"
-  },
-  "captureFullPage": {
-    "message": "Kogu leht"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu küsimus ja valitud vastus"
-  },
   "errorNoActiveTab": {
     "message": "Aktiivset vahelehte pole."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Leht ületab PDF-i ekspordi ettevalmistamise ohutu suuruspiirangu."
-  },
-  "errorPreparationLimit": {
-    "message": "Lehte ei õnnestunud ekspordi ohutute piirangute piires ette valmistada. Poolikut PDF-i ei salvestatud."
   },
   "errorMeasureWebpage": {
     "message": "Chrome ei suutnud seda veebilehte mõõta."

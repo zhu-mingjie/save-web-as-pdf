@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Отказване…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Моментна снимка на зареденото съдържание"
-  },
-  "captureFullPage": {
-    "message": "Цялата страница"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Въпрос от Zhihu и избран отговор"
-  },
   "errorNoActiveTab": {
     "message": "Няма активен раздел."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Страницата надвишава безопасното ограничение за размер при подготовка за експортиране в PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Страницата не можа да бъде подготвена в безопасните граници за експортиране. Не е запазен непълен PDF."
   },
   "errorMeasureWebpage": {
     "message": "Chrome не успя да измери тази уеб страница."

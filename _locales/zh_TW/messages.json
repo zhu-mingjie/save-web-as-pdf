@@ -92,15 +92,6 @@
   "canceling": {
     "message": "正在取消…"
   },
-  "captureLoadedSnapshot": {
-    "message": "已載入內容快照"
-  },
-  "captureFullPage": {
-    "message": "完整網頁"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "知乎問題與指定回答"
-  },
   "errorNoActiveTab": {
     "message": "沒有可用的目前分頁。"
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "網頁超過 PDF 匯出的安全準備尺寸上限。"
-  },
-  "errorPreparationLimit": {
-    "message": "無法在安全匯出限制內完成網頁準備，因此未儲存不完整的 PDF。"
   },
   "errorMeasureWebpage": {
     "message": "Chrome 無法測量此網頁。"

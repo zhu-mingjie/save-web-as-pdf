@@ -92,15 +92,6 @@
   "canceling": {
     "message": "กำลังยกเลิก…"
   },
-  "captureLoadedSnapshot": {
-    "message": "ภาพรวมของเนื้อหาที่โหลดแล้ว"
-  },
-  "captureFullPage": {
-    "message": "ทั้งหน้า"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "คำถาม Zhihu และคำตอบที่เลือก"
-  },
   "errorNoActiveTab": {
     "message": "ไม่มีแท็บที่ใช้งานอยู่"
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "หน้านี้มีขนาดเกินขีดจำกัดที่ปลอดภัยสำหรับการเตรียมส่งออก PDF"
-  },
-  "errorPreparationLimit": {
-    "message": "เตรียมหน้านี้ไม่ได้ภายในขีดจำกัดที่ปลอดภัยสำหรับการส่งออก ไม่ได้บันทึก PDF ที่ไม่สมบูรณ์"
   },
   "errorMeasureWebpage": {
     "message": "Chrome วัดขนาดหน้าเว็บนี้ไม่ได้"

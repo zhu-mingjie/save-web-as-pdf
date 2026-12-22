@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Atšaukiama…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Įkelto turinio momentinė kopija"
-  },
-  "captureFullPage": {
-    "message": "Visas puslapis"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu klausimas ir pasirinktas atsakymas"
-  },
   "errorNoActiveTab": {
     "message": "Nėra aktyvaus skirtuko."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Puslapis viršija saugų dydžio limitą PDF eksporto paruošimui."
-  },
-  "errorPreparationLimit": {
-    "message": "Puslapio nepavyko paruošti saugiose eksporto ribose. Neišsamus PDF neišsaugotas."
   },
   "errorMeasureWebpage": {
     "message": "Chrome nepavyko išmatuoti šio tinklalapio."

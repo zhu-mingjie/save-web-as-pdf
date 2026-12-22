@@ -92,15 +92,6 @@
   "canceling": {
     "message": "취소하는 중…"
   },
-  "captureLoadedSnapshot": {
-    "message": "로드된 콘텐츠 스냅샷"
-  },
-  "captureFullPage": {
-    "message": "전체 페이지"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu 질문과 선택한 답변"
-  },
   "errorNoActiveTab": {
     "message": "사용할 수 있는 활성 탭이 없습니다."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "이 페이지는 연속된 단일 PDF 페이지의 안전한 크기 제한을 초과합니다."
-  },
-  "errorPreparationLimit": {
-    "message": "안전한 내보내기 제한 내에 페이지를 준비하지 못해 불완전한 PDF를 저장하지 않았습니다."
   },
   "errorMeasureWebpage": {
     "message": "Chrome에서 이 웹페이지의 크기를 측정하지 못했습니다."

@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Ακύρωση…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Στιγμιότυπο φορτωμένου περιεχομένου"
-  },
-  "captureFullPage": {
-    "message": "Ολόκληρη η σελίδα"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Ερώτηση Zhihu και επιλεγμένη απάντηση"
-  },
   "errorNoActiveTab": {
     "message": "Δεν υπάρχει ενεργή καρτέλα."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Η σελίδα υπερβαίνει το ασφαλές όριο μεγέθους προετοιμασίας για εξαγωγή PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Η σελίδα δεν μπόρεσε να προετοιμαστεί εντός των ασφαλών ορίων εξαγωγής. Δεν αποθηκεύτηκε ημιτελές PDF."
   },
   "errorMeasureWebpage": {
     "message": "Το Chrome δεν μπόρεσε να μετρήσει αυτή την ιστοσελίδα."

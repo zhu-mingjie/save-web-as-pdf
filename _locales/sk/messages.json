@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Ruší sa…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Snímka načítaného obsahu"
-  },
-  "captureFullPage": {
-    "message": "Celá stránka"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Otázka zo Zhihu a vybraná odpoveď"
-  },
   "errorNoActiveTab": {
     "message": "Nie je k dispozícii žiadna aktívna karta."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Stránka prekračuje bezpečný limit veľkosti na prípravu exportu do PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Stránku sa nepodarilo pripraviť v bezpečných limitoch exportu. Neúplné PDF nebolo uložené."
   },
   "errorMeasureWebpage": {
     "message": "Chrome nedokázal túto webovú stránku zmerať."

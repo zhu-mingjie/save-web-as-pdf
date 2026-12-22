@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Đang hủy…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Ảnh chụp nội dung đã tải"
-  },
-  "captureFullPage": {
-    "message": "Toàn bộ trang"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Câu hỏi Zhihu và câu trả lời đã chọn"
-  },
   "errorNoActiveTab": {
     "message": "Không có thẻ nào đang hoạt động."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Trang này vượt quá giới hạn kích thước chuẩn bị an toàn để xuất PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Không thể chuẩn bị trang này trong giới hạn xuất an toàn. Không có PDF chưa hoàn chỉnh nào được lưu."
   },
   "errorMeasureWebpage": {
     "message": "Chrome không thể đo trang web này."

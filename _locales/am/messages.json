@@ -92,15 +92,6 @@
   "canceling": {
     "message": "በመሰረዝ ላይ…"
   },
-  "captureLoadedSnapshot": {
-    "message": "የተጫነ ይዘት ቅጽበታዊ ምስል"
-  },
-  "captureFullPage": {
-    "message": "ሙሉ ገጽ"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "የZhihu ጥያቄ እና የተመረጠ መልስ"
-  },
   "errorNoActiveTab": {
     "message": "ምንም ንቁ ትር የለም።"
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "ይህ ገጽ ለPDF መላኪያ ዝግጅት ከተፈቀደው ደህንነቱ የተጠበቀ መጠን ይበልጣል።"
-  },
-  "errorPreparationLimit": {
-    "message": "ይህ ገጽ በደህንነቱ የተጠበቀ የመላኪያ ገደብ ውስጥ ሊዘጋጅ አልቻለም። ያልተሟላ PDF አልተቀመጠም።"
   },
   "errorMeasureWebpage": {
     "message": "Chrome ይህን ድረ-ገጽ መለካት አልቻለም።"

@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Membatalkan…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Cuplikan konten yang dimuat"
-  },
-  "captureFullPage": {
-    "message": "Seluruh halaman"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Pertanyaan Zhihu dan jawaban yang dipilih"
-  },
   "errorNoActiveTab": {
     "message": "Tidak ada tab aktif."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Halaman ini melebihi batas ukuran persiapan yang aman untuk ekspor PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Halaman ini tidak dapat disiapkan dalam batas ekspor yang aman. Tidak ada PDF yang tidak lengkap yang disimpan."
   },
   "errorMeasureWebpage": {
     "message": "Chrome tidak dapat mengukur halaman web ini."

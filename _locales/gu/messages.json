@@ -92,15 +92,6 @@
   "canceling": {
     "message": "રદ થઈ રહ્યું છે…"
   },
-  "captureLoadedSnapshot": {
-    "message": "લોડ થયેલી સામગ્રીનો સ્નૅપશૉટ"
-  },
-  "captureFullPage": {
-    "message": "આખું પેજ"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu પ્રશ્ન અને પસંદ કરેલો જવાબ"
-  },
   "errorNoActiveTab": {
     "message": "કોઈ સક્રિય ટૅબ ઉપલબ્ધ નથી."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "આ પેજ PDF નિકાસની તૈયારી માટેની સુરક્ષિત કદમર્યાદા કરતાં મોટું છે."
-  },
-  "errorPreparationLimit": {
-    "message": "નિકાસની સુરક્ષિત મર્યાદામાં આ પેજ તૈયાર થઈ શક્યું નથી. અધૂરું PDF સાચવ્યું નથી."
   },
   "errorMeasureWebpage": {
     "message": "Chrome આ વેબ પેજનું માપ લઈ શક્યું નથી."

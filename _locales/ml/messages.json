@@ -92,15 +92,6 @@
   "canceling": {
     "message": "റദ്ദാക്കുന്നു…"
   },
-  "captureLoadedSnapshot": {
-    "message": "ലോഡ് ചെയ്ത ഉള്ളടക്കത്തിന്റെ സ്നാപ്ഷോട്ട്"
-  },
-  "captureFullPage": {
-    "message": "മുഴുവൻ പേജ്"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu ചോദ്യവും തിരഞ്ഞെടുത്ത ഉത്തരവും"
-  },
   "errorNoActiveTab": {
     "message": "സജീവമായ ടാബ് ഒന്നും ലഭ്യമല്ല."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "PDF എക്സ്പോർട്ടിനായുള്ള സുരക്ഷിത തയ്യാറെടുപ്പ് വലുപ്പ പരിധി ഈ പേജ് മറികടക്കുന്നു."
-  },
-  "errorPreparationLimit": {
-    "message": "സുരക്ഷിത എക്സ്പോർട്ട് പരിധിക്കുള്ളിൽ ഈ പേജ് തയ്യാറാക്കാനായില്ല. അപൂർണ്ണമായ PDF സേവ് ചെയ്തിട്ടില്ല."
   },
   "errorMeasureWebpage": {
     "message": "Chrome-ന് ഈ വെബ് പേജ് അളക്കാനായില്ല."

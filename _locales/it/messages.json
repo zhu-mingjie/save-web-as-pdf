@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Annullamento…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Istantanea dei contenuti caricati"
-  },
-  "captureFullPage": {
-    "message": "Pagina intera"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Domanda Zhihu e risposta selezionata"
-  },
   "errorNoActiveTab": {
     "message": "Nessuna scheda attiva disponibile."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Questa pagina supera il limite di dimensione sicuro per un’unica pagina PDF continua."
-  },
-  "errorPreparationLimit": {
-    "message": "Non è stato possibile preparare la pagina entro i limiti di esportazione sicuri. Non è stato salvato alcun PDF incompleto."
   },
   "errorMeasureWebpage": {
     "message": "Chrome non ha potuto misurare questa pagina web."

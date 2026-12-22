@@ -92,15 +92,6 @@
   "canceling": {
     "message": "İptal ediliyor…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Yüklenen içeriğin anlık görüntüsü"
-  },
-  "captureFullPage": {
-    "message": "Tüm sayfa"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu sorusu ve seçilen yanıt"
-  },
   "errorNoActiveTab": {
     "message": "Etkin sekme yok."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Bu sayfa, PDF dışa aktarma için güvenli hazırlık boyutu sınırını aşıyor."
-  },
-  "errorPreparationLimit": {
-    "message": "Bu sayfa güvenli dışa aktarma sınırları içinde hazırlanamadı. Eksik bir PDF kaydedilmedi."
   },
   "errorMeasureWebpage": {
     "message": "Chrome bu web sayfasını ölçemedi."

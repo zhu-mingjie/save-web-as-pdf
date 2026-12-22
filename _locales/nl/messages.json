@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Annuleren…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Momentopname van geladen inhoud"
-  },
-  "captureFullPage": {
-    "message": "Volledige pagina"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu-vraag en gekozen antwoord"
-  },
   "errorNoActiveTab": {
     "message": "Er is geen actief tabblad."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Deze pagina overschrijdt de veilige groottelimiet voor de voorbereiding van een pdf-export."
-  },
-  "errorPreparationLimit": {
-    "message": "Deze pagina kon niet binnen de veilige exportlimiet worden voorbereid. Er is geen onvolledige pdf opgeslagen."
   },
   "errorMeasureWebpage": {
     "message": "Chrome kon deze webpagina niet meten."

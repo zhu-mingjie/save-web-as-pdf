@@ -92,15 +92,6 @@
   "canceling": {
     "message": "A cancelar…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Instantâneo do conteúdo carregado"
-  },
-  "captureFullPage": {
-    "message": "Página inteira"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Pergunta do Zhihu e resposta selecionada"
-  },
   "errorNoActiveTab": {
     "message": "Não existe um separador ativo disponível."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Esta página excede o limite de tamanho seguro para uma única página PDF contínua."
-  },
-  "errorPreparationLimit": {
-    "message": "Não foi possível preparar a página dentro dos limites seguros de exportação. Não foi guardado qualquer PDF incompleto."
   },
   "errorMeasureWebpage": {
     "message": "O Chrome não conseguiu medir esta página."

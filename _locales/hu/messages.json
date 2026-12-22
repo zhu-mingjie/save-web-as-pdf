@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Megszakítás…"
   },
-  "captureLoadedSnapshot": {
-    "message": "A betöltött tartalom pillanatképe"
-  },
-  "captureFullPage": {
-    "message": "Teljes oldal"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu-kérdés és kiválasztott válasz"
-  },
   "errorNoActiveTab": {
     "message": "Nincs aktív lap."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Az oldal meghaladja a PDF-exportálás előkészítésének biztonságos méretkorlátját."
-  },
-  "errorPreparationLimit": {
-    "message": "Az oldalt nem sikerült előkészíteni a biztonságos exportálási korlátokon belül. Hiányos PDF nem lett mentve."
   },
   "errorMeasureWebpage": {
     "message": "A Chrome nem tudta megmérni ezt a weboldalt."

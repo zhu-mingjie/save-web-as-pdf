@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Отказивање…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Снимак учитаног садржаја"
-  },
-  "captureFullPage": {
-    "message": "Цела страница"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Питање са Zhihu-а и изабрани одговор"
-  },
   "errorNoActiveTab": {
     "message": "Нема активне картице."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Страница премашује безбедно ограничење величине за припрему извоза у PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Страница није могла да се припреми у безбедним границама извоза. Непотпуни PDF није сачуван."
   },
   "errorMeasureWebpage": {
     "message": "Chrome није могао да измери ову веб-страницу."

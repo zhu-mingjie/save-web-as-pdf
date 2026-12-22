@@ -77,7 +77,6 @@ export interface PrepareResult {
   title: string;
   url: string;
   captureMode: CaptureMode;
-  captureLabel: string;
   diagnostics: PreparationDiagnostics;
 }
 

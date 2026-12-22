@@ -92,15 +92,6 @@
   "canceling": {
     "message": "ರದ್ದಾಗುತ್ತಿದೆ…"
   },
-  "captureLoadedSnapshot": {
-    "message": "ಲೋಡ್ ಆದ ವಿಷಯದ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್"
-  },
-  "captureFullPage": {
-    "message": "ಪೂರ್ಣ ಪುಟ"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu ಪ್ರಶ್ನೆ ಮತ್ತು ಆಯ್ಕೆಮಾಡಿದ ಉತ್ತರ"
-  },
   "errorNoActiveTab": {
     "message": "ಯಾವುದೇ ಸಕ್ರಿಯ ಟ್ಯಾಬ್ ಲಭ್ಯವಿಲ್ಲ."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "PDF ರಫ್ತಿಗಾಗಿ ಸುರಕ್ಷಿತ ಸಿದ್ಧತಾ ಗಾತ್ರ ಮಿತಿಯನ್ನು ಈ ಪುಟ ಮೀರಿದೆ."
-  },
-  "errorPreparationLimit": {
-    "message": "ಸುರಕ್ಷಿತ ರಫ್ತು ಮಿತಿಯೊಳಗೆ ಈ ಪುಟವನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಅಪೂರ್ಣ PDF ಉಳಿಸಲಾಗಿಲ್ಲ."
   },
   "errorMeasureWebpage": {
     "message": "Chrome ಈ ವೆಬ್ ಪುಟವನ್ನು ಅಳೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."

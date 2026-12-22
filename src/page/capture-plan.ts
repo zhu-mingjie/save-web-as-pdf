@@ -1,6 +1,6 @@
 // What a capture covers: the whole page, a loaded snapshot, or a Zhihu answer
 // with its question header.
-import { t, userError } from "../shared/i18n";
+import { userError } from "../shared/i18n";
 import type { CaptureMode } from "../shared/types";
 import { defaultCaptureMode, extractZhihuAnswerId } from "./capture-rules";
 import type { PagePreparationState } from "./page-state";
@@ -8,7 +8,6 @@ import { applyTemporaryStyle } from "./preparation-support";
 
 export interface CapturePlan {
   mode: CaptureMode;
-  label: string;
   resourceRoots: ParentNode[];
   scrollTarget: Element | null;
   hiddenBranches: number;
@@ -76,7 +75,6 @@ export function createCapturePlan(state: PagePreparationState): CapturePlan {
     const mode = defaultCaptureMode(location.href);
     return {
       mode,
-      label: mode === "loaded-snapshot" ? t("captureLoadedSnapshot") : t("captureFullPage"),
       resourceRoots: [document],
       scrollTarget: null,
       hiddenBranches: 0
@@ -99,7 +97,6 @@ export function createCapturePlan(state: PagePreparationState): CapturePlan {
   hiddenBranches += hideFixedInterface(state, document.body, [questionSection, answer]);
   return {
     mode: "zhihu-answer",
-    label: t("captureZhihuQuestionAnswer"),
     resourceRoots: [questionSection, answer],
     scrollTarget: answer,
     hiddenBranches

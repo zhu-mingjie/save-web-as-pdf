@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Peruutetaan…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Ladatun sisällön tilannekuva"
-  },
-  "captureFullPage": {
-    "message": "Koko sivu"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu-kysymys ja valittu vastaus"
-  },
   "errorNoActiveTab": {
     "message": "Aktiivista välilehteä ei ole."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Sivu ylittää PDF-viennin valmistelun turvallisen kokorajan."
-  },
-  "errorPreparationLimit": {
-    "message": "Sivua ei voitu valmistella viennin turvallisissa rajoissa. Keskeneräistä PDF:ää ei tallennettu."
   },
   "errorMeasureWebpage": {
     "message": "Chrome ei pystynyt mittaamaan tätä verkkosivua."

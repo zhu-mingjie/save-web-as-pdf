@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Preklicevanje …"
   },
-  "captureLoadedSnapshot": {
-    "message": "Posnetek naložene vsebine"
-  },
-  "captureFullPage": {
-    "message": "Celotna stran"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Vprašanje z Zhihuja in izbrani odgovor"
-  },
   "errorNoActiveTab": {
     "message": "Ni aktivnega zavihka."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Stran presega varno omejitev velikosti za pripravo izvoza v PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Strani ni bilo mogoče pripraviti v varnih mejah izvoza. Nepopoln PDF ni bil shranjen."
   },
   "errorMeasureWebpage": {
     "message": "Chrome te spletne strani ni mogel izmeriti."

@@ -92,15 +92,6 @@
   "canceling": {
     "message": "రద్దవుతోంది…"
   },
-  "captureLoadedSnapshot": {
-    "message": "లోడ్ అయిన కంటెంట్ స్నాప్‌షాట్"
-  },
-  "captureFullPage": {
-    "message": "పూర్తి పేజీ"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu ప్రశ్న, ఎంచుకున్న సమాధానం"
-  },
   "errorNoActiveTab": {
     "message": "యాక్టివ్ ట్యాబ్ ఏదీ అందుబాటులో లేదు."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "PDF ఎగుమతి కోసం సురక్షిత సిద్ధీకరణ పరిమాణ పరిమితిని ఈ పేజీ మించిపోయింది."
-  },
-  "errorPreparationLimit": {
-    "message": "సురక్షిత ఎగుమతి పరిమితిలో ఈ పేజీని సిద్ధం చేయలేకపోయాం. అసంపూర్ణ PDF సేవ్ కాలేదు."
   },
   "errorMeasureWebpage": {
     "message": "Chrome ఈ వెబ్ పేజీని కొలవలేకపోయింది."

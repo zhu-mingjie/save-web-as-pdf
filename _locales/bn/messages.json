@@ -92,15 +92,6 @@
   "canceling": {
     "message": "বাতিল করা হচ্ছে…"
   },
-  "captureLoadedSnapshot": {
-    "message": "লোড হওয়া কনটেন্টের স্ন্যাপশট"
-  },
-  "captureFullPage": {
-    "message": "পুরো পৃষ্ঠা"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu প্রশ্ন ও নির্বাচিত উত্তর"
-  },
   "errorNoActiveTab": {
     "message": "কোনো সক্রিয় ট্যাব নেই।"
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "এই পৃষ্ঠাটি PDF রপ্তানির জন্য প্রস্তুতির নিরাপদ আকারসীমা ছাড়িয়ে গেছে।"
-  },
-  "errorPreparationLimit": {
-    "message": "নিরাপদ রপ্তানিসীমার মধ্যে এই পৃষ্ঠা প্রস্তুত করা যায়নি। কোনো অসম্পূর্ণ PDF সংরক্ষণ করা হয়নি।"
   },
   "errorMeasureWebpage": {
     "message": "Chrome এই ওয়েব পেজটি মাপতে পারেনি।"

@@ -92,15 +92,6 @@
   "canceling": {
     "message": "रद्द करत आहे…"
   },
-  "captureLoadedSnapshot": {
-    "message": "लोड झालेल्या सामग्रीचा स्नॅपशॉट"
-  },
-  "captureFullPage": {
-    "message": "संपूर्ण पेज"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu प्रश्न आणि निवडलेले उत्तर"
-  },
   "errorNoActiveTab": {
     "message": "कोणताही सक्रिय टॅब उपलब्ध नाही."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "हे पेज PDF निर्यातीच्या तयारीसाठीची सुरक्षित आकारमर्यादा ओलांडते."
-  },
-  "errorPreparationLimit": {
-    "message": "निर्यातीच्या सुरक्षित मर्यादेत हे पेज तयार होऊ शकले नाही. अपूर्ण PDF सेव्ह केला नाही."
   },
   "errorMeasureWebpage": {
     "message": "Chrome हे वेब पेज मोजू शकले नाही."

@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Se anulează…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Instantaneu al conținutului încărcat"
-  },
-  "captureFullPage": {
-    "message": "Pagina întreagă"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Întrebarea Zhihu și răspunsul selectat"
-  },
   "errorNoActiveTab": {
     "message": "Nu există nicio filă activă."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Pagina depășește limita sigură de dimensiune pentru pregătirea exportului PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Pagina nu a putut fi pregătită în limitele sigure ale exportului. Nu s-a salvat niciun PDF incomplet."
   },
   "errorMeasureWebpage": {
     "message": "Chrome nu a putut măsura această pagină web."

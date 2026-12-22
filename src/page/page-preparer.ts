@@ -7,7 +7,7 @@ import type { CaptureMode, PreparationDiagnostics, PrepareResult } from "../shar
 import type { PagePreparationState } from "./page-state";
 import { hasPageState, setPageState, takePageState } from "./page-state";
 import { addDecorations } from "./decorations";
-import { t, userError } from "../shared/i18n";
+import { userError } from "../shared/i18n";
 import type { ExportDecorations } from "../shared/settings";
 import { pageMetrics } from "../shared/page-metrics";
 import { paintedContentBottom } from "./content-bounds";
@@ -148,7 +148,6 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       title: document.title,
       url: location.href,
       captureMode,
-      captureLabel: captureMode === plan.mode ? plan.label : t("captureLoadedSnapshot"),
       diagnostics
     };
   } catch (error) {

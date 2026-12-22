@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Avbryter…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Ögonblicksbild av inläst innehåll"
-  },
-  "captureFullPage": {
-    "message": "Hela sidan"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu-fråga och valt svar"
-  },
   "errorNoActiveTab": {
     "message": "Det finns ingen aktiv flik."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Sidan överskrider den säkra storleksgränsen för förberedelse av PDF-export."
-  },
-  "errorPreparationLimit": {
-    "message": "Sidan kunde inte förberedas inom de säkra exportgränserna. Ingen ofullständig PDF sparades."
   },
   "errorMeasureWebpage": {
     "message": "Chrome kunde inte mäta webbsidan."

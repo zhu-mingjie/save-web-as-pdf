@@ -92,15 +92,6 @@
   "canceling": {
     "message": "キャンセルしています…"
   },
-  "captureLoadedSnapshot": {
-    "message": "読み込み済みコンテンツのスナップショット"
-  },
-  "captureFullPage": {
-    "message": "ページ全体"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "知乎の質問と指定した回答"
-  },
   "errorNoActiveTab": {
     "message": "使用できるアクティブなタブがありません。"
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "このページは連続した1ページのPDFに対する安全なサイズ上限を超えています。"
-  },
-  "errorPreparationLimit": {
-    "message": "安全な書き出し制限内にページを準備できなかったため、不完全なPDFは保存されませんでした。"
   },
   "errorMeasureWebpage": {
     "message": "Chromeでこのページのサイズを測定できませんでした。"

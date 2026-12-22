@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Скасування…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Знімок завантаженого вмісту"
-  },
-  "captureFullPage": {
-    "message": "Уся сторінка"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Питання Zhihu та вибрана відповідь"
-  },
   "errorNoActiveTab": {
     "message": "Немає активної вкладки."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Сторінка перевищує безпечний розмір для підготовки до експорту в PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Не вдалося підготувати сторінку в безпечних межах експорту. Неповний PDF не збережено."
   },
   "errorMeasureWebpage": {
     "message": "Chrome не вдалося виміряти цю вебсторінку."

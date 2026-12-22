@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Отмена…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Снимок загруженного содержимого"
-  },
-  "captureFullPage": {
-    "message": "Вся страница"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Вопрос Zhihu и выбранный ответ"
-  },
   "errorNoActiveTab": {
     "message": "Нет активной вкладки."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Страница превышает безопасный размер для подготовки к экспорту в PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "Не удалось подготовить страницу в безопасных пределах экспорта. Неполный PDF не сохранён."
   },
   "errorMeasureWebpage": {
     "message": "Chrome не удалось измерить эту веб-страницу."

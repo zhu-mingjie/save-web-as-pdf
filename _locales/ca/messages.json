@@ -92,15 +92,6 @@
   "canceling": {
     "message": "S'està cancel·lant…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Instantània del contingut carregat"
-  },
-  "captureFullPage": {
-    "message": "Pàgina sencera"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Pregunta de Zhihu i resposta seleccionada"
-  },
   "errorNoActiveTab": {
     "message": "No hi ha cap pestanya activa."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "La pàgina supera el límit de mida segur per preparar l'exportació a PDF."
-  },
-  "errorPreparationLimit": {
-    "message": "No s'ha pogut preparar la pàgina dins dels límits segurs d'exportació. No s'ha desat cap PDF incomplet."
   },
   "errorMeasureWebpage": {
     "message": "Chrome no ha pogut mesurar aquesta pàgina web."

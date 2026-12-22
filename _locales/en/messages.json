@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Canceling…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Loaded-content snapshot"
-  },
-  "captureFullPage": {
-    "message": "Full page"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu question and selected answer"
-  },
   "errorNoActiveTab": {
     "message": "No active tab is available."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "This page exceeds the safe preparation size limit for PDF export."
-  },
-  "errorPreparationLimit": {
-    "message": "This page could not be prepared within the safe export limit. No incomplete PDF was saved."
   },
   "errorMeasureWebpage": {
     "message": "Chrome could not measure this webpage."

@@ -92,15 +92,6 @@
   "canceling": {
     "message": "Notiek atcelšana…"
   },
-  "captureLoadedSnapshot": {
-    "message": "Ielādētā satura momentuzņēmums"
-  },
-  "captureFullPage": {
-    "message": "Visa lapa"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu jautājums un izvēlētā atbilde"
-  },
   "errorNoActiveTab": {
     "message": "Nav aktīvas cilnes."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "Lapa pārsniedz drošo izmēra ierobežojumu PDF eksporta sagatavošanai."
-  },
-  "errorPreparationLimit": {
-    "message": "Lapu nevarēja sagatavot drošās eksporta robežās. Nepilnīgs PDF netika saglabāts."
   },
   "errorMeasureWebpage": {
     "message": "Chrome nevarēja izmērīt šo tīmekļa lapu."

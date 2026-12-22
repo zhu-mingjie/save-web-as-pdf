@@ -92,15 +92,6 @@
   "canceling": {
     "message": "ரத்தாகிறது…"
   },
-  "captureLoadedSnapshot": {
-    "message": "ஏற்றப்பட்ட உள்ளடக்கத்தின் ஸ்னாப்ஷாட்"
-  },
-  "captureFullPage": {
-    "message": "முழுப் பக்கம்"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "Zhihu கேள்வியும் தேர்ந்தெடுத்த பதிலும்"
-  },
   "errorNoActiveTab": {
     "message": "செயலில் உள்ள தாவல் எதுவும் இல்லை."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "PDF ஏற்றுமதிக்கான பாதுகாப்பான தயாரிப்பு அளவு வரம்பை இந்தப் பக்கம் மீறுகிறது."
-  },
-  "errorPreparationLimit": {
-    "message": "பாதுகாப்பான ஏற்றுமதி வரம்பிற்குள் இந்தப் பக்கத்தைத் தயாரிக்க முடியவில்லை. முழுமையற்ற PDF சேமிக்கப்படவில்லை."
   },
   "errorMeasureWebpage": {
     "message": "Chrome இந்த இணையப் பக்கத்தை அளவிட முடியவில்லை."

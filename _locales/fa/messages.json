@@ -92,15 +92,6 @@
   "canceling": {
     "message": "در حال لغو…"
   },
-  "captureLoadedSnapshot": {
-    "message": "تصویری از محتوای بارشده"
-  },
-  "captureFullPage": {
-    "message": "کل صفحه"
-  },
-  "captureZhihuQuestionAnswer": {
-    "message": "پرسش Zhihu و پاسخ انتخاب‌شده"
-  },
   "errorNoActiveTab": {
     "message": "هیچ برگهٔ فعالی وجود ندارد."
   },
@@ -154,9 +145,6 @@
   },
   "errorPageSizeLimit": {
     "message": "این صفحه از حد اندازهٔ امن آماده‌سازی برای صدور PDF بزرگ‌تر است."
-  },
-  "errorPreparationLimit": {
-    "message": "این صفحه در محدودهٔ امن صدور آماده نشد. هیچ PDF ناقصی ذخیره نشد."
   },
   "errorMeasureWebpage": {
     "message": "Chrome نتوانست این صفحهٔ وب را اندازه بگیرد."
