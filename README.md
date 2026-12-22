@@ -51,7 +51,7 @@ The `debugger` permission is used to ask Chrome to generate the PDF. It is used 
 
 ## Feedback and contributions
 
-[Open an issue](https://github.com/zhu-mingjie/save-web-as-pdf/issues) or email [support@miengieh.com](mailto:support@miengieh.com). Not every website can currently be saved completely. Page structure, dynamic loading, and other compatibility differences may cause missing content, layout problems, or export failure. If you encounter a reproducible problem, email support@miengieh.com with a publicly shareable page URL, your Chrome and extension versions, and the error message. Do not send passwords, cookies, or other sensitive credentials. Compatibility issues that can be addressed safely may receive targeted fixes, but support for every website cannot be guaranteed.
+[Open an issue](https://github.com/zhu-mingjie/save-web-as-pdf/issues) or email [support@miengieh.com](mailto:support@miengieh.com). If you encounter a reproducible problem, include a publicly shareable page URL, your Chrome and extension versions, and the error message. Do not send passwords, cookies, or other sensitive credentials. Compatibility issues that can be addressed safely may receive targeted fixes, but support for every website cannot be guaranteed.
 
 Thanks to [@xuanzhaogao](https://github.com/xuanzhaogao) for suggesting the source URL and save-time footer in [PR #1](https://github.com/zhu-mingjie/save-web-as-pdf/pull/1).
 
