@@ -1,4 +1,5 @@
-import type { MessageResponse, PrepareResponse, RuntimeRequest } from "../shared/messages";
+import type { ExportStatus, MessageResponse, PrepareResponse, RuntimeRequest } from "../shared/messages";
+import { EXPORT_ERROR_PREFIX, EXPORT_SESSION_PREFIX } from "../shared/constants";
 import { createLiveSourcePageMetadata } from "../shared/filename";
 import { initializeI18n, t, userError, UserFacingError, visibleError } from "../shared/i18n";
 import { loadCatalog } from "../shared/catalogs";
@@ -9,8 +10,10 @@ import type { ExportMode, ExportSession, PrepareResult, SourcePageMetadata } fro
 import { DebuggerSession } from "./debugger-session";
 import { generatePdf } from "./pdf-generator";
 
-const EXPORT_SESSION_PREFIX = "export-session:";
-const EXPORT_SESSION_MAX_AGE_MS = 10 * 60 * 1000;
+// Exports this worker is running. A stored session that is not listed here was
+// left behind by a worker that stopped.
+const activeOperations = new Set<string>();
+let popupPorts = 0;
 const POPUP_URL = chrome.runtime.getURL("popup/popup.html");
 
 function friendlyError(error: unknown): string {
@@ -31,23 +34,42 @@ function exportSessionKey(tabId: number): string {
 
 async function getExportSession(tabId: number): Promise<ExportSession | undefined> {
   const key = exportSessionKey(tabId);
-  const values = await chrome.storage.session.get(key);
-  return values[key] as ExportSession | undefined;
+  const session = (await chrome.storage.session.get(key))[key] as ExportSession | undefined;
+  return session && activeOperations.has(session.operationId) ? session : undefined;
+}
+
+// Keeps a failure for the popup, which may have been closed or reopened since
+// it asked for the export. Without an open popup the toolbar icon shows it.
+async function keepError(tabId: number, error: string): Promise<void> {
+  await chrome.storage.session.set({ [`${EXPORT_ERROR_PREFIX}${tabId}`]: error });
+  if (popupPorts > 0) return;
+  await chrome.action.setBadgeBackgroundColor({ tabId, color: "#b3261e" });
+  await chrome.action.setBadgeText({ tabId, text: "!" });
+}
+
+async function exportStatus(tabId: number): Promise<ExportStatus> {
+  const session = await getExportSession(tabId);
+  const key = `${EXPORT_ERROR_PREFIX}${tabId}`;
+  const error = (await chrome.storage.session.get(key))[key] as string | undefined;
+  if (error) {
+    await chrome.storage.session.remove(key);
+    await chrome.action.setBadgeText({ tabId, text: "" }).catch(() => undefined);
+  }
+  return { running: !!session, canceling: session?.status === "canceling", error };
 }
 
 async function beginExportSession(tabId: number): Promise<string> {
   const key = exportSessionKey(tabId);
-  const current = await getExportSession(tabId);
-  if (current && Date.now() - current.startedAt < EXPORT_SESSION_MAX_AGE_MS) {
-    throw userError("errorExportAlreadyRunning");
-  }
+  if (await getExportSession(tabId)) throw userError("errorExportAlreadyRunning");
 
   const operationId = crypto.randomUUID();
+  activeOperations.add(operationId);
   const session: ExportSession = { operationId, status: "running", startedAt: Date.now() };
   await chrome.storage.session.set({ [key]: session });
 
   // Confirm ownership so near-simultaneous requests cannot both enter the critical section.
   if ((await getExportSession(tabId))?.operationId !== operationId) {
+    activeOperations.delete(operationId);
     throw userError("errorExportRace");
   }
   return operationId;
@@ -67,6 +89,7 @@ async function endExportSession(tabId: number, operationId: string): Promise<voi
   if ((await getExportSession(tabId))?.operationId === operationId) {
     await chrome.storage.session.remove(key);
   }
+  activeOperations.delete(operationId);
 }
 
 async function injectFile(tabId: number, file: string): Promise<void> {
@@ -183,6 +206,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     void deleteExpiredPdfs().catch(() => undefined);
   } catch (error) {
     if (await exportWasCanceled(tabId, operationId)) throw userError("errorExportCanceled");
+    if (mode === "full") await keepError(tabId, friendlyError(error)).catch(() => undefined);
     throw error;
   } finally {
     try {
@@ -226,6 +250,10 @@ chrome.runtime.onInstalled.addListener(() => void deleteExpiredPdfs().catch(() =
 
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== "export-keepalive" || port.sender?.id !== chrome.runtime.id) return;
+  if (port.sender.url === POPUP_URL) {
+    popupPorts += 1;
+    port.onDisconnect.addListener(() => { popupPorts -= 1; });
+  }
   port.onMessage.addListener(() => void chrome.runtime.getPlatformInfo());
 });
 
@@ -243,6 +271,10 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) =>
         if (!isPopupSender(sender)) throw new Error("Export requests must come from the extension popup.");
         await exportTab(message.tabId, "full", message.metadata);
         return { ok: true };
+      }
+      if (message.type === "EXPORT_STATUS") {
+        if (!isPopupSender(sender)) throw new Error("Status requests must come from the extension popup.");
+        return { ok: true, data: await exportStatus(message.tabId) };
       }
       if (message.type === "START_EDITOR") {
         if (!isPopupSender(sender)) throw new Error("Editor requests must come from the extension popup.");

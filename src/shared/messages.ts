@@ -7,6 +7,7 @@ export type RuntimeRequest =
   | { type: "START_EDITOR"; tabId: number; metadata: SourcePageMetadata }
   | { type: "EDIT_SAVE_REQUEST"; metadata: SourcePageMetadata }
   | { type: "CANCEL_EXPORT"; tabId?: number }
+  | { type: "EXPORT_STATUS"; tabId: number }
   | { type: "PREPARE_PAGE"; decorations?: ExportDecorations }
   | { type: "CANCEL_PAGE_PREPARATION" }
   | { type: "CLEANUP_PAGE" }
@@ -28,4 +29,11 @@ export interface ErrorResponse {
 }
 
 export type MessageResponse<T = undefined> = SuccessResponse<T> | ErrorResponse;
+// What a newly opened popup needs to know about its tab.
+export interface ExportStatus {
+  running: boolean;
+  canceling: boolean;
+  // A failure nobody has seen yet, because the popup was closed.
+  error?: string;
+}
 export type PrepareResponse = MessageResponse<PrepareResult>;

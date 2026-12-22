@@ -25,3 +25,5 @@ export const PDF_DB_NAME = "save-web-as-pdf";
 export const PDF_DB_VERSION = 1;
 export const PDF_STORE_NAME = "pdfs";
 export const PDF_RECORD_TTL_MS = 24 * 60 * 60 * 1000;
+export const EXPORT_SESSION_PREFIX = "export-session:";
+export const EXPORT_ERROR_PREFIX = "export-error:";

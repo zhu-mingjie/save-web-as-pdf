@@ -1,4 +1,5 @@
-import type { MessageResponse, RuntimeRequest } from "../shared/messages";
+import type { ExportStatus, MessageResponse, RuntimeRequest } from "../shared/messages";
+import { EXPORT_SESSION_PREFIX } from "../shared/constants";
 import { createSourcePageMetadata } from "../shared/filename";
 import { initializeI18n, onLanguageChange, localizeDocument, t, userError, UserFacingError, visibleError } from "../shared/i18n";
 import { LOCALES, readSettings, writeSettings, type Settings } from "../shared/settings";
@@ -24,7 +25,6 @@ const githubLink = document.querySelector<HTMLAnchorElement>("#github-link")!;
 const footer = document.querySelector<HTMLElement>("footer")!;
 let currentTabId: number | null = null;
 let exporting = false;
-let completed = false;
 let keepalivePort: chrome.runtime.Port | null = null;
 let keepaliveTimer: number | null = null;
 const settingsOpen = document.querySelector<HTMLButtonElement>("#settings-open")!;
@@ -162,19 +162,24 @@ function setBusy(busy: boolean, busyText = ""): void {
   else if (status.classList.contains("busy")) setStatus();
 }
 
+// Also marks a kept failure as seen.
+async function exportStatus(tabId: number): Promise<ExportStatus | undefined> {
+  const response = (await chrome.runtime.sendMessage({ type: "EXPORT_STATUS", tabId } satisfies RuntimeRequest)) as MessageResponse<ExportStatus>;
+  return response.ok ? response.data : undefined;
+}
+
 async function request(message: RuntimeRequest, busyText: string, tabId: number): Promise<void> {
   currentTabId = tabId;
-  completed = false;
   setBusy(true, busyText);
   startKeepalive();
   try {
     const response = (await chrome.runtime.sendMessage(message)) as MessageResponse;
     if (!response.ok) throw new UserFacingError(response.error);
-    completed = true;
     window.close();
   } catch (error) {
     setBusy(false);
     setStatus(visibleError(error), "error");
+    void exportStatus(tabId).catch(() => undefined);
   } finally {
     stopKeepalive();
     currentTabId = null;
@@ -233,9 +238,26 @@ cancelButton.addEventListener("click", async () => {
   }
 });
 
-window.addEventListener("beforeunload", () => {
-  if (exporting && !completed && currentTabId !== null) {
-    void chrome.runtime.sendMessage({ type: "CANCEL_EXPORT", tabId: currentTabId } satisfies RuntimeRequest);
-  }
-  stopKeepalive();
-});
+// The export goes on when the popup closes. Reopened, the popup picks it up
+// again or shows the failure that nobody saw.
+async function resumeExport(): Promise<void> {
+  const tab = await activeTab();
+  const tabId = tab.id!;
+  const current = await exportStatus(tabId);
+  if (exporting) return;
+  if (current?.error) setStatus(current.error, "error");
+  if (!current?.running) return;
+  currentTabId = tabId;
+  setBusy(true, current.canceling ? t("cancelingExport") : preparationStatus(tab.url));
+  startKeepalive();
+  chrome.storage.session.onChanged.addListener(async (changes) => {
+    const change = changes[`${EXPORT_SESSION_PREFIX}${tabId}`];
+    if (!change || change.newValue) return;
+    stopKeepalive();
+    currentTabId = null;
+    setBusy(false);
+    const ended = await exportStatus(tabId);
+    if (ended?.error) setStatus(ended.error, "error");
+  });
+}
+void resumeExport().catch(() => undefined);
