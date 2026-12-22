@@ -83,7 +83,7 @@ export async function preScroll(
     const nextHeight = scroller.extent();
     const grew = nextHeight > lastHeight + LAYOUT_STABILITY_TOLERANCE_PX;
     if (grew) observedGrowth += 1;
-    const changing = reveals?.sample() ?? false;
+    const changing = await reveals?.observe(signal) ?? false;
     quietSteps = recorder && !grew && !changing && !recorder.takeActivity() ? quietSteps + 1 : 0;
     if (grew && !appending && recorder?.appendedBelow(lastHeight - 3 * scroller.view(), scroller)) {
       appending = true;

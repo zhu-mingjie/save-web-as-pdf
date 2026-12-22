@@ -76,6 +76,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       await reveals?.settle(signal);
     } finally {
       recorder?.dispose();
+      reveals?.dispose();
     }
     if (scroll.stopReason === "height-limit") throw userError("errorPageSizeLimit");
     throwIfPreparationTimedOut(startedAt);
@@ -103,7 +104,10 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const revealed = reveals?.apply(state) ?? 0;
     throwIfPreparationTimedOut(startedAt);
     const stabilityTimeout = Math.min(LAYOUT_STABILITY_TIMEOUT_MS, remainingPreparationTime(startedAt));
-    const stability = await waitForStableLayout(signal, stabilityTimeout);
+    const [stability] = await Promise.all([
+      waitForStableLayout(signal, stabilityTimeout),
+      reveals?.settleViewport(signal)
+    ]);
 
     if (!stability.stable) {
       throw userError("errorPageChanging");

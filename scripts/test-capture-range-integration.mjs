@@ -55,6 +55,10 @@ const bundle = await build({
       const markers = [...document.querySelectorAll('[data-marker]')].map(element => ({
         text: element.textContent, top: element.getBoundingClientRect().top + scrollY, size: Number.parseFloat(getComputedStyle(element).fontSize)
       }));
+      const revealed = [...document.querySelectorAll('.reveal')].map(element => {
+        const box = element.getBoundingClientRect();
+        return { text: element.textContent, opacity: Number(getComputedStyle(element).opacity), x: Math.round(box.left - element.offsetLeft), y: Math.round(box.top + scrollY - element.offsetTop), height: Math.round(box.height - element.offsetHeight) };
+      });
       const loadedImages = [...document.images].filter(image => image.naturalWidth > 1).length;
       let generated, failure;
       try { generated = await generatePdf(1, prepared, { pinViewportSizes: async () => freezeViewportSizes(), horizontalOverflow: async action => action === 'describe' ? describeHorizontalOverflow() : action === 'undo' ? (undoHorizontalOverflow(), 0) : neutralizeHorizontalOverflow(action === 'step1' ? 1 : 2) }); }
@@ -66,7 +70,7 @@ const bundle = await build({
         base64 = btoa(binary);
       }
       return { prepared, diagnostics: generated?.diagnostics, optimizeLastPage: generated?.optimizeLastPage, failure, base64,
-        markers, loadedImages, restored: isClean(importantBefore) };
+        markers, revealed, loadedImages, restored: isClean(importantBefore) };
     };
   `, resolveDir: root, loader: 'ts' },
   bundle: true, format: 'iife', target: 'chrome120', write: false
@@ -354,9 +358,12 @@ try {
     console.log('over-limit.html OK', { refusedAfterMs: Math.round(durationMs) });
   }
   {
-    const { pdf, diagnostics } = await run('reveal-on-scroll.html');
-    for (let i = 0; i < 12; i++) assert.ok(new RegExp(`SECTION ${i}\\b`).test(pdf.text), `reveal: section ${i} is blank`);
-    assert.ok(diagnostics.revealed > 0, 'reveal: sections that hide again must be kept visible');
+    const { pdf, diagnostics, result } = await run('reveal-on-scroll.html');
+    for (const [i, { text, ...look }] of result.revealed.entries()) {
+      // Fully visible and in its own place; the third kind is meant to be faint.
+      assert.deepEqual(look, { opacity: i % 7 === 2 ? 0.6 : 1, x: 0, y: 0, height: 0 }, `reveal: ${text}`);
+      assert.ok(new RegExp(`${text}\\b`).test(pdf.text), `reveal: ${text} is blank`);
+    }
     assert.ok(!pdf.text.includes('HIDDEN MENU'), 'reveal: what never appears must stay hidden');
     assert.equal(pdf.text.match(/SLIDE \d/g)?.length, 1, 'reveal: a slide show prints one slide');
     assert.equal(await evaluate("getComputedStyle(document.querySelector('.spinner')).animationPlayState + document.querySelector('.spinner').getAnimations()[0].playState"), 'runningrunning');
