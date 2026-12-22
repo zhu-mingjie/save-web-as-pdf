@@ -48,6 +48,7 @@ await Promise.all([
   cp("icons", path.join(outdir, "icons"), { recursive: true }),
   cp("assets/fonts", path.join(outdir, "fonts"), { recursive: true }),
   cp("assets/core-js-LICENSE.txt", path.join(outdir, "licenses/core-js-mit.txt")),
+  cp("assets/phosphor-icons-LICENSE.txt", path.join(outdir, "licenses/phosphor-icons-mit.txt")),
   cp("src/popup/popup.html", path.join(outdir, "popup/popup.html")),
   cp("src/popup/popup.css", path.join(outdir, "popup/popup.css")),
   cp("src/preview/preview.html", path.join(outdir, "preview/preview.html")),
