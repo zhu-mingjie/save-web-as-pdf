@@ -87,6 +87,35 @@ export class FeedRecorder {
   // mutations, so a sample does not walk the whole page.
   private candidates: Set<HTMLElement> | null = null;
   private observer: MutationObserver | null = null;
+  private active = false;
+  private batch = 0;
+  private readonly addedIn = new WeakMap<Element, number>();
+  private appended: Array<{ element: Element; batch: number }> = [];
+
+  // Whether the page changed since the last call.
+  takeActivity(): boolean {
+    if (this.observer) this.handleMutations(this.observer.takeRecords());
+    const active = this.active;
+    this.active = false;
+    return active;
+  }
+
+  // Whether items were recently added at the end of an existing list, below a
+  // document position. Replaced placeholders, sections filled in place and
+  // advertisements between paragraphs are not appended items.
+  appendedBelow(top: number): boolean {
+    if (this.observer) this.handleMutations(this.observer.takeRecords());
+    this.appended = this.appended.filter((item) => item.batch >= this.batch - 3);
+    return this.appended.some(({ element, batch }) => {
+      const older = (sibling: Element | null) => sibling !== null && (this.addedIn.get(sibling) ?? 0) < batch;
+      let before = element.previousElementSibling;
+      while (before && !older(before)) before = before.previousElementSibling;
+      let after = 0;
+      for (let next = element.nextElementSibling; next && after <= 2; next = next.nextElementSibling) if (older(next)) after += 1;
+      const rect = element.getBoundingClientRect();
+      return before !== null && after <= 2 && rect.height >= MIN_ITEM_HEIGHT_PX && rect.top + window.scrollY >= top;
+    });
+  }
 
   private addCandidates(root: Element): void {
     const candidates = this.candidates!;
@@ -101,16 +130,20 @@ export class FeedRecorder {
     this.candidates = new Set();
     this.addCandidates(document.body);
     this.observer = new MutationObserver((mutations) => this.handleMutations(mutations));
-    this.observer.observe(document.body, { childList: true, subtree: true });
+    this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "srcset"] });
     return this.candidates;
   }
 
   private handleMutations(mutations: MutationRecord[]): void {
     if (!this.candidates) return;
+    if (mutations.length > 0) this.active = true;
     for (const mutation of mutations) {
       if (mutation.target instanceof Element && isListContainer(mutation.target)) this.candidates.add(mutation.target as HTMLElement);
       for (const node of Array.from(mutation.addedNodes)) {
-        if (node instanceof Element) this.addCandidates(node);
+        if (!(node instanceof Element)) continue;
+        this.addCandidates(node);
+        this.addedIn.set(node, this.batch);
+        this.appended.push({ element: node, batch: this.batch });
       }
     }
   }
@@ -128,6 +161,7 @@ export class FeedRecorder {
     const viewportTop = -window.innerHeight * 0.5;
     const viewportBottom = window.innerHeight * 1.5;
     let effectiveNewItems = 0;
+    this.batch += 1;
 
     for (const record of this.records.values()) this.detectLostItems(record);
 

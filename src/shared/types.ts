@@ -32,9 +32,7 @@ export type CaptureMode = "full-page" | "zhihu-answer" | "loaded-snapshot";
 export type PreparationStopReason =
   | "target-bottom"
   | "loaded-boundary"
-  | "scroll-limit"
   | "height-limit"
-  | "time-limit"
   | "no-new-content"
   | "capture-limit";
 

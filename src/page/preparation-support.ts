@@ -35,6 +35,16 @@ export function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+// The next painted frame, or a short delay where the tab paints none.
+export async function nextFrame(signal: AbortSignal): Promise<void> {
+  throwIfCanceled(signal);
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(done, 60);
+    const frame = requestAnimationFrame(done);
+    function done() { clearTimeout(timer); cancelAnimationFrame(frame); resolve(); }
+  });
+}
+
 export async function yieldToBrowser(signal: AbortSignal): Promise<void> {
   throwIfCanceled(signal);
   const schedulerApi = (globalThis as typeof globalThis & { scheduler?: { yield?: () => Promise<void> } }).scheduler;

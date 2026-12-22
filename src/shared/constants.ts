@@ -1,6 +1,6 @@
 export const PDF_DPI = 96;
 export const MAX_PAPER_INCHES = 200;
-export const MAX_SCROLL_ITERATIONS = 180;
+export const MAX_SCROLL_ITERATIONS = 2_000;
 export const MAX_PAGE_HEIGHT_PX = 500_000;
 export const RESOURCE_WAIT_TIMEOUT_MS = 8_000;
 export const PREPARATION_TIMEOUT_MS = 20_000;
@@ -15,6 +15,9 @@ export const MAX_CAPTURE_GROWTH_VIEWPORTS = 2;
 // scrolling time, and only while scrolling keeps adding content.
 export const FEED_MAX_CAPTURE_VIEWPORTS = 30;
 export const FEED_SCROLL_TIME_BUDGET_MS = 12_000;
+// Other pages are scrolled through once so that lazy content loads. A page too
+// long for this budget is still exported in full.
+export const PAGE_SCROLL_TIME_BUDGET_MS = 14_000;
 export const FEED_IDLE_SCROLL_STEPS = 5;
 // Blank space kept below the last painted content when a longer blank tail is cut.
 export const TRAILING_BLANK_KEPT_PX = 32;

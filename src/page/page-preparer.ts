@@ -68,6 +68,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     } finally {
       recorder?.dispose();
     }
+    if (scroll.stopReason === "height-limit") throw userError("errorPageSizeLimit");
     throwIfPreparationTimedOut(startedAt);
     const feed = recorder?.statistics();
     const feedAssembly = recorder?.assemble(
@@ -93,12 +94,6 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
 
     if (!stability.stable) {
       throw userError("errorPageChanging");
-    }
-    if (scroll.stopReason === "height-limit") {
-      throw userError("errorPageSizeLimit");
-    }
-    if (scroll.stopReason === "time-limit" || scroll.stopReason === "scroll-limit") {
-      throw userError("errorPreparationLimit");
     }
 
     const prepared = pageMetrics();
