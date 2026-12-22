@@ -60,7 +60,7 @@
     "message": "Redo"
   },
   "editorRestore": {
-    "message": "Restore"
+    "message": "Restore All"
   },
   "editorRemovedCount": {
     "message": "$COUNT$ removed",
