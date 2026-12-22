@@ -12,20 +12,19 @@ declare global {
 }
 
 const HOST_ID = "__swp_editor_host__";
-const REMOVED_CLASS = "__swp_removed__";
-const REMOVAL_STYLE_ID = "__swp_removal_style__";
 
 class EditorController {
   private host: HTMLDivElement | null = null;
   private shadow: ShadowRoot | null = null;
   private selector: ElementSelector | null = null;
-  private history = new RemovalHistory(REMOVED_CLASS);
+  private history = new RemovalHistory();
   private undoButton: HTMLButtonElement | null = null;
   private redoButton: HTMLButtonElement | null = null;
   private restoreButton: HTMLButtonElement | null = null;
   private saveButton: HTMLButtonElement | null = null;
   private status: HTMLSpanElement | null = null;
   private saving = false;
+  private canceling = false;
   private metadata: SourcePageMetadata | null = null;
   private keepalivePort: chrome.runtime.Port | null = null;
   private keepaliveTimer: number | null = null;
@@ -44,7 +43,6 @@ class EditorController {
       metadata.title || document.title,
       metadata.url || location.href
     );
-    this.ensureRemovalStyle();
     const host = document.createElement("div");
     host.id = HOST_ID;
     host.dataset.swpExtensionRoot = "true";
@@ -154,14 +152,6 @@ class EditorController {
     if (this.host) this.host.style.visibility = "hidden";
   }
 
-  private ensureRemovalStyle(): void {
-    if (document.getElementById(REMOVAL_STYLE_ID)) return;
-    const style = document.createElement("style");
-    style.id = REMOVAL_STYLE_ID;
-    style.textContent = `.${REMOVED_CLASS} { display: none !important; }`;
-    (document.head ?? document.documentElement).append(style);
-  }
-
   private updateControls(): void {
     if (this.undoButton) this.undoButton.disabled = !this.history.canUndo || this.saving;
     if (this.redoButton) this.redoButton.disabled = !this.history.canRedo || this.saving;
@@ -173,8 +163,8 @@ class EditorController {
   private async save(): Promise<void> {
     if (this.saving || !this.host || !this.metadata) return;
     this.saving = true;
+    this.canceling = false;
     this.selector?.stop();
-    document.removeEventListener("keydown", this.onKeyDown, true);
     this.updateControls();
     this.startKeepalive();
     try {
@@ -184,15 +174,25 @@ class EditorController {
       } satisfies RuntimeRequest)) as MessageResponse;
       if (!response.ok) throw new UserFacingError(response.error);
     } catch (error) {
-      alert(`${t("extensionName")}: ${visibleError(error)}`);
-      this.destroy();
+      // Nothing was saved: go back to editing with every removal still applied.
+      this.resume();
+      if (!this.canceling) alert(`${t("extensionName")}: ${visibleError(error)}`);
     } finally {
       this.stopKeepalive();
     }
   }
 
+  private resume(): void {
+    if (!this.host) return;
+    this.saving = false;
+    this.host.style.visibility = "";
+    this.selector?.start();
+    this.updateControls();
+  }
+
   private async cancelSave(): Promise<void> {
-    if (!this.saving) return;
+    if (!this.saving || this.canceling) return;
+    this.canceling = true;
     if (this.status) this.status.textContent = t("canceling");
     try {
       const response = (await chrome.runtime.sendMessage({ type: "CANCEL_EXPORT" } satisfies RuntimeRequest)) as MessageResponse;
@@ -220,7 +220,6 @@ class EditorController {
     this.stopKeepalive();
     this.selector = null;
     this.history.restoreAll();
-    document.getElementById(REMOVAL_STYLE_ID)?.remove();
     this.host?.remove();
     this.host = null;
     this.shadow = null;

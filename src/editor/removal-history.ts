@@ -1,34 +1,52 @@
+interface Removal {
+  element: HTMLElement;
+  display: string;
+  priority: string;
+}
+
 export class RemovalHistory {
-  private undoStack: HTMLElement[] = [];
+  private undoStack: Removal[] = [];
   private redoStack: HTMLElement[] = [];
 
-  constructor(private readonly removedClass: string) {}
-
   remove(element: HTMLElement): void {
-    if (element.classList.contains(this.removedClass)) return;
-    element.classList.add(this.removedClass);
-    this.undoStack.push(element);
+    if (this.undoStack.some((removal) => removal.element === element)) return;
+    this.hide(element);
     this.redoStack = [];
   }
 
   undo(): void {
-    const element = this.undoStack.pop();
-    if (!element) return;
-    element.classList.remove(this.removedClass);
-    this.redoStack.push(element);
+    const removal = this.undoStack.pop();
+    if (!removal) return;
+    this.show(removal);
+    this.redoStack.push(removal.element);
   }
 
   redo(): void {
     const element = this.redoStack.pop();
-    if (!element) return;
-    element.classList.add(this.removedClass);
-    this.undoStack.push(element);
+    if (element) this.hide(element);
   }
 
   restoreAll(): void {
-    for (const element of [...this.undoStack, ...this.redoStack]) element.classList.remove(this.removedClass);
+    for (const removal of this.undoStack.reverse()) this.show(removal);
     this.undoStack = [];
     this.redoStack = [];
+  }
+
+  // An inline !important declaration also works inside shadow trees and wins
+  // over the page's own !important rules.
+  private hide(element: HTMLElement): void {
+    this.undoStack.push({
+      element,
+      display: element.style.getPropertyValue("display"),
+      priority: element.style.getPropertyPriority("display")
+    });
+    element.style.setProperty("display", "none", "important");
+  }
+
+  private show({ element, display, priority }: Removal): void {
+    if (display) element.style.setProperty("display", display, priority);
+    else element.style.removeProperty("display");
+    if (element.getAttribute("style") === "") element.removeAttribute("style");
   }
 
   get canUndo(): boolean {

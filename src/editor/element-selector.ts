@@ -1,5 +1,10 @@
+const FRAMES = "iframe, embed, object";
+
 export class ElementSelector {
   private current: HTMLElement | null = null;
+  // Frames keep pointer events to themselves, so they let them through while
+  // elements are being selected.
+  private readonly frameStyle = document.createElement("style");
 
   constructor(
     private readonly overlay: HTMLElement,
@@ -12,15 +17,27 @@ export class ElementSelector {
       this.clear();
       return;
     }
-    const target = event.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement);
-    if (!target || target === document.body || target === document.documentElement || target === this.extensionHost) {
+    const target = this.frameAt(event.clientX, event.clientY) ??
+      event.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement);
+    if (!target || target === document.body || target === document.documentElement) {
       this.clear();
       return;
     }
-    if (this.extensionHost.contains(target)) return;
     this.current = target;
     this.updateOverlay(target);
   };
+
+  private frameAt(x: number, y: number): HTMLElement | null {
+    const covered = Array.from(document.querySelectorAll(FRAMES)).some((frame) => {
+      const rect = frame.getBoundingClientRect();
+      return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
+    });
+    if (!covered || !this.frameStyle.sheet) return null;
+    this.frameStyle.sheet.disabled = true;
+    const top = document.elementFromPoint(x, y);
+    this.frameStyle.sheet.disabled = false;
+    return top instanceof HTMLElement && top.matches(FRAMES) ? top : null;
+  }
 
   private readonly onScroll = (): void => {
     if (this.current?.isConnected) this.updateOverlay(this.current);
@@ -37,6 +54,8 @@ export class ElementSelector {
   };
 
   start(): void {
+    this.frameStyle.textContent = `${FRAMES} { pointer-events: none !important; }`;
+    (document.head ?? document.documentElement).append(this.frameStyle);
     document.addEventListener("pointermove", this.onPointerMove, true);
     document.addEventListener("click", this.onClick, true);
     window.addEventListener("scroll", this.onScroll, true);
@@ -48,6 +67,7 @@ export class ElementSelector {
     document.removeEventListener("click", this.onClick, true);
     window.removeEventListener("scroll", this.onScroll, true);
     window.removeEventListener("resize", this.onScroll, true);
+    this.frameStyle.remove();
     this.clear();
   }
 

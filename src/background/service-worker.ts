@@ -189,13 +189,14 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
       await debuggerSession.detach();
       if (pendingPdfId) await deletePdf(pendingPdfId).catch(() => undefined);
       if (prepared) await cleanupTab(tabId);
-      if (mode === "edit") await finishEditor(tabId);
       // A cancel arriving during source cleanup must also stop a preview that
       // was just opened; closing its document aborts its worker and revokes URLs.
       if (previewTabId !== undefined && await exportWasCanceled(tabId, operationId)) {
         await chrome.tabs.remove(previewTabId).catch(() => undefined);
         throw userError("errorExportCanceled");
       }
+      // After a failed or canceled export the editor stays open with its edits.
+      if (mode === "edit" && previewTabId !== undefined) await finishEditor(tabId);
     } finally {
       await endExportSession(tabId, operationId);
     }
