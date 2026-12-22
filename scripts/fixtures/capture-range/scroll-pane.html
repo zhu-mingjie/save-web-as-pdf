@@ -9,7 +9,9 @@
   .bar { grid-column: 1 / -1; background: #333; color: #fff; }
   .side { overflow-y: auto; background: #eef; }
   .content { display: flex; flex-direction: column; min-height: 0; }
-  .pane { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  /* As in Ionic: the pane is positioned on its own, so it stretches nothing. */
+  .room { flex: 1 1 0; position: relative; contain: size; }
+  .pane { position: absolute; inset: 0; overflow-y: auto; }
   .item { height: 220px; margin-bottom: 10px; border: 1px solid #ccc; }
 </style>
 </head>
@@ -17,7 +19,7 @@
 <div class="app">
   <header class="bar">HEADER_TOP</header>
   <nav class="side"><div style="height: 1500px">SIDEBAR</div></nav>
-  <div class="content"><h2 style="margin: 0">HEADING</h2><main class="pane" tabindex="0"></main></div>
+  <div class="content"><h2 style="margin: 0">HEADING</h2><div class="room"><main class="pane" tabindex="0"></main></div><div class="bar">TOOLBAR</div></div>
   <footer class="bar">FOOTER_END</footer>
 </div>
 <script>

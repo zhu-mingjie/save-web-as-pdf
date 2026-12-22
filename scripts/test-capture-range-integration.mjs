@@ -375,7 +375,8 @@ try {
     assert.equal(diagnostics.paneExpanded, true);
     assert.deepEqual([items.count, items.duplicates, items.missing.length], [30, 0, 0], 'pane: every item exactly once');
     const baseline = text => pdf.items.find(item => item.text === text).baseline;
-    assert.ok(baseline('HEADER_TOP') < baseline('ITEM 0') && baseline('ITEM 0') < baseline('ITEM 29') && baseline('ITEM 29') < baseline('FOOTER_END'), 'pane: the bars stay above and below');
+    const order = ['HEADER_TOP', 'ITEM 0', 'ITEM 29', 'TOOLBAR', 'FOOTER_END'].map(baseline);
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), 'pane: the bars stay above and below');
     assert.equal(await evaluate("document.querySelector('.pane').scrollTop"), 500, 'pane: scroll position restored');
     console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
   }

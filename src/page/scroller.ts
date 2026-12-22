@@ -65,16 +65,21 @@ export function expandPane(state: PagePreparationState, pane: HTMLElement): bool
     for (const [property, value] of Object.entries(styles)) applyTemporaryStyle(state, element, property, value);
   };
   const content = pane.scrollHeight;
+  const growth = content - pane.clientHeight;
   const chain: HTMLElement[] = [];
   for (let node: Element | null = pane; node; node = parentOf(node)) if (node instanceof HTMLElement) chain.push(node);
   // Measure everything before changing anything.
   const boxes = chain.map((element) => ({ element, style: { ...pick(getComputedStyle(element)) }, rect: element.getBoundingClientRect() }));
   for (const [index, { element, style, rect }] of boxes.entries()) {
     if (style.display === "contents") continue;
-    const inner = boxes[index - 1]?.rect;
-    if (inner && style.display.endsWith("grid")) set(element, { "grid-template-rows": flexibleRow(style.gridTemplateRows, inner.top - rect.top) });
+    const inner = boxes[index - 1];
+    if (inner && style.display.endsWith("grid")) set(element, { "grid-template-rows": flexibleRow(style.gridTemplateRows, inner.rect.top - rect.top) });
+    // A pane that is positioned on its own does not stretch what surrounds it,
+    // and bars below it would end up on top of the content.
+    const stretched = inner && /^(?:absolute|fixed)$/.test(inner.style.position) ? growth : 0;
+    const height = Number.parseFloat(style.height) || rect.height;
     set(element, {
-      height: "auto", "max-height": "none", "min-height": `${element === document.documentElement ? 0 : Math.floor(rect.height)}px`,
+      height: "auto", "max-height": "none", "min-height": `${element === document.documentElement ? 0 : Math.floor(height + stretched)}px`,
       "overflow-y": "visible", "overflow-x": element === pane ? "clip" : "visible", contain: "none", "content-visibility": "visible"
     });
     // In a column, flexing would squeeze the content back into its old height;
@@ -105,5 +110,8 @@ function flexibleRow(rows: string, offset: number): string {
 }
 
 function pick(style: CSSStyleDeclaration) {
-  return { display: style.display, position: style.position, flexDirection: style.flexDirection, gridTemplateRows: style.gridTemplateRows };
+  return {
+    display: style.display, position: style.position, height: style.height,
+    flexDirection: style.flexDirection, gridTemplateRows: style.gridTemplateRows
+  };
 }
