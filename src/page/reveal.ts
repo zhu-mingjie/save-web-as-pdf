@@ -5,7 +5,7 @@
 // the viewport and hides again afterwards keep the look they had when visible.
 import { pageRoots } from "./page-roots";
 import type { PagePreparationState } from "./page-state";
-import { applyTemporaryAttribute, sleep } from "./preparation-support";
+import { applyTemporaryAttribute, applyTemporaryStyle, sleep } from "./preparation-support";
 
 // An animation that keeps being started again, such as the progress bar of a
 // slide show that moves on when it ends, is paused after this many times.
@@ -102,6 +102,18 @@ interface RevealEntry {
   // Whether the look follows the scroll position.
   linked: boolean;
   last: number;
+}
+
+// Waits until a page that was scrolled back has hidden again what it shows only
+// further down. Some libraries take their time to fade it out.
+export async function settleHidden(signal: AbortSignal): Promise<void> {
+  const until = performance.now() + SETTLE_LIMIT_MS;
+  for (let calm = 0, before = ""; calm < 2 && performance.now() < until;) {
+    const now = Array.from(document.body.querySelectorAll("*"), (element) => getComputedStyle(element).opacity).join();
+    calm = now === before ? calm + 1 : 0;
+    before = now;
+    await sleep(80, signal);
+  }
 }
 
 const REVEALED_BY = 0.05;
@@ -232,17 +244,24 @@ export class RevealRecorder {
   apply(state: PagePreparationState): number {
     const shown = Array.from(this.entries).filter(([element, entry]) =>
       element.isConnected && isRevealed(entry, strengthOf(entry.best)) && belongsToFlow(element));
-    // A style sheet also wins over scripts that keep writing inline styles.
-    const rules = shown.map(([element, entry], index) => {
+    const looks = shown.map(([element, entry]) => finalLook(entry, this.animations.rushed.has(element)));
+    // A style sheet also wins over scripts that keep writing inline styles, but
+    // not over an offset in viewport units that was frozen while it was hidden.
+    const frozen = shown.flatMap(([element], index) => SHOWN_PROPERTIES.flatMap((property) => {
+      const change = state.styleChanges.find(element, property);
+      return change ? [{ element, property, value: change.appliedValue, look: looks[index]![property] }] : [];
+    }));
+    for (const { element, property, look } of frozen) applyTemporaryStyle(state, element, property, look);
+    const rules = shown.map(([element], index) => {
       applyTemporaryAttribute(state, element, "data-swp-reveal", String(index));
-      const look = finalLook(entry, this.animations.rushed.has(element));
-      return `[data-swp-reveal="${index}"]{${SHOWN_PROPERTIES.map((property) => `${property}:${look[property]}!important`).join(";")}}`;
+      return `[data-swp-reveal="${index}"]{${SHOWN_PROPERTIES.map((property) => `${property}:${looks[index]![property]}!important`).join(";")}}`;
     });
     state.styleElement.append(rules.join("\n"));
     // Slides stacked in one place are shown in turns; keep the page's choice.
-    const stacked = stackedElements(shown.map(([element]) => element));
+    const stacked = new Set(stackedElements(shown.map(([element]) => element)));
     for (const element of stacked) element.removeAttribute("data-swp-reveal");
-    return shown.length - stacked.length;
+    for (const { element, property, value } of frozen) if (stacked.has(element)) applyTemporaryStyle(state, element, property, value);
+    return shown.length - stacked.size;
   }
 }
 

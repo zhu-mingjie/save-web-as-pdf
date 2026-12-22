@@ -162,3 +162,30 @@ function pick(style: CSSStyleDeclaration) {
     flexDirection: style.flexDirection, gridTemplateRows: style.gridTemplateRows
   };
 }
+
+// Bars that stick to the lower edge of the window cover the middle of what they
+// belong to. For the export they go to their own place, the end of it. A box
+// that covers nothing, such as a side column, stays where it is on screen.
+export function releaseBottomBars(state: PagePreparationState): void {
+  const isSticky = (element: Element) => getComputedStyle(element).position === "sticky";
+  const bars = pageRoots().flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("*"))).filter((element) =>
+    element instanceof HTMLElement && isSticky(element) && getComputedStyle(element).bottom !== "auto" && sticksToWindow(element));
+  const covering = bars.filter((bar) => {
+    const box = bar.getBoundingClientRect();
+    const around: ParentNode | null = getComputedStyle(bar).display.startsWith("table") ? bar.closest("table") : bar.parentNode;
+    return Array.from(around?.querySelectorAll("*") ?? []).some((other) => {
+      const { left, right, top, bottom } = other.getBoundingClientRect();
+      return Math.min(right, box.right) - Math.max(left, box.left) > 2 && Math.min(bottom, box.bottom) - Math.max(top, box.top) > 2 &&
+        !bar.contains(other) && !other.contains(bar) && !/^(?:sticky|absolute|fixed)$/.test(getComputedStyle(other).position);
+    });
+  });
+  for (const bar of covering) applyTemporaryStyle(state, bar, "bottom", "auto");
+}
+
+// Whether an element sticks to the window and not to a box that scrolls itself.
+function sticksToWindow(element: Element): boolean {
+  for (let node = parentOf(element); node && node !== document.body && node !== document.documentElement; node = parentOf(node)) {
+    if (!/^(?:visible|clip)$/.test(getComputedStyle(node).overflowY)) return false;
+  }
+  return true;
+}

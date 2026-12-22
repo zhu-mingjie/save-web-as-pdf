@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bars that stick to the window</title>
+<!-- The reader has scrolled down: every bar is away from its own place. -->
+<style>
+body { margin: 0; font: 16px/20px sans-serif; }
+.topbar { position: sticky; top: 0; z-index: 9; height: 50px; background: #333; color: #fff; }
+.menu { position: relative; height: 40px; background: #cde; }
+.menu.stuck { position: fixed; top: 50px; left: 0; right: 0; }
+.columns { display: flex; }
+.contents { position: sticky; top: 70px; align-self: flex-start; width: 150px; height: 200px; background: #fe9; }
+.related { position: sticky; bottom: 0; align-self: flex-end; width: 150px; height: 300px; background: #fce; }
+main { flex: 1; }
+section { margin: 20px 0; outline: 1px solid #999; }
+p { height: 40px; margin: 0; }
+h2 { position: sticky; top: 50px; height: 30px; margin: 0; font-size: 16px; background: #dfd; }
+.actions { position: sticky; bottom: 0; height: 40px; background: #cdf; }
+tfoot td { position: sticky; bottom: 0; background: #cdf; }
+table { border-spacing: 0; }
+td { height: 40px; padding: 0; }
+.box { height: 200px; overflow: auto; }
+.box .actions { background: #fcc; }
+</style>
+</head>
+<body>
+<div class="topbar">TOPBAR</div>
+<div class="menu">MENU</div>
+<div class="columns">
+  <div class="contents">CONTENTS</div>
+  <main></main>
+  <div class="related" data-marker>RELATED</div>
+</div>
+<footer>FOOTER_END</footer>
+<script>
+const lines = (name, count) => Array.from({ length: count }, (_, i) => `<p>${name} LINE ${i}</p>`).join('');
+document.querySelector('main').innerHTML = [0, 1, 2].map(n => `<section><h2>HEADING ${n}</h2>${lines(`S${n}`, 30)}<div class="actions">ACTIONS ${n}</div></section>`).join('') +
+  `<table><tbody>${Array.from({ length: 30 }, (_, i) => `<tr><td>ROW ${i}</td></tr>`).join('')}</tbody><tfoot><tr><td>TOTAL</td></tr></tfoot></table>` +
+  `<div class="box">${lines('BOX', 10)}<div class="actions">BOX ACTIONS</div></div>`;
+// Many pages do the same with a script.
+const menu = document.querySelector('.menu');
+addEventListener('scroll', () => menu.classList.toggle('stuck', scrollY > 300));
+scrollTo(0, 2500);
+</script>
+</body>
+</html>

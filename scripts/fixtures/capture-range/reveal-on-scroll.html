@@ -8,6 +8,7 @@
   .reveal { height: 500px; margin: 0 40px 200px; background: #eef; }
   .toggled, .flipped, .faint, .line { opacity: 0; transition: opacity .4s, transform .4s; }
   .toggled { transform: translateY(80px); }
+  .line { transform: translateY(12vh); }
   .flipped { transform: perspective(900px) rotateX(-90deg); }
   .in { opacity: 1; transform: none; }
   .faint.in { opacity: .6; }
@@ -17,7 +18,7 @@
   .entered { visibility: visible; animation: appear .8s .2s both; }
   @keyframes pass { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: 1; transform: none; } }
   @supports (animation-timeline: view()) { .driven { animation: pass linear both; animation-timeline: view(); } }
-  .scripted { opacity: 0; }
+  .scripted, .faded { opacity: 0; }
   .menu { position: absolute; top: 60px; right: 0; width: 300px; height: 200px; visibility: hidden; }
   .slider { position: relative; height: 300px; margin: 0 40px; }
   .slide { position: absolute; inset: 0; opacity: 0; background: #ffd; }
@@ -32,10 +33,10 @@
 <div class="spinner"></div>
 <div style="height: 500px"></div>
 <script>
-  // Seven ways to reveal content when it is scrolled into view. All but one
+  // Eight ways to reveal content when it is scrolled into view. All but one
   // hide it again when it leaves the viewport.
-  const kinds = ['toggled', 'flipped', 'faint', 'line', 'waiting', 'driven', 'scripted'];
-  for (let i = 0; i < 14; i += 1) document.write(`<section class="reveal ${kinds[i % 7]}">SECTION ${i}</section>`);
+  const kinds = ['toggled', 'flipped', 'faint', 'line', 'waiting', 'driven', 'scripted', 'faded'];
+  for (let i = 0; i < 16; i += 1) document.write(`<section class="reveal ${kinds[i % 8]}">SECTION ${i}</section>`);
   const toggle = (section, visible) => section.classList.toggle('in', visible);
   const reveal = {
     toggled: toggle, flipped: toggle, faint: toggle, line: toggle,
@@ -54,12 +55,26 @@
         if (progress < 1) frame = requestAnimationFrame(move);
       });
       section.moving = () => cancelAnimationFrame(frame);
+    },
+    // A script fades it in, and out again just as slowly.
+    faded: (section, visible) => {
+      clearInterval(section.fading);
+      section.fading = setInterval(() => {
+        const opacity = Math.min(1, Math.max(0, Number(getComputedStyle(section).opacity) + (visible ? 0.05 : -0.05)));
+        section.style.opacity = opacity;
+        if (opacity === Number(visible)) clearInterval(section.fading);
+      }, 30);
     }
   };
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) reveal[target.classList[1]](target, isIntersecting);
   }, { rootMargin: '-10px' });
   for (const section of document.querySelectorAll('.reveal')) observer.observe(section);
+  // The reader has already seen everything.
+  if (location.search === '?read') {
+    for (const section of document.querySelectorAll('.reveal')) reveal[section.classList[1]](section, true);
+    addEventListener('load', () => scrollTo(0, 100_000));
+  }
   // The slide show moves on while the page is being prepared.
   let shown = 0;
   setInterval(() => {

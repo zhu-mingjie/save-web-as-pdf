@@ -371,17 +371,17 @@ try {
     assert.ok(durationMs < 3_000 && clean, `an impossible export must be refused at once (${Math.round(durationMs)} ms)`);
     console.log('over-limit.html OK', { refusedAfterMs: Math.round(durationMs) });
   }
-  {
-    const { pdf, diagnostics, result } = await run('reveal-on-scroll.html');
+  for (const file of ['reveal-on-scroll.html', 'reveal-on-scroll.html?read']) {
+    const { pdf, diagnostics, result } = await run(file);
     for (const [i, { text, ...look }] of result.revealed.entries()) {
       // Fully visible and in its own place; the third kind is meant to be faint.
-      assert.deepEqual(look, { opacity: i % 7 === 2 ? 0.6 : 1, x: 0, y: 0, height: 0 }, `reveal: ${text}`);
+      assert.deepEqual(look, { opacity: i % 8 === 2 ? 0.6 : 1, x: 0, y: 0, height: 0 }, `reveal: ${text}`);
       assert.ok(new RegExp(`${text}\\b`).test(pdf.text), `reveal: ${text} is blank`);
     }
     assert.ok(!pdf.text.includes('HIDDEN MENU'), 'reveal: what never appears must stay hidden');
     assert.equal(pdf.text.match(/SLIDE \d/g)?.length, 1, 'reveal: a slide show prints one slide');
     assert.equal(await evaluate("getComputedStyle(document.querySelector('.spinner')).animationPlayState + document.querySelector('.spinner').getAnimations()[0].playState"), 'runningrunning');
-    console.log('reveal-on-scroll.html OK', { revealed: diagnostics.revealed });
+    console.log(file, 'OK', { revealed: diagnostics.revealed });
   }
   {
     const { pdf, diagnostics } = await run('scroll-pane.html');
@@ -395,6 +395,23 @@ try {
     assert.ok(Math.abs(order[2] - order[1] - paneHeight) <= 2, `pane: a section of 100% keeps its height (${order[2] - order[1]} of ${paneHeight})`);
     assert.equal(await evaluate("document.querySelector('.pane').scrollTop"), 500, 'pane: scroll position restored');
     console.log('scroll-pane.html OK', { items: items.count, pdf: Math.round(pdf.total) });
+  }
+  {
+    // The PDF is the same wherever the reader has scrolled to: bars that stick
+    // to the window are in their own place and cover nothing.
+    const { pdf, diagnostics, result } = await run('sticky-bars.html');
+    const baseline = text => pdf.items.find(item => item.text === text).baseline;
+    const inOrder = (...texts) => {
+      const found = texts.map(baseline);
+      for (let i = 1; i < found.length; i++) assert.ok(found[i] - found[i - 1] >= 15, `sticky: ${texts[i]} at ${found[i]} must follow ${texts[i - 1]} at ${found[i - 1]}`);
+    };
+    inOrder('TOPBAR', 'MENU', 'HEADING 0', 'S0 LINE 0', 'S0 LINE 29', 'ACTIONS 0', 'HEADING 1', 'S1 LINE 0', 'S1 LINE 29', 'ACTIONS 1', 'HEADING 2', 'S2 LINE 0', 'S2 LINE 29', 'ACTIONS 2', 'ROW 0', 'ROW 29', 'TOTAL', 'FOOTER_END');
+    assert.ok(baseline('TOPBAR') < 50 && baseline('CONTENTS') < 150, 'sticky: the bar and the contents are at the top');
+    // Beside the text it covers nothing and stays in view, as on screen.
+    assert.ok(result.markers[0].top < diagnostics.viewport.height, `sticky: related links at ${result.markers[0].top}`);
+    assert.ok(Math.abs(baseline('BOX ACTIONS') - baseline('BOX LINE 0') - 160) <= 2, 'sticky: the bar of a box that scrolls itself stays in view');
+    assert.equal(await evaluate('scrollY'), 2500, 'sticky: scroll position restored');
+    console.log('sticky-bars.html OK', { pdf: Math.round(pdf.total) });
   }
   for (const query of ['?window', '?body', '?beside', '?beside-rtl', '?desktop']) {
     const file = `full-height-body.html${query}`;

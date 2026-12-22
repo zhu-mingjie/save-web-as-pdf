@@ -2,6 +2,7 @@ import {
   FINISHING_TIME_MS,
   LAYOUT_STABILITY_TIMEOUT_MS,
   RESOURCE_WAIT_TIMEOUT_MS,
+  SCROLL_REACTION_MS,
   TRAILING_BLANK_KEPT_PX
 } from "../shared/constants";
 import type { CaptureMode, PreparationDiagnostics, PrepareResult } from "../shared/types";
@@ -15,15 +16,17 @@ import { paintedContentBottom } from "./content-bounds";
 import { FeedRecorder } from "./feed-capture";
 import { createCapturePlan } from "./capture-plan";
 import { preScroll } from "./page-scroll";
-import { expandPane, findMainPane, pageScroller, paneScroller } from "./scroller";
-import { AnimationSettler, RevealRecorder } from "./reveal";
+import { expandPane, findMainPane, pageScroller, paneScroller, releaseBottomBars } from "./scroller";
+import { AnimationSettler, RevealRecorder, settleHidden } from "./reveal";
 import { clipPrintOnlyHorizontalOverflow, forgetHorizontalOverflow } from "./horizontal-overflow";
 import { forgetViewportSizes, freezeViewportDependentSizing, snapshotViewportSizes } from "./viewport-units";
 import {
   applyTemporaryStyle,
   eagerLoadImages,
   loadWaitingImages,
+  nextFrame,
   remainingPreparationTime,
+  sleep,
   throwIfPreparationTimedOut,
   waitForResources,
   waitForStableLayout
@@ -62,14 +65,24 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
   setPageState(state);
 
   try {
+    // Wherever the reader is, the page is captured the way it looks at its top.
+    // Further down, bars that stick to the window, by their style or by a
+    // script, would cover the middle of the PDF.
+    pageScroller.to(0);
     const plan = createCapturePlan(state);
     eagerLoadImages(state, plan.resourceRoots);
     const pane = plan.mode === "full-page" ? findMainPane() : null;
-    if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft };
     const scroller = pane ? paneScroller(pane) : pageScroller;
-    const recorder = plan.mode === "full-page" ? new FeedRecorder(scroller) : null;
+    if (pane) state.pane = { element: pane, top: pane.scrollTop, left: pane.scrollLeft };
+    scroller.to(0);
     const animations = new AnimationSettler();
     state.animations = animations;
+    if (scrollX > 0 || scrollY > 0 || (state.pane?.top ?? 0) > 0) {
+      await sleep(SCROLL_REACTION_MS, signal);
+      animations.scan(true);
+      if (plan.mode === "full-page") await settleHidden(signal);
+    }
+    const recorder = plan.mode === "full-page" ? new FeedRecorder(scroller) : null;
     const reveals = plan.mode === "full-page" ? new RevealRecorder(animations) : null;
     let scroll;
     try {
@@ -81,6 +94,10 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     }
     if (scroll.stopReason === "height-limit") throw userError("errorPageSizeLimit");
     throwIfPreparationTimedOut(startedAt);
+    // Lists draw their first items again before they are rebuilt, not after.
+    pageScroller.to(0);
+    scroller.to(0);
+    await sleep(SCROLL_REACTION_MS, signal);
     const feed = recorder?.statistics();
     const feedAssembly = recorder?.assemble((element, property, value) => applyTemporaryStyle(state, element, property, value));
     if (feedAssembly) state.nodes.push(...feedAssembly.replacements);
@@ -93,8 +110,9 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const paneExpanded = pane ? expandPane(state, pane) : undefined;
     const horizontalOverflowClipped = clipPrintOnlyHorizontalOverflow(state);
     await addDecorations(state, decorations, signal);
-    window.scrollTo({ top: scrollY, left: scrollX, behavior: "instant" });
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    await nextFrame(signal);
+    await nextFrame(signal);
+    releaseBottomBars(state);
     animations.scan(true);
     const revealed = reveals?.apply(state) ?? 0;
     throwIfPreparationTimedOut(startedAt);

@@ -7,6 +7,8 @@ export const PREPARATION_TIMEOUT_MS = 20_000;
 // Not spent on waiting for images and fonts: one that never finishes loading
 // must leave time for freezing lengths and for the layout check.
 export const FINISHING_TIME_MS = 3_000;
+// Many scripts answer to scrolling with a short delay.
+export const SCROLL_REACTION_MS = 150;
 export const LAYOUT_STABILITY_TIMEOUT_MS = 4_000;
 export const LAYOUT_STABILITY_SAMPLE_MS = 160;
 export const LAYOUT_STABLE_SAMPLE_COUNT = 4;
