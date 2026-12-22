@@ -125,19 +125,26 @@ const WAITING_ADDRESS = ["src", "lazySrc", "original", "lazy", "actualsrc", "ori
 const WAITING_SET = ["srcset", "lazySrcset"];
 
 // Images whose own script did not get to them while the page was scrolled
-// through still keep their address in a data attribute.
-export function loadWaitingImages(state: PagePreparationState, roots: ParentNode[]): number {
-  let count = 0;
+// through still keep their address in a data attribute. Where that turns out to
+// be no image, the page's own one stays.
+export function loadWaitingImages(state: PagePreparationState, roots: ParentNode[]): void {
   for (const image of imagesInRoots(roots)) {
     if (!image.complete || (image.naturalWidth > 1 && !image.currentSrc.startsWith("data:"))) continue;
-    const kept = (names: string[]) => names.map((name) => image.dataset[name]?.trim()).find((value) => value && value !== image.currentSrc);
+    const kept = (names: string[]) => names.map((name) => image.dataset[name]?.trim())
+      .find((value) => value && /[/.]/.test(value) && value !== image.currentSrc);
     const address = kept(WAITING_ADDRESS);
     const set = kept(WAITING_SET);
+    const before = { src: image.getAttribute("src"), srcset: image.getAttribute("srcset") };
     if (address && !/\s/.test(address)) applyTemporaryAttribute(state, image, "src", address);
     if (set) applyTemporaryAttribute(state, image, "srcset", set);
-    if (address || set) count += 1;
+    if (!address && !set) continue;
+    image.addEventListener("error", () => {
+      for (const [name, value] of Object.entries(before)) {
+        if (value === null) image.removeAttribute(name);
+        else if (image.getAttribute(name) !== value) image.setAttribute(name, value);
+      }
+    }, { once: true });
   }
-  return count;
 }
 
 export async function waitForResources(roots: ParentNode[], signal: AbortSignal, timeoutMs: number): Promise<boolean> {

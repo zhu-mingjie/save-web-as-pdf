@@ -346,7 +346,7 @@ try {
     const { pdf, diagnostics, result } = await run('long-article.html');
     assert.equal(diagnostics.stopReason, 'target-bottom', 'an article is no feed');
     assert.equal(diagnostics.captureMode, 'full-page');
-    assert.equal(result.loadedImages, 60, 'every image must be loaded');
+    assert.equal(result.loadedImages, 62, 'every image must be loaded, and none replaced by an address that is no image');
     assert.ok(diagnostics.prepared.height > 130_000 && pdf.text.includes('PARAGRAPH 59') && pdf.text.includes('FOOTER_END'));
     console.log('long-article.html OK', { height: diagnostics.prepared.height, images: result.loadedImages, pages: pdf.pages.length, steps: diagnostics.scrollSteps });
   }
