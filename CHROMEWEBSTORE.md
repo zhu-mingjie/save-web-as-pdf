@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Save Web as PDF
 
-> Last Updated: 2026-12-13 (0.5.9 published on GitHub by the maintainer; store update by the maintainer)
+> Last updated: 2026-12-22. Published version: 0.5.9 (GitHub and [Chrome Web Store](https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp), both 2026-12-14). The detailed description below is the published one; it changes together with a published version.
 
 ## Store Listing
 
@@ -16,35 +16,21 @@ This is the manifest `description` (`extensionDescription` in every `_locales/*/
 
 **Detailed Description**
 
-Save the current webpage as a PDF while preserving searchable and selectable text wherever Chrome supports it. Shorter webpages remain one continuous page; longer webpages use the longest safe page size to keep the page count low.
+A free, open-source Chrome extension that saves web pages as searchable PDFs, preserving their layout, images, and links where supported.
 
-FEATURES
-• Save shorter webpages as one continuous PDF page
-• Automatically split longer webpages into the fewest practical pages
-• Safely shorten the final page when the remaining content uses only part of a maximum-height page
-• Preserve visible layout, images, colors, tables, links, and searchable text where supported
-• Keep viewport-sized sections stable on modern responsive webpages
-• Save the complete question section and requested answer from supported Zhihu answer links without unrelated recommendations
-• Remove unwanted page elements before saving
-• Undo, redo, or restore edits before export
-• Preview the generated PDF before downloading
-• Keep page processing and temporary PDF data on your device
-• Automatically match Chrome or choose one of 52 interface languages, including right-to-left layouts for Arabic, Hebrew, and Persian, with English fallback
-• Optionally add the source URL and export time once at the document start/end
+Save the full webpage for offline reading, or remove the parts you don't need before saving.
 
-HOW TO USE
-1. Open the webpage you want to save.
-2. Open Save Web as PDF from the Chrome toolbar.
-3. Choose Save Full Page, or choose Edit Before Saving to remove unwanted elements.
-4. Review the PDF preview and download the file.
+- Search, select, and copy text in the PDF. Keep the page layout, images, colors, and links where supported.
+- Save shorter webpages as one continuous PDF page. Longer webpages are split into equal pages, so the PDF ends where the webpage ends.
+- Save infinite-scroll pages such as social media feeds. The extension saves what loads within a set range and stops when no new content appears.
+- Remove unwanted page elements before export. Undo or redo individual edits, or restore everything you removed.
+- Preview the PDF and choose where to save it. The suggested filename comes from the webpage title, and you can edit it before downloading.
+- Optionally add the source URL, save time, or both to the first-page header, the last-page footer, or both.
+- Use your browser's language or choose from 52 interface languages, including right-to-left layouts for Arabic, Hebrew, and Persian.
 
-PRIVACY
-The selected webpage and generated PDF are processed locally in Chrome and are not uploaded to the developer or any third party. Temporary preview data is removed after the preview reads it. The extension has no analytics, advertising, accounts, or backend service.
+To save a webpage, open Save Web as PDF from the Chrome toolbar. Choose Save Full Page to export it immediately, or Edit Before Saving to clean it up first. In the preview, click Download PDF to save the file.
 
-PERMISSIONS
-The extension accesses only the active page after you open it and choose an action. It temporarily uses Chrome's page-rendering capability to create the PDF and releases that access during cleanup.
-
-Version 0.5.5 — Published on GitHub with explicit maintainer authorization on 2026-10-10. Includes local language/header/footer settings, PDF height/Chrome 120 compatibility improvements, refined settings layout and print dimension/percentage-height fixes. Chrome Web Store submission is not authorized.
+The extension processes the webpage and generates the PDF locally in Chrome. Your webpage and PDF stay on your device. No account is required.
 
 **Category**
 
@@ -64,7 +50,7 @@ Save a webpage selected by the user as a searchable PDF with the fewest practica
 |---|---|
 | `activeTab` | Gives temporary access only to the active webpage after the user opens the extension, so the extension can prepare that page for the requested export. |
 | `scripting` | Injects the locally bundled page-preparation and optional editing controls into the active webpage after the user requests them. |
-| `debugger` | Temporarily connects to the selected tab so Chrome can render that webpage as a searchable PDF. It is attached only during generation and detached during cleanup or cancellation. |
+| `debugger` | Temporarily connects to the selected tab so Chrome can render that webpage as a searchable PDF. It is attached only while an export runs, which also keeps the page loading its content when the user switches to another tab, and detached during cleanup or cancellation. |
 | `downloads` | Fallback Save As flow when the user clicks Download PDF in the preview and the browser's native save dialog is unavailable. |
 | `storage` | Stores ephemeral per-tab export coordination in session storage and three persistent preferences (language, header, footer) in local storage. No website content is stored in these preferences. |
 
@@ -78,12 +64,12 @@ No host permissions are requested. The extension does not request the `tabs` per
 - Page title
 - Source URL with query parameters and fragments removed
 - Generated PDF
-- Ephemeral tab-specific export state without page content
+- Ephemeral tab-specific export state without page content, including the text of an error message until the popup has shown it
 - Persistent language/header/footer choices and optional export timestamp
 
 **Transmission and sharing**
 
-No webpage content or generated PDF data is transmitted to the developer or third parties. There is no analytics, advertising, tracking, account system, remote API, or backend service. The popup includes user-initiated links to the project website, support page, and source repository; they open only when selected.
+No webpage content or generated PDF data is transmitted to the developer or third parties. There is no analytics, advertising, tracking, account system, remote API, or backend service. The popup includes user-initiated links to the project website, support page, source repository, and the extension's review page in the Chrome Web Store; they open only when selected.
 
 **Retention**
 
@@ -97,9 +83,7 @@ The use of information received from Google APIs will adhere to the Chrome Web S
 
 [https://miengieh.com/save-web-as-pdf/privacy/](https://miengieh.com/save-web-as-pdf/privacy/)
 
-This is the selected public policy URL. On 2026-10-01 it returned HTTP 200 without sign-in and disclosed local page/PDF processing, current permissions, IndexedDB/session retention, external links, support email handling, and no developer-operated processing backend or analytics. Entering it in the Chrome Web Store Developer Dashboard remains the maintainer's responsibility. Support contact: [support@miengieh.com](mailto:support@miengieh.com).
-
-The repository privacy policy now includes persistent preferences. The public website policy and store assets have not been updated in this task; synchronize them before an approved publication.
+The page is public and dated December 7, 2026. It matches version 0.5.9 except that it does not mention the Chrome Web Store review link, which the popup has had since 0.5.8. `PRIVACY.md` has the text for version 0.6.0; the maintainer updates the website before publishing that version. Support contact: [support@miengieh.com](mailto:support@miengieh.com).
 
 ## Graphic Assets
 
@@ -108,33 +92,44 @@ The repository privacy policy now includes persistent preferences. The public we
 - Small promotional image: `store-assets/small-promo-440x280.png`
 - Popup screenshot: `store-assets/screenshot-popup-640x400.png`
 - Chrome's current official image guidance accepts 1280×800 or 640×400 full-bleed screenshots with square corners; this project retains 640×400 for the compact popup.
-- `store-assets/screenshot-popup-640x400.png` is a real 640×400 capture of the installed final 0.5.1 popup, including the current black primary action, brand header, compact resource links, and disabled rating entry.
-- Recommended additional screenshot: capture the completed PDF preview during the final Chrome acceptance test.
+- `store-assets/screenshot-popup-640x400.png` shows the popup of the installed 0.6.0 build on a plain background, rendered from a capture at twice its size.
+- Optional additional screenshot: the completed PDF preview.
 - Marquee promotional image: optional, not prepared
 
 ## Publishing Readiness
 
-- [x] Manifest V3
-- [x] Narrow single purpose
-- [x] Permission justifications prepared
-- [x] No remote code or network data transmission
-- [x] Privacy policy text prepared
-- [x] 128×128 store icon prepared and included in the extension package
-- [x] 440×280 small promotional image prepared
-- [x] Replace the 640×400 popup screenshot with a real capture from the final 0.5.1 build
-- [x] Chrome Web Store ZIP places `manifest.json` at the archive root
-- [x] Support and privacy contact set to `support@miengieh.com`
-- [x] Final public privacy-policy URL selected and documented
-- [x] Confirmed the final privacy-policy URL returned HTTP 200 without sign-in and matched the current extension behavior on 2026-10-01
-- [ ] Enter the final privacy-policy URL in the Developer Dashboard
-- [ ] Complete the Developer Dashboard privacy disclosures and Limited Use certification
-- [ ] Optionally capture a second screenshot showing the completed PDF preview
-- [x] Maintainer reports successful installation/use on Windows without development tools and on macOS; this is prior user verification, not a new 0.5.1 regression result
-- [x] MIT License added for the source code and original project assets
+Done once and still valid:
+
+- [x] Manifest V3, narrow single purpose, permission justifications, no remote code or network data transmission
+- [x] Listing, privacy policy URL, privacy disclosures and support contact entered by the maintainer (visible in the published listing)
+- [x] 128×128 store icon, 440×280 small promotional image, 640×400 popup screenshot
+- [x] MIT License for the source code and original project assets
+
+For 0.6.0:
+
+- [x] ZIP with `manifest.json` at its root, checked by `npm run package` and `npm run verify:release`; permissions unchanged
+- [x] New popup screenshot prepared
+- [ ] Maintainer accepts the test ZIP on Windows
+- [ ] Maintainer approves the release
+- [ ] Website privacy policy updated from `PRIVACY.md`
+- [ ] New ZIP and screenshot uploaded to the Developer Dashboard; `debugger` justification updated from the table above
 
 ## Version History
 
-### 0.5.9 — 2026-12-13 (published on GitHub by the maintainer; store update by the maintainer)
+### 0.6.0 — 2026-12-22 (test build; not published)
+
+- Content that appears only while scrolling (entrance animations) is saved instead of left blank
+- Pages that scroll inside a pane, such as web apps, chats and mail, are saved in full instead of only their first screen
+- Long lists, tables and code views that keep only the visible rows are saved with every row
+- Very long pages and long articles with late images are saved completely
+- Text and boxes sized by the window height keep their size in the PDF; content hidden beside the page no longer shrinks it
+- An export goes on when you switch tabs or close the popup, and the popup shows it again when reopened
+- The editor can remove embedded frames, and keeps your edits when an export fails or is canceled
+- Fixed titles with quotation marks after capital letters, hard-to-read errors in the dark theme and an error message that stayed after saving had worked
+- Faster on large pages, and a smaller download (about 0.93 MB)
+- No permission changes
+
+### 0.5.9 — 2026-12-14 (published on GitHub and in the Chrome Web Store by the maintainer)
 
 - Interface in 52 languages, including Latin American Spanish, with right-to-left layouts for Arabic, Hebrew and Persian
 - PDFs end where the webpage ends; long webpages are split into equal pages
@@ -143,17 +138,17 @@ The repository privacy policy now includes persistent preferences. The public we
 - Release package reduced from about 3.1 MB to 1.2 MB
 - No permission changes
 
-### 0.5.8 — 2026-12-09 (prepared; GitHub Release and store update by the maintainer)
+### 0.5.8 — 2026-12-09 (published on GitHub by the maintainer; a store update is not recorded)
 
 - New extension summary in all 11 interface languages: "A free, open-source Chrome extension that saves web pages as searchable PDFs, preserving layout, images, and links where supported."
 - The popup's Rate this extension link now opens the extension's Chrome Web Store review page
 - No other functional changes
 
-### 0.5.7 — 2026-12-03 (tested; GitHub Release approved, published by the maintainer; not submitted to the store)
+### 0.5.7 — 2026-12-03 (published on GitHub; first version seen in the Chrome Web Store, on 2026-12-09)
 
 - Shortened the final PDF page on pages with a solid coloured background (such as Wikipedia) and with side columns stretched to the page height; gradient backgrounds are still left unchanged
 
-### 0.5.6 — 2026-12-03 (test build; not published)
+### 0.5.6 — 2026-12-03 (test build; published on GitHub for the record on 2026-12-09)
 
 - Download PDF now opens the browser's native save dialog pre-filled with the webpage-title filename, so download-manager extensions can no longer replace it with a random (UUID) name; Chrome's downloads Save As flow remains as a fallback
 
@@ -164,7 +159,6 @@ The repository privacy policy now includes persistent preferences. The public we
 - Refined settings icons, labels and adaptive dropdown spacing
 - Fixed inconsistent print dimension checks and root/body percentage-height behavior with metadata
 - Credited @xuanzhaogao for the source-footer suggestion; discussion in [PR #1](https://github.com/zhu-mingjie/save-web-as-pdf/pull/1)
-- GitHub v0.5.5 is published; store screenshots/privacy-site synchronization and store submission remain separate pending work
 
 ### 0.5.2 — 2026-10-02
 

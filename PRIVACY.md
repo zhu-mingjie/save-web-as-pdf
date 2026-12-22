@@ -1,6 +1,6 @@
 # Privacy Policy for Save Web as PDF
 
-Last updated December 7, 2026
+Last updated December 22, 2026
 
 Save Web as PDF lets you edit the current webpage, preview it as a PDF, and save a copy. The extension does this on your device. The developer does not receive your webpages, PDFs, filenames, or export logs. No account is required.
 
@@ -18,7 +18,7 @@ You can add the source address, the local export start time with its time-zone o
 | --- | --- |
 | PDF and preview details | The extension temporarily stores the PDF, page title, source address, suggested filename, creation time, and technical print details in its local IndexedDB database. Opening the preview reads and deletes this record. If an export is interrupted before that happens, records older than 24 hours are removed the next time cleanup runs. |
 | Open preview | The preview holds the PDF in memory so you can review it, adjust the filename, and save it. It also checks locally whether it can trim blank space from the last page. Closing the preview releases its copy. |
-| Export status | Chrome session storage holds an operation ID, start time, and status for the selected tab so the extension can coordinate or cancel the export. The extension clears the entry during cleanup. Chrome also clears session storage when the browser session ends. |
+| Export status | Chrome session storage holds an operation ID, start time, and status for the selected tab so the extension can coordinate or cancel the export. The extension clears the entry during cleanup. If an export fails, the error message is kept there until the extension’s popup has shown it. Chrome also clears session storage when the browser session ends. |
 | Preferences | Your language, header, and footer choices remain in extension-local storage between browser sessions. You can change them in Settings. The extension does not sync them to an account. |
 | Saved PDFs | When you choose **Download PDF**, the extension offers a filename you can edit and saves to the location you select. Saved files remain there until you delete them. Removing the extension clears its own browser storage and leaves your saved PDFs in place. |
 
@@ -36,7 +36,7 @@ You can add the source address, the local export start time with its time-zone o
 
 The extension does not send page content, URLs, PDFs, settings, or diagnostics to a conversion service, the developer, or any other third party. It does not sell user data or use it for advertising, analytics, or tracking.
 
-If you follow a link to the project website, GitHub repository, or Stripe donation page, your browser connects to that destination under its own privacy policy. The extension does not attach your source page, PDF, or filename to those links. Stripe handles any payment details you choose to enter on its page.
+If you follow a link to the project website, GitHub repository, Stripe donation page, or the extension’s review page in the Chrome Web Store, your browser connects to that destination under its own privacy policy. The extension does not attach your source page, PDF, or filename to those links. Stripe handles any payment details you choose to enter on its page.
 
 ## Chrome Web Store Limited Use
 
