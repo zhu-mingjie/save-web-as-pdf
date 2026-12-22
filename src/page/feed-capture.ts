@@ -63,8 +63,12 @@ function itemSignature(element: Element): { signature: string; effective: boolea
   return { signature: `${text.length}:${text.slice(0, 160)}:${media}`, effective: text.length > 0 || media.length > 0 };
 }
 
+// Copies live in a document without a browsing context until they are used:
+// there they load no media and run no custom-element constructors.
+const inertDocument = document.implementation.createHTMLDocument("");
+
 function cloneItem(element: Element): HTMLElement {
-  const clone = element.cloneNode(true) as HTMLElement;
+  const clone = inertDocument.importNode(element, true) as HTMLElement;
   // Copies are placed far below the viewport; load their images immediately.
   for (const image of Array.from(clone.querySelectorAll("img"))) image.loading = "eager";
   if (clone instanceof HTMLImageElement) clone.loading = "eager";
