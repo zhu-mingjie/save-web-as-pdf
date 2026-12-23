@@ -6,7 +6,7 @@ What a release candidate has to pass, and what was actually checked for each ver
 
 Install the test ZIP over the previous unpacked folder and reload the extension in `chrome://extensions`. The changes affect how pages are prepared, so ordinary pages matter as much as the new cases.
 
-On 2026-12-22 the maintainer reported no problem with the functions of the third test ZIP, built from `4649239`. Which of the points below that covered was not recorded. The fourth ZIP differs from it by the four icons only.
+On 2026-12-22 the maintainer reported no problem with the functions of the third test ZIP, built from `4649239`. Which of the points below that covered was not recorded. The fourth and the fifth ZIP differ from it by the four icons only.
 
 - [ ] Pages with entrance animations (product and landing pages): nothing is blank, nothing is shifted or doubled
 - [ ] Web apps that scroll inside a pane (documents, chats, mail): the whole pane is saved, bars stay above and below it; a chat ends with its newest message
@@ -26,9 +26,9 @@ On 2026-12-22 the maintainer reported no problem with the functions of the third
 
 ## 0.6.0 — automated verification, 2026-12-22
 
-Package `save-web-as-pdf-v0.6.0.zip`: 940,430 bytes, 78 files, built from commit `186e067`, SHA-256 `bcff6b0ffdf22ad9b282720828c9a973de50b76e5c3abecb96926cf947d247b6`. Later commits change documents only. It replaces the test packages built from `74469cd`, `8429996` and `4649239`.
+Package `save-web-as-pdf-v0.6.0.zip`: 939,655 bytes, 78 files, built from commit `632afa3`, SHA-256 `15bec8b263764280e850b21de41e10370277545b77aa71b6a8dc426c1edf5966`. Later commits change documents only. It replaces the test packages built from `74469cd`, `8429996`, `4649239` and `186e067`.
 
-The results below were obtained with the package from `4649239` (938,809 bytes, SHA-256 `b3403440efc3b6bb0ffc815c80cb7c1c60a829bdcac5667c1a3ba1536e8af61b`). The new one has the same files except for the four icons. For it, `npm run check`, `npm run package`, `npm run verify:release` and `test:extension-runtime` were run again and pass, and the pinned icon was looked at in the toolbar of Chrome, dark and light, at 100, 125, 150 and 175 %.
+The results below were obtained with the package from `4649239` (938,809 bytes, SHA-256 `b3403440efc3b6bb0ffc815c80cb7c1c60a829bdcac5667c1a3ba1536e8af61b`). The new one has the same files except for the four icons. For it, `npm run check`, `npm run package`, `npm run verify:release` and `test:extension-runtime` were run again and pass, and the pinned icon was looked at in the toolbar of Chrome, dark and light, at 100, 125, 150, 175 and 200 %.
 
 | Check | Chrome 159.0.8154.112 | Chromium 121 (old headless mode) |
 | --- | --- | --- |
