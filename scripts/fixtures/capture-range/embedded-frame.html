@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Frame with a background and rules for paper</title>
+<style>
+body { margin: 0; background: #004400; color: #fff; font: 16px/20px sans-serif; }
+iframe { display: block; width: 200px; height: 40px; border: 0; }
+.box { width: 100px; height: 20px; background: #ffcc00; }
+.paper { display: none; }
+@media print { .screen { display: none; } .paper { display: block; } }
+</style>
+</head>
+<body>
+<script>
+const [name, inner] = location.search.slice(1).split('&');
+document.write(`<div class="screen">SCREEN ${name}</div><div class="paper">PAPER ${name}</div><div class="box"></div>`);
+if (inner) document.write(`<iframe src="${inner}"></iframe>`);
+</script>
+</body>
+</html>

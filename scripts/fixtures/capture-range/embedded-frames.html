@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Frames of other sites</title>
+<!-- Another host name is another site, and its frames run in a process of their
+     own. So does a sandboxed frame. -->
+<style>
+body { margin: 0; font: 16px/20px sans-serif; }
+iframe { display: block; width: 400px; height: 100px; margin: 10px; border: 0; }
+</style>
+</head>
+<body>
+<header>HEADER_TOP</header>
+<script>
+const frame = location.href.replace('frames.html', 'frame.html'), other = frame.replace('127.0.0.1', 'localhost');
+document.write(`<iframe src="${frame}?SAME"></iframe><iframe src="${other}?OTHER"></iframe>
+<iframe src="${other}?OUTER&${frame}?NESTED"></iframe><iframe src="${frame}?SANDBOXED" sandbox="allow-scripts"></iframe>`);
+</script>
+<footer>FOOTER_END</footer>
+</body>
+</html>

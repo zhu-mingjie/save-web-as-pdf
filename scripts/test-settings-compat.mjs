@@ -78,7 +78,7 @@ let currentDom={width:960,height:1200},contentHeight=1200;
 let zoom=1;const overrides=[];
 chrome.tabs={getZoom:async()=>zoom};
 chrome.scripting={executeScript:async()=>[{frameId:0,result:currentDom}]};
-chrome.debugger={onDetach:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{detached++;},sendCommand:async(_,method,params)=>{
+chrome.debugger={onDetach:{addListener(){},removeListener(){}},onEvent:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{detached++;},sendCommand:async(_,method,params)=>{
   if(method==='Emulation.setDeviceMetricsOverride')overrides.push(params);
   if(method==='Page.getLayoutMetrics')return {cssContentSize:{width:960,height:contentHeight}};
   if(method==='Page.printToPDF'){
@@ -154,6 +154,29 @@ zoom=1.5;printNumber=0;draw=()=>printNumber>1?[[article]]:[[bar],[article]];
 const zoomed=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{},viewport:{width:960,height:800}}},{pinViewportSizes:async()=>1});
 assert.equal(zoomed.diagnostics.pinnedViewportSizes,1);
 assert.deepEqual(overrides.map(({width,height})=>[width,height]),[[1440,2100]]);
+// A frame of another site is prepared before the page is printed and gets its own
+// state back. One that never answers holds nothing up for long, and one that is
+// gone does no harm.
+zoom=1;draw=()=>[[article]];printNumber=0;
+const frameCalls=[],answer=chrome.debugger.sendCommand;let announce;
+Object.defineProperty(globalThis,'navigator',{value:{userAgent:'Mozilla/5.0 Chrome/159.0.0.0 Safari/537.36'},configurable:true});
+chrome.debugger.onEvent={addListener:listener=>{announce=listener},removeListener:()=>{announce=undefined}};
+chrome.debugger.sendCommand=async(target,method,params)=>{
+  const {sessionId}=target;
+  if(method==='Target.setAutoAttach'&&!sessionId)for(const id of ['silent','gone','comments'])announce({tabId:1},'Target.attachedToTarget',{sessionId:id});
+  if(sessionId==='silent')return new Promise(()=>{});
+  if(sessionId==='gone')throw Error('Session with given id not found.');
+  if(sessionId)frameCalls.push([method.split('.')[1],printNumber,params.features?.[0].value]);
+  if(method==='Page.getFrameTree')return {frameTree:{frame:{id:'frame'}}};
+  if(method==='Page.createIsolatedWorld')return {executionContextId:7};
+  if(method==='Runtime.evaluate')return {result:{value:true}};
+  return answer(target,method,params);
+};
+const framesStartedAt=performance.now();
+const framed=await generator.generatePdf(1,{width:960,height:1200,captureMode:'full-page',diagnostics:{prepared:{}}});
+assert.deepEqual(frameCalls,[['getFrameTree',0,undefined],['evaluate',0,undefined],['setAutoAttach',0,undefined],['setEmulatedMedia',0,'dark'],['createIsolatedWorld',0,undefined],['evaluate',0,undefined],['evaluate',1,undefined]]);
+assert.equal(framed.diagnostics.preparedFrames,1);assert.equal(announce,undefined);
+assert.ok(performance.now()-framesStartedAt<900,'a silent frame must not hold up the export');
 console.info=info;
 const wrapper=await load('export * from "./src/preview/last-page-optimizer.ts";');
 chrome.runtime={getURL:path=>'extension:'+path};

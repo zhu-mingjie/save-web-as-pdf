@@ -72,7 +72,7 @@ const server = createServer(async (request, response) => {
       main{height:${height}px;display:flex;flex-direction:column;justify-content:space-between}p{margin:0}</style>
       <div id="frame">${/bar|frame/.test(choice) ? '<nav>TOP_BAR</nav>' : ''}<main><p>BODY_START searchable</p><a href="https://example.com/body-end">BODY_END searchable</a></main></div>
       <script>const bar=document.querySelector('nav');let later;if(bar)addEventListener('scroll',()=>{clearTimeout(later);later=setTimeout(()=>bar.classList.toggle('pinned',scrollY>50),80)});
-      globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{onDetach:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`);
+      globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{onDetach:{addListener(){},removeListener(){}},onEvent:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`);
   } catch (error) { response.statusCode = 500; response.end(String(error)); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

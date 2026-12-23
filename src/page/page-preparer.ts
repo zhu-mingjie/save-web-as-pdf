@@ -8,6 +8,8 @@ import {
 import type { CaptureMode, PreparationDiagnostics, PrepareResult } from "../shared/types";
 import type { PagePreparationState } from "./page-state";
 import { ChangeList, hasPageState, setPageState, takePageState } from "./page-state";
+import { documentColors } from "../shared/color-scheme";
+import { keepDarkColors } from "./color-scheme";
 import { addDecorations } from "./decorations";
 import { userError } from "../shared/i18n";
 import type { ExportDecorations } from "../shared/settings";
@@ -138,6 +140,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     const paneExpanded = pane ? expandPane(state, pane) : undefined;
     const horizontalOverflowClipped = clipPrintOnlyHorizontalOverflow(state);
     await addDecorations(state, decorations, signal);
+    keepDarkColors(state);
     await nextFrame(signal);
     await nextFrame(signal);
     releaseBottomBars(state);
@@ -195,6 +198,7 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
     };
     console.info("Save Web as PDF preparation", diagnostics);
     snapshotViewportSizes();
+    const colors = documentColors();
 
     return {
       width: prepared.width,
@@ -203,6 +207,8 @@ export async function preparePage(signal: AbortSignal, decorations?: ExportDecor
       title: document.title,
       url: location.href,
       captureMode,
+      prefersDark: colors.prefersDark,
+      isDark: colors.isDark(document.documentElement),
       diagnostics
     };
   } catch (error) {

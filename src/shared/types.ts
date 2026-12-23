@@ -78,6 +78,10 @@ export interface PrepareResult {
   title: string;
   url: string;
   captureMode: CaptureMode;
+  // Whether the page sees a computer that is set to dark colors, and whether
+  // the browser draws the page itself in dark ones.
+  prefersDark: boolean;
+  isDark: boolean;
   diagnostics: PreparationDiagnostics;
 }
 

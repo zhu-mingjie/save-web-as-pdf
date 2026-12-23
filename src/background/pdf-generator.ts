@@ -3,6 +3,7 @@ import { FULL_SCALE_POINTS_PER_CSS_PX, pdfContentEnd, pdfDrawingScale, pdfRest }
 import { userError } from "../shared/i18n";
 import type { PageMetrics, PrepareResult } from "../shared/types";
 import { DebuggerSession } from "./debugger-session";
+import { EmbeddedFrames, screenMedia } from "./embedded-frames";
 import { pageMetrics } from "../shared/page-metrics";
 
 interface LayoutMetricsResponse {
@@ -245,10 +246,11 @@ export async function generatePdf(
     pageCount?: number;
     durationMs: number;
   }> = [];
+  const frames = new EmbeddedFrames(session, prepared);
   try {
     await session.attach();
     await session.send("Page.enable");
-    await session.send("Emulation.setEmulatedMedia", { media: "screen" });
+    await session.send("Emulation.setEmulatedMedia", screenMedia(prepared.prefersDark));
     const layout = await session.send<LayoutMetricsResponse>("Page.getLayoutMetrics");
     const metrics = normalizeMetrics(layout);
     await validatePreparedMetrics(tabId, metrics, prepared);
@@ -452,6 +454,7 @@ export async function generatePdf(
       return printed;
     };
 
+    await frames.prepare();
     let first = await print(plan.paperHeight);
     const needsRoom = shortened ? await pdfRest(first.pdf) === "content" : first.pageCount > plan.estimatedPageCount;
     if (needsRoom && await pinViewportSizes()) first = await print(plan.paperHeight);
@@ -461,6 +464,7 @@ export async function generatePdf(
     // the whole export in one record.
     const diagnostics = {
       plan, metrics, viewports, exportRatio, shortened, clipped, pinnedViewportSizes, shrink, attempts,
+      prefersDark: prepared.prefersDark, preparedFrames: frames.count,
       preparation: prepared.diagnostics
     };
     if (clipped || pinnedViewportSizes > 0 || !isFullScale(shrink.measured) || pageCount > plan.estimatedPageCount) {
@@ -476,6 +480,7 @@ export async function generatePdf(
       diagnostics
     };
   } finally {
+    await frames.restore();
     try {
       await session.send("Emulation.setEmulatedMedia", { media: "" });
     } catch {

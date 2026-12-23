@@ -1,5 +1,6 @@
 import type { ExportDecorations, Decoration } from "../shared/settings";
 import { createSourcePageMetadata } from "../shared/filename";
+import { isCanvasDark } from "./color-scheme";
 import { pageRoots } from "./page-roots";
 import type { PagePreparationState } from "./page-state";
 import { applyTemporaryStyle } from "./preparation-support";
@@ -45,6 +46,7 @@ export async function addDecorations(
   // What a clipping body hides does not count.
   const clips = getComputedStyle(document.body).overflowX === "clip";
   const width = Math.max(document.documentElement.clientWidth, clips ? document.body.offsetWidth : document.body.scrollWidth);
+  const color = isCanvasDark() ? "#aaa" : "#555";
   const make = (choice: Decoration): HTMLElement | null => {
     if (choice === "none") return null;
     const host = document.createElement("div");
@@ -59,7 +61,7 @@ export async function addDecorations(
     })) host.style.setProperty(property, value, "important");
     const shadow = host.attachShadow({ mode: "open" });
     const style = document.createElement("style");
-    style.textContent = `:host { color: #555; } div { font: 12px/1.5 "${family}"; color: #555; overflow-wrap: anywhere; word-break: break-word; white-space: normal; } a { color: inherit; text-decoration: none; }`;
+    style.textContent = `:host { color: ${color}; } div { font: 12px/1.5 "${family}"; color: ${color}; overflow-wrap: anywhere; word-break: break-word; white-space: normal; } a { color: inherit; text-decoration: none; }`;
     shadow.append(style);
     if (choice === "url" || choice === "url-time") {
       const line = document.createElement("div");

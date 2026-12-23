@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Page on a computer that is set to dark colors</title>
+<!-- The page follows the computer by its root (?root), for the whole document
+     (?meta) or only with rules of its own (?rules), or not at all (?none). -->
+<style>
+body { margin: 0; font: 16px/20px sans-serif; }
+iframe { display: block; width: 400px; height: 40px; border: 0; }
+.light { color-scheme: light; background: Canvas; color: CanvasText; }
+.own { color-scheme: light dark; background: Canvas; color: CanvasText; }
+.on-dark { display: none; }
+@media (prefers-color-scheme: dark) { .on-dark { display: block; } .on-light { display: none; } }
+</style>
+<script>
+document.write({
+  root: '<style>:root { color-scheme: light dark; }</style>',
+  meta: '<meta name="color-scheme" content="light dark">',
+  rules: '<style>@media (prefers-color-scheme: dark) { body { background: #202830; color: #eee; } }</style>',
+  none: ''
+}[location.search.slice(1)]);
+</script>
+</head>
+<body>
+<header>HEADER_TOP</header>
+<p class="on-dark">DARK_RULES</p><p class="on-light">LIGHT_RULES</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='90'%20height='20'%3E%3Crect%20width='90'%20height='20'%20fill='%23aa5500'/%3E%3C/svg%3E"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='20'%3E%3Crect width='90' height='20' fill='%2300aa55'/%3E%3C/svg%3E"></picture>
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='20'%3E%3Cstyle%3Erect{fill:%23115511}@media (prefers-color-scheme:dark){rect{fill:%23cc99ff}}%3C/style%3E%3Crect width='90' height='20'/%3E%3C/svg%3E">
+<div class="light">LIGHT_SECTION <div class="own">OWN_SECTION</div></div>
+<iframe srcdoc="<style>body { margin: 0; background: rgb(0 0 255 / 50%); }</style>LIGHT_FRAME"></iframe>
+<footer>FOOTER_END</footer>
+</body>
+</html>

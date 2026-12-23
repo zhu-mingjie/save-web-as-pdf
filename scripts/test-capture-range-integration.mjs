@@ -86,7 +86,31 @@ const send = (method, params = {}, sessionId = browserSession) => new Promise((r
   chrome.stdio[3].write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }) + '\0');
 });
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const bridge = `<script>globalThis.chrome={tabs:{getZoom:async()=>1},i18n:{getMessage:key=>key,getUILanguage:()=>'en'},runtime:{sendMessage:async()=>({ok:false})},scripting:{executeScript:async options=>[{frameId:0,result:options.func()}]},debugger:{onDetach:{addListener(){},removeListener(){}},attach:async()=>{},detach:async()=>{},sendCommand:async(_,method,params)=>(await fetch('/cdp',{method:'POST',body:JSON.stringify({method,params})})).json()}};</script>`;
+const bridge = `<script>{
+  const listeners = new Set();
+  const sendCommand = async ({ sessionId }, method, params) => {
+    const response = await fetch('/cdp', { method: 'POST', body: JSON.stringify({ method, params, sessionId }) });
+    const { result, error, events } = await response.json();
+    for (const event of events) for (const listener of listeners) listener({ tabId: 1, sessionId: event.sessionId }, event.method, event.params);
+    if (error) throw Error(error);
+    return result;
+  };
+  globalThis.chrome = {
+    tabs: { getZoom: async () => 1 },
+    i18n: { getMessage: key => key, getUILanguage: () => 'en' },
+    runtime: { sendMessage: async () => ({ ok: false }) },
+    scripting: { executeScript: async options => [{ frameId: 0, result: options.func() }] },
+    debugger: {
+      onDetach: { addListener() {}, removeListener() {} },
+      onEvent: { addListener: listener => listeners.add(listener), removeListener: listener => listeners.delete(listener) },
+      attach: async () => {},
+      detach: () => sendCommand({}, 'Target.setAutoAttach', { autoAttach: false, waitForDebuggerOnStart: false, flatten: true }),
+      sendCommand
+    }
+  };
+}</script>`;
+// What Chrome says about the frames of the page, for the extension.
+const frameEvents = [];
 let mediaRequests = 0;
 const server = createServer(async (request, response) => {
   try {
@@ -99,8 +123,9 @@ const server = createServer(async (request, response) => {
     }
     if (url.pathname === '/cdp') {
       let body = ''; for await (const chunk of request) body += chunk;
-      const { method, params } = JSON.parse(body);
-      response.setHeader('content-type', 'application/json'); response.end(JSON.stringify(await send(method, params))); return;
+      const { method, params, sessionId } = JSON.parse(body);
+      const outcome = await send(method, params, sessionId ?? browserSession).then(result => ({ result }), error => ({ error: error.message }));
+      response.setHeader('content-type', 'application/json'); response.end(JSON.stringify({ ...outcome, events: frameEvents.splice(0) })); return;
     }
     const file = path.join(fixtures, path.basename(url.pathname));
     if (file.endsWith('.css')) { response.setHeader('content-type', 'text/css'); response.end(await readFile(file)); return; }
@@ -114,16 +139,20 @@ const profile = await mkdtemp(path.join(os.tmpdir(), 'swp-capture-'));
 const executable = process.env.CHROME_PATH ?? (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : 'google-chrome');
 // Results must not depend on the window or on the scaling of the display.
 const windowArguments = [`--window-size=${process.env.CHROME_WINDOW_SIZE || '1280,900'}`, `--force-device-scale-factor=${process.env.CHROME_SCALE || '1'}`];
-chrome = spawn(executable, [`--headless=${process.env.CHROME_HEADLESS_MODE || 'new'}`, '--no-first-run', '--no-default-browser-check', '--remote-debugging-pipe', ...windowArguments, `--user-data-dir=${profile}`], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
-chrome.stdio[4].on('data', chunk => {
-  buffer += chunk;
-  while (buffer.includes('\0')) {
-    const offset = buffer.indexOf('\0'), packet = buffer.slice(0, offset); buffer = buffer.slice(offset + 1);
-    if (!packet) continue;
-    const message = JSON.parse(packet), task = pending.get(message.id);
-    if (task) { pending.delete(message.id); message.error ? task.reject(Error(message.error.message)) : task.resolve(message.result); }
-  }
-});
+const launch = (...more) => {
+  chrome = spawn(executable, [`--headless=${process.env.CHROME_HEADLESS_MODE || 'new'}`, '--no-first-run', '--no-default-browser-check', '--remote-debugging-pipe', '--site-per-process', ...windowArguments, ...more, `--user-data-dir=${profile}`], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+  chrome.stdio[4].on('data', chunk => {
+    buffer += chunk;
+    while (buffer.includes('\0')) {
+      const offset = buffer.indexOf('\0'), packet = buffer.slice(0, offset); buffer = buffer.slice(offset + 1);
+      if (!packet) continue;
+      const message = JSON.parse(packet), task = pending.get(message.id);
+      if (task) { pending.delete(message.id); message.error ? task.reject(Error(message.error.message)) : task.resolve(message.result); }
+      if (message.method === 'Target.attachedToTarget' && message.sessionId) frameEvents.push({ ...message, sessionId: message.sessionId === browserSession ? undefined : message.sessionId });
+    }
+  });
+};
+const close = async () => { chrome.kill('SIGTERM'); await wait(500); };
 
 const { getDocument, OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
 async function readPdf(base64) {
@@ -132,6 +161,7 @@ async function readPdf(base64) {
   const pages = [];
   const scales = [];
   const items = [];
+  const fills = [];
   let text = '';
   try {
     for (let n = 1; n <= document.numPages; n++) {
@@ -146,6 +176,7 @@ async function readPdf(base64) {
         if (operators.fnArray[i] === OPS.transform) transforms.push(operators.argsArray[i][0]);
       }
       scales.push(transforms.length === 2 ? transforms[0] * transforms[1] : undefined);
+      fills.push(...operators.argsArray.filter((_, i) => operators.fnArray[i] === OPS.setFillRGBColor).map(([color]) => color));
       const content = (await page.getTextContent()).items;
       text += content.map(item => item.str || '').join(' ') + ' ';
       // Sizes and baselines in CSS px, measured from the top of the document.
@@ -155,7 +186,7 @@ async function readPdf(base64) {
       }
     }
   } finally { await task.destroy(); }
-  return { pages, scales, items, total: pages.reduce((sum, height) => sum + height, 0), text };
+  return { pages, scales, items, fills, total: pages.reduce((sum, height) => sum + height, 0), text };
 }
 
 function feedItems(text) {
@@ -167,10 +198,15 @@ function feedItems(text) {
   return { count: ids.length, duplicates: ids.length - unique.size, missing, last };
 }
 
+launch();
 try {
-  console.log('Browser', (await send('Browser.getVersion', {}, null)).product);
-  const target = await send('Target.createTarget', { url: 'about:blank' }, null);
-  browserSession = (await send('Target.attachToTarget', { targetId: target.targetId, flatten: true }, null)).sessionId;
+  const { product } = await send('Browser.getVersion', {}, null), version = Number(product.match(/\/(\d+)/)[1]);
+  console.log('Browser', product);
+  const openTab = async () => {
+    const target = await send('Target.createTarget', { url: 'about:blank' }, null);
+    browserSession = (await send('Target.attachToTarget', { targetId: target.targetId, flatten: true }, null)).sessionId;
+  };
+  await openTab();
   const evaluate = async expression => {
     const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
@@ -494,6 +530,29 @@ try {
     assert.ok(/feed|chunked/.test(kind) || fromEnd <= 2, `chats: the ${kind} list must go back to its end (${fromEnd})`);
     console.log(`chats.html?${kind} OK`, { messages: found.length, stop: diagnostics.stopReason, pdf: Math.round(pdf.total) });
   }
+  {
+    // Frames of other sites look as on screen: by their rules for the screen, with
+    // their backgrounds and with light text on them. Older versions of Chrome do
+    // not let an extension reach these frames.
+    const { pdf, result } = await run('embedded-frames.html');
+    const count = color => pdf.fills.filter(fill => fill === color).length;
+    if (version >= 125) {
+      const names = ['SAME', 'OTHER', 'OUTER', 'NESTED', 'SANDBOXED'];
+      assert.deepEqual(names.filter(name => !pdf.text.includes(`SCREEN ${name}`)), [], 'frames: rules for the screen');
+      assert.ok(!pdf.text.includes('PAPER'));
+      assert.deepEqual(['#004400', '#ffcc00', '#ffffff'].map(count), [5, 5, 5], 'frames: the backgrounds of page and box, and the text');
+      const { targetInfos } = await send('Target.getTargets', { filter: [{ type: 'iframe' }] }, null);
+      const apart = targetInfos.filter(({ url }) => url.includes('/embedded-frame.html'));
+      assert.deepEqual([apart.length, result.diagnostics.preparedFrames], [4, 4], 'frames: the one of the same site needs nothing');
+      for (const { targetId } of apart) {
+        const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }, null);
+        const { result: left } = await send('Runtime.evaluate', { expression: 'document.adoptedStyleSheets.length' }, sessionId);
+        assert.equal(left.value, 0, 'frames: their styles must be removed');
+      }
+    }
+    assert.ok(pdf.text.includes('HEADER_TOP') && pdf.text.includes('SCREEN SAME') && pdf.text.includes('FOOTER_END'));
+    console.log('embedded-frames.html OK', { prepared: result.diagnostics.preparedFrames });
+  }
   // The window's height decides which rows a list renders at each scroll step.
   for (const [height, query, count] of [[560, '', 60], [757, '', 60], [900, '', 60], [757, '?large', 24]]) {
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height, deviceScaleFactor: 0, mobile: false });
@@ -541,8 +600,27 @@ try {
     assert.ok(mediaRequests <= rendered + 40, `copies must not request media (${mediaRequests} requests for ${rendered} items)`);
     console.log('feed-media.html OK', { items: items.length, built, rendered, mediaRequests });
   }
+  // Chrome prints as if every computer were set to light colors.
+  await close();
+  launch('--blink-settings=preferredColorScheme=0');
+  await openTab();
+  for (const [kind, canvas] of [['root', '#121212'], ['meta', '#121212'], ['rules', '#202830'], ['none', '#ffffff']]) {
+    const { pdf, result } = await run(`dark-computer.html?${kind}`, 1, lines);
+    assert.ok(pdf.text.includes('DARK_RULES') && !pdf.text.includes('LIGHT_RULES'), `dark computer: the rules of the ${kind} page`);
+    assert.ok(result.prepared.prefersDark && result.prepared.isDark === (canvas === '#121212'));
+    const colors = new Set(pdf.fills);
+    assert.ok(colors.has(canvas) && colors.has('#aa5500') && !colors.has('#00aa55'), `dark computer: background and picture of the ${kind} page (${[...colors]})`);
+    assert.ok(colors.has('#121212'), 'dark computer: a section that follows the computer by itself');
+    assert.ok(colors.has('#cc99ff') && !colors.has('#115511'), `dark computer: a vector image with rules of its own on the ${kind} page (${[...colors]})`);
+    assert.equal(colors.has(kind === 'none' ? '#555555' : '#aaaaaa'), true, 'dark computer: header and footer lines that can be read');
+    // Half of a blue background lets the browser's light canvas through, but only
+    // where the page around the frame is drawn in dark colors.
+    assert.equal(colors.has('#7f7fff') || colors.has('#8080ff'), result.prepared.isDark, `dark computer: the frame on the ${kind} page (${[...colors]})`);
+    assert.ok(pdf.text.includes('LIGHT_SECTION') && pdf.text.includes('OWN_SECTION') && pdf.text.includes('LIGHT_FRAME') && pdf.text.includes('FOOTER_END'));
+    console.log(`dark-computer.html?${kind} OK`, { colors: [...colors].join(' ') });
+  }
   console.log('Capture range integration: OK');
 } finally {
-  chrome.kill('SIGTERM'); await wait(500); server.close();
+  await close(); server.close();
   await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

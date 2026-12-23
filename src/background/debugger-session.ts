@@ -24,9 +24,11 @@ export class DebuggerSession {
     this.onCanceled?.();
   };
 
-  async send<T>(method: string, params?: object): Promise<T> {
+  // A frame that runs in a process of its own has a session inside this one.
+  async send<T>(method: string, params?: object, sessionId?: string): Promise<T> {
     if (!this.attached) throw new Error("The debugger is not attached.");
-    return (await chrome.debugger.sendCommand(this.target, method, params)) as T;
+    const target = sessionId === undefined ? this.target : { ...this.target, sessionId };
+    return (await chrome.debugger.sendCommand(target, method, params)) as T;
   }
 
   async detach(): Promise<void> {
