@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Save Web as PDF
 
-> Last updated: 2026-12-22. Published version: 0.5.9 (GitHub and [Chrome Web Store](https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp), both 2026-12-14). The detailed description below is the published one; it changes together with a published version.
+> Last updated: 2026-12-22. Published version: 0.5.9 (GitHub and [Chrome Web Store](https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp), both 2026-12-14). The texts below are those for 0.6.0. The store shows the ones of 0.5.9 until the maintainer has submitted the new version and it has passed the review.
 
 ## Store Listing
 
@@ -21,14 +21,16 @@ A free, open-source Chrome extension that saves web pages as searchable PDFs, pr
 Save the full webpage for offline reading, or remove the parts you don't need before saving.
 
 - Search, select, and copy text in the PDF. Keep the page layout, images, colors, and links where supported.
+- Save web apps, chats, and documents that scroll inside a pane, not only their first screen. Content that appears while you scroll, and long lists and tables that show only a few rows at a time, are saved as well.
 - Save shorter webpages as one continuous PDF page. Longer webpages are split into equal pages, so the PDF ends where the webpage ends.
 - Save infinite-scroll pages such as social media feeds. The extension saves what loads within a set range and stops when no new content appears.
+- Save webpages in the colors you see. If your computer is set to dark colors, webpages that follow this setting stay dark in the PDF. Comment boxes, videos, and other embedded content keep their backgrounds (Chrome 125 or later).
 - Remove unwanted page elements before export. Undo or redo individual edits, or restore everything you removed.
 - Preview the PDF and choose where to save it. The suggested filename comes from the webpage title, and you can edit it before downloading.
 - Optionally add the source URL, save time, or both to the first-page header, the last-page footer, or both.
 - Use your browser's language or choose from 52 interface languages, including right-to-left layouts for Arabic, Hebrew, and Persian.
 
-To save a webpage, open Save Web as PDF from the Chrome toolbar. Choose Save Full Page to export it immediately, or Edit Before Saving to clean it up first. In the preview, click Download PDF to save the file.
+To save a webpage, open Save Web as PDF from the Chrome toolbar. Choose Save Full Page to export it immediately, or Edit Before Saving to clean it up first. In the preview, click Download PDF to save the file. You can use other tabs while a webpage is being saved.
 
 The extension processes the webpage and generates the PDF locally in Chrome. Your webpage and PDF stay on your device. No account is required.
 
@@ -109,14 +111,15 @@ For 0.6.0:
 
 - [x] ZIP with `manifest.json` at its root, checked by `npm run package` and `npm run verify:release`; permissions unchanged
 - [x] New popup screenshot prepared
-- [ ] Maintainer accepts the test ZIP on Windows
-- [ ] Maintainer approves the release
-- [ ] Website privacy policy updated from `PRIVACY.md`
+- [x] Maintainer accepted the fifth test ZIP on 2026-12-22 (functions with the third, the icon with the fourth and fifth)
+- [x] Maintainer approved pushing `main` and asked for the release texts
+- [ ] GitHub Release `v0.6.0` created by the maintainer
+- [ ] Website privacy policy updated from `PRIVACY.md`, before the store submission
 - [ ] New ZIP, screenshot and store icon uploaded to the Developer Dashboard; `debugger` justification updated from the table above
 
 ## Version History
 
-### 0.6.0 — 2026-12-22 (test build; not published)
+### 0.6.0 — 2026-12-22 (accepted by the maintainer; not published yet)
 
 - Content that appears only while scrolling (entrance animations) is saved instead of left blank
 - Pages that scroll inside a pane, such as web apps, chats and mail, are saved in full instead of only their first screen; chats that load older messages are saved with the newest ones

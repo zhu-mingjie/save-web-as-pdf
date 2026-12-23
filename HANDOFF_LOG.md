@@ -2,6 +2,14 @@
 
 Dated history of development sessions, newest first. An entry describes the state at its own time and is not corrected later; the current state is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Add an entry when it will help the next session: what changed and why, what was checked, what was not, and what is open.
 
+### 2026-12-22 — Claude (0.6.0 accepted and pushed, texts for its publication, handover)
+
+- **Request:** the maintainer accepted the fifth test ZIP and asked to push `main` and update the descriptions on GitHub. He publishes the Release and the store version himself and continues the project with GPT-based tools for a while.
+- **What changed:** documents only. `README.md` and the listing text in `CHROMEWEBSTORE.md` describe 0.6.0 (pages that scroll inside a pane, content that appears on scroll, colors as on screen, Chrome's debugging bar, boxes of other extensions). `AGENTS.md` names the commit line that Codex may add by default as an example of what is not allowed.
+- **Handed over outside of the repository:** the ZIP to publish (built from `632afa3`, the same file as the fifth test ZIP), the English texts for the GitHub Release, the Chrome Web Store and the website's privacy policy with instructions in Chinese, and a handover document in Chinese that points to the files here.
+- **Not in the repository, on purpose:** the 307 saved copies of real pages, which are other people's content, and the scripts for comparing PDFs with screenshots, which were written for the occasion. How both were made and used is in this log and in the test plan, in enough detail to do it again.
+- **State:** everything is on `main`. Open: the publication (section 12 of `PROJECT_CONTEXT.md`), and then the notes that still name 0.5.9 as the published version.
+
 ### 2026-12-22 — Claude (0.6.0 test candidate: icon for dark toolbars)
 
 - **Request:** the maintainer found no problem with the functions of the third test ZIP, but could not see the icon on Chrome's dark toolbar. He asked for a very thin white line around it, like the one of Tampermonkey, in the color of the light toolbar, and then for a still thinner one.

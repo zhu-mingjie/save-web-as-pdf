@@ -260,7 +260,7 @@ npm run verify:release  # Validate an existing release artifact
 - GitHub Releases and store submissions are created by the maintainer; coding sessions are refused tag pushes and Release creation (HTTP 403) and hand those steps over with exact text.
 - `main` is the only branch.
 
-### 0.6.0 (test candidate, not published)
+### 0.6.0 (accepted by the maintainer, on `main`, not published yet)
 
 A review of the whole project on 2026-12-22 listed 44 points; the maintainer approved all but two of them (14: reloading the preview page still ends it, by decision; 31: the duplicated test harness stays) and kept the last-page optimizer unchanged. The version contains:
 
@@ -279,9 +279,10 @@ A review of the whole project on 2026-12-22 listed 44 points; the maintainer app
 
 ### Next recommended steps
 
-1. The maintainer found no problem with the functions of the third 0.6.0 ZIP. The fifth differs from it by the icons only and waits for his look at them. Until then, nothing is pushed and the version number stays.
-2. After acceptance: push `main`, publish `v0.6.0`, then update the README features and the store listing text (section 15), the store screenshot and the website's privacy policy.
-3. Open, no decision needed now: moving popup tests out of `scripts/test-last-page-integration.mjs`; sharing the Chrome test harness between the four browser suites.
+1. The maintainer accepted 0.6.0 on 2026-12-22 and publishes it himself, in this order: the GitHub Release `v0.6.0` with the accepted ZIP (SHA-256 in [PRE_RELEASE_TEST_PLAN.md](PRE_RELEASE_TEST_PLAN.md)), the changes of `PRIVACY.md` on the website, and the submission to the Chrome Web Store (ZIP, description, `debugger` justification, popup screenshot and store icon, all in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md)). He has the texts for all three.
+2. Once it is published, record the dates here and in `CHROMEWEBSTORE.md`, where 0.5.9 is still named as the published version.
+3. Reports from users about 0.6.0 come first: live websites, real password managers, Windows and macOS were not part of the automated checks.
+4. Open, no decision needed now: moving popup tests out of `scripts/test-last-page-integration.mjs`; sharing the Chrome test harness between the four browser suites.
 
 ## 13. Known Issues and Technical Debt
 
@@ -324,7 +325,7 @@ This section is the default authorization model for future AI-assisted work in t
 
 ## 15. AI Agent Working Rules
 
-- **Public descriptions follow published releases (maintainer, 2026-12-10).** `README.md` (the GitHub homepage) and the listing text in `CHROMEWEBSTORE.md` describe the latest published GitHub Release, not unreleased work on `main`. Change them only after the maintainer confirms, normally when they publish the release that ships the change. The 52-language text was applied after `v0.5.9` was published.
+- **Public descriptions follow published releases (maintainer, 2026-12-10).** `README.md` (the GitHub homepage) and the listing text in `CHROMEWEBSTORE.md` describe the latest published GitHub Release, not unreleased work on `main`. Change them only after the maintainer confirms, normally when they publish the release that ships the change. The 52-language text was applied after `v0.5.9` was published. The texts for 0.6.0 were changed at his request when `main` was pushed, shortly before the Release.
 
 - Treat this file as the primary cross-session context. Read it before planning substantive work.
 - Verify statements against repository files and current Git state. Label unknowns; never invent infrastructure, commands, credentials, or historical rationale.
