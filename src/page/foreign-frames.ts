@@ -37,6 +37,15 @@ function remove(frame: HTMLElement): void {
   frame.remove();
 }
 
+// Changes a frame outside of the page and puts it in again at its place. What it was
+// loading is given up for certain, and the history of the tab gets no new step.
+function renew(frame: HTMLElement, change: () => void): void {
+  const { parentNode, nextSibling } = frame;
+  frame.remove();
+  change();
+  parentNode?.insertBefore(frame, nextSibling);
+}
+
 // Some extensions add their frame again as soon as it is gone. Such a frame stays
 // where it is, empty and hidden, and takes the place of the first one.
 function removeOrEmpty(frame: HTMLElement): void {
@@ -46,9 +55,11 @@ function removeOrEmpty(frame: HTMLElement): void {
   const address = addressOf(frame);
   const replaced = removed.findIndex((old) => addressOf(old.frame) === address && (old.parent === frame.parentNode || !old.parent.isConnected));
   if (replaced >= 0) removed.splice(replaced, 1);
-  emptied.push({ frame, address, style: frame.getAttribute("style") });
-  frame.setAttribute(attributeOf(frame), "about:blank");
-  frame.style.setProperty("display", "none", "important");
+  if (!emptied.some((old) => old.frame === frame)) emptied.push({ frame, address, style: frame.getAttribute("style") });
+  renew(frame, () => {
+    frame.setAttribute(attributeOf(frame), "about:blank");
+    frame.style.setProperty("display", "none", "important");
+  });
 }
 
 function watch(root: PageRoot): void {
@@ -70,27 +81,26 @@ function checkAdded(records: MutationRecord[]): void {
 }
 
 // Takes out the frames in the page, and from then on those that are added.
-// Answers how many there were. A page that Chrome refused is searched thoroughly.
+// Answers how many there have been so far. A page that Chrome refused is searched
+// thoroughly.
 export function takeOutForeignFrames(isRefused = false): number {
   observer ??= new MutationObserver(checkAdded);
   for (const root of pageRoots(isRefused)) {
     root.querySelectorAll<HTMLElement>(FOREIGN_FRAME).forEach(remove);
     watch(root);
   }
-  return removed.length;
+  return changes;
 }
 
 export function putBackForeignFrames(): void {
   observer?.disconnect();
   observer = null;
   for (const { frame, address, style } of emptied) {
-    const { parentNode, nextSibling } = frame;
-    // Put in anew, a frame loads without leaving a step in the history of the tab.
-    frame.remove();
-    frame.setAttribute(attributeOf(frame), address);
-    if (style === null) frame.removeAttribute("style");
-    else frame.setAttribute("style", style);
-    parentNode?.insertBefore(frame, nextSibling);
+    renew(frame, () => {
+      frame.setAttribute(attributeOf(frame), address);
+      if (style === null) frame.removeAttribute("style");
+      else frame.setAttribute("style", style);
+    });
   }
   for (const { frame, parent, next } of removed.reverse()) {
     if (!frame.isConnected) parent.insertBefore(frame, next?.parentNode === parent ? next : null);

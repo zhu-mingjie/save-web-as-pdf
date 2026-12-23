@@ -13,6 +13,16 @@ declare global {
 
 let preparationController: AbortController | null = null;
 
+// A tab in the background takes its time to finish the clean-up. The page itself is
+// restored at once, and nothing else has to wait.
+function restorePage(): Promise<void> {
+  preparationController?.abort();
+  preparationController = null;
+  const finished = cleanupPage();
+  putBackForeignFrames();
+  return finished;
+}
+
 if (!window.__swpPageAgentInstalled) {
   window.__swpPageAgentInstalled = true;
   chrome.runtime.onMessage.addListener((message: RuntimeRequest, _sender, sendResponse) => {
@@ -33,9 +43,7 @@ if (!window.__swpPageAgentInstalled) {
       return true;
     }
     if (message.type === "CANCEL_PAGE_PREPARATION") {
-      preparationController?.abort();
-      preparationController = null;
-      cleanupPage().finally(putBackForeignFrames)
+      restorePage()
         .then(() => sendResponse({ ok: true }))
         .catch((error: unknown) =>
           sendResponse({ ok: false, error: visibleError(error) })
@@ -62,9 +70,7 @@ if (!window.__swpPageAgentInstalled) {
       return undefined;
     }
     if (message.type === "CLEANUP_PAGE") {
-      preparationController?.abort();
-      preparationController = null;
-      cleanupPage().finally(putBackForeignFrames)
+      restorePage()
         .then(() => sendResponse({ ok: true }))
         .catch((error: unknown) =>
           sendResponse({ ok: false, error: visibleError(error) })

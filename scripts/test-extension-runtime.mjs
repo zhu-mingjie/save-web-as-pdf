@@ -29,7 +29,7 @@ const pages={
 };
 // Another extension that puts frames of its own into the last page: between its
 // elements, into a closed shadow tree, again as soon as it is gone, and whenever
-// the page is scrolled.
+// the page is scrolled or printed.
 const manager={
  'manifest.json':JSON.stringify({manifest_version:3,name:'Manager',version:'1',content_scripts:[{matches:['http://127.0.0.1/manager'],js:['content.js']}],web_accessible_resources:[{resources:['frame.html'],matches:['http://127.0.0.1/*']}]}),
  'frame.html':'MANAGER',
@@ -37,7 +37,7 @@ const manager={
   const keep=name=>{if(!document.getElementById(name))add(document.body,name)};
   add(document.body,'menu',document.getElementById('second'));
   add(document.body.appendChild(document.createElement('div')).attachShadow({mode:'closed'}),'closed');
-  keep('bar');new MutationObserver(()=>keep('bar')).observe(document.body,{childList:true});addEventListener('scroll',()=>keep('late'));`
+  keep('bar');new MutationObserver(()=>keep('bar')).observe(document.body,{childList:true});addEventListener('scroll',()=>keep('late'));addEventListener('beforeprint',()=>keep('print'));`
 };
 const server=createServer((request,response)=>{response.setHeader('content-type','text/html; charset=utf-8');response.end(pages[request.url]??'<!doctype html><meta charset="utf-8"><title>Controlled 中文</title><style>html,body{margin:0;width:960px;height:100%}main{height:19500px;display:flex;flex-direction:column;justify-content:space-between}</style><main><p>START 中文</p><a href="https://example.com/end">END 最后一行</a></main>');});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -394,8 +394,8 @@ try{
        expect(await frames() === 'menu after P,closed after undefined,bar after DIV', 'The other extension must have its frames in the page', await frames());
        const steps = await evaluateIn(page.sessionId, 'history.length');
        await exportPage(page);
-       await until('frames after the export', async () => await loaded() === 'bar,closed,late,menu');
-       expect(await frames() === 'menu after P,closed after undefined,bar after DIV,late after IFRAME', 'Every frame must be back at its place, once', await frames());
+       await until('frames after the export', async () => await loaded() === 'bar,closed,late,menu,print');
+       expect(await frames() === 'menu after P,closed after undefined,bar after DIV,late after IFRAME,print after IFRAME', 'Every frame must be back at its place, once', await frames());
        expect(await evaluateIn(page.sessionId, 'history.length') === steps, 'The history of the tab must stay as it was', steps);
        console.log('Pages with frames of another extension can be saved OK', await frames());
      } finally { await rm(directory, { recursive: true, force: true }); }

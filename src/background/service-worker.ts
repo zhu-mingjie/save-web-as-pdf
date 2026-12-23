@@ -101,6 +101,8 @@ async function sendToTab<T>(tabId: number, message: RuntimeRequest): Promise<T> 
 }
 
 const PAGE_AGENT = "page/page-agent.js";
+// A frame is taken out when it is added, and emptied when it is added again.
+const PRINT_ATTEMPTS = 3;
 
 // Chrome refuses a page that holds a frame of another extension, such as the menu
 // of a password manager. The page agent takes these frames out for the export.
@@ -114,14 +116,15 @@ async function attachDebugger(tabId: number, session: DebuggerSession): Promise<
       .catch(() => undefined);
     if (!response?.ok || !response.data) throw error;
   }
-  // The browser learns a moment after the page that they are gone.
+  // The browser learns a moment after the page that they are gone. Some extensions
+  // try to add them again right away, which would end the session.
   for (let attempt = 1; ; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
     try {
       await session.attach();
       return;
     } catch (error) {
       if (attempt >= 10) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 50));
     }
   }
 }
@@ -199,7 +202,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     await assertExportActive(tabId, operationId);
     const metadata = createLiveSourcePageMetadata(capturedMetadata, page.title, page.url);
     if (mode === "edit") await hideEditorForExport(tabId);
-    const { pdf, optimizeLastPage, diagnostics } = await generatePdf(tabId, page, {
+    const print = () => generatePdf(tabId, page, {
       pinViewportSizes: async () => {
         const response = await sendToTab<{ ok: boolean; data?: number; error?: string }>(tabId, { type: "PIN_VIEWPORT_SIZES" });
         if (!response?.ok) throw new UserFacingError(response?.error ?? "");
@@ -211,6 +214,18 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
         return response.data;
       }
     }, debuggerSession);
+    // Chrome ends the session when another extension adds a frame to the page. The
+    // page agent takes that out at once, and the page is printed once more.
+    let printed: Awaited<ReturnType<typeof print>> | undefined;
+    for (let attempt = 1; !printed; attempt += 1) {
+      await attachDebugger(tabId, debuggerSession);
+      printed = await print().catch(async (error: unknown) => {
+        const isCanceled = await exportWasCanceled(tabId, operationId) || debuggerSession.canceled;
+        if (isCanceled || !debuggerSession.lost || attempt >= PRINT_ATTEMPTS) throw error;
+        return undefined;
+      });
+    }
+    const { pdf, optimizeLastPage, diagnostics } = printed;
     await assertExportActive(tabId, operationId);
     const id = crypto.randomUUID();
     pendingPdfId = id;
