@@ -219,6 +219,7 @@ try {
     if (file.startsWith('cross-origin') || file.startsWith('absolute-viewport')) {
       await evaluate(`new Promise(resolve => { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'http://localhost:${port}/cross-origin-viewport-height.css'; link.onload = resolve; document.head.append(link); })`);
     }
+    if (file.startsWith('embedded-frames')) await evaluate('scrolled.then(() => true)');
     await wait(200);
     await evaluate(bundle.outputFiles[0].text);
   };

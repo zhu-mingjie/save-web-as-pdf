@@ -18,8 +18,9 @@ document.write(`<div class="screen">SCREEN ${name}</div><div class="paper">PAPER
 if (inner) document.write(`<iframe src="${inner}"></iframe>`);
 if (scrolled) {
   document.body.style.padding = `${scrolled}px 0 1000px`;
-  scrollTo(0, scrolled);
-  addEventListener('scroll', () => seen.push(scrollY));
+  addEventListener('scroll', () => { seen.push(scrollY); parent.postMessage('scrolled', '*'); });
+  // A frame of another site gets its size a little later.
+  const timer = setInterval(() => { scrollTo(0, scrolled); if (scrollY > 0) clearInterval(timer); }, 10);
 }
 </script>
 </body>
