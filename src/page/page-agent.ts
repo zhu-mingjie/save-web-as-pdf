@@ -1,5 +1,6 @@
 import type { RuntimeRequest } from "../shared/messages";
 import { initializeI18n, visibleError } from "../shared/i18n";
+import { putBackForeignFrames, takeOutForeignFrames } from "./foreign-frames";
 import {
   cleanupPage, describeHorizontalOverflow, freezeViewportSizes, neutralizeHorizontalOverflow, preparePage, undoHorizontalOverflow
 } from "./page-preparer";
@@ -15,7 +16,12 @@ let preparationController: AbortController | null = null;
 if (!window.__swpPageAgentInstalled) {
   window.__swpPageAgentInstalled = true;
   chrome.runtime.onMessage.addListener((message: RuntimeRequest, _sender, sendResponse) => {
+    if (message.type === "TAKE_OUT_FOREIGN_FRAMES") {
+      sendResponse({ ok: true, data: takeOutForeignFrames(true) });
+      return undefined;
+    }
     if (message.type === "PREPARE_PAGE") {
+      takeOutForeignFrames();
       preparationController?.abort();
       preparationController = new AbortController();
       const signal = preparationController.signal;
@@ -29,7 +35,7 @@ if (!window.__swpPageAgentInstalled) {
     if (message.type === "CANCEL_PAGE_PREPARATION") {
       preparationController?.abort();
       preparationController = null;
-      cleanupPage()
+      cleanupPage().finally(putBackForeignFrames)
         .then(() => sendResponse({ ok: true }))
         .catch((error: unknown) =>
           sendResponse({ ok: false, error: visibleError(error) })
@@ -58,7 +64,7 @@ if (!window.__swpPageAgentInstalled) {
     if (message.type === "CLEANUP_PAGE") {
       preparationController?.abort();
       preparationController = null;
-      cleanupPage()
+      cleanupPage().finally(putBackForeignFrames)
         .then(() => sendResponse({ ok: true }))
         .catch((error: unknown) =>
           sendResponse({ ok: false, error: visibleError(error) })

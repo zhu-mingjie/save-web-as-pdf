@@ -8,6 +8,7 @@ export type RuntimeRequest =
   | { type: "EDIT_SAVE_REQUEST"; metadata: SourcePageMetadata }
   | { type: "CANCEL_EXPORT"; tabId?: number }
   | { type: "EXPORT_STATUS"; tabId: number }
+  | { type: "TAKE_OUT_FOREIGN_FRAMES" }
   | { type: "PREPARE_PAGE"; decorations?: ExportDecorations }
   | { type: "CANCEL_PAGE_PREPARATION" }
   | { type: "CLEANUP_PAGE" }

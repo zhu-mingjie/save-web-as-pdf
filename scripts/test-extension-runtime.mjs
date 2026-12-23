@@ -21,7 +21,23 @@ const pages={
  // A closed shadow tree and a constructed sheet: only an extension can read both.
  '/closed':page('Closed',`<div id="host"></div><div class="tall">TALL</div><div style="height:1200px">END</div><script>
   host.attachShadow({mode:"closed"}).innerHTML='<style>div{height:100vh}</style><div>HERO</div>';customElements.define("closed-part",class extends HTMLElement{constructor(){super();this.attachShadow({mode:"closed"}).innerHTML='<style>div{height:100vh}</style><div>PART</div>'}});
-  host.replaceWith(document.createElement("closed-part"));const sheet=new CSSStyleSheet();sheet.replaceSync(".tall{height:50vh}");document.adoptedStyleSheets=[sheet]</script>`)
+  host.replaceWith(document.createElement("closed-part"));const sheet=new CSSStyleSheet();sheet.replaceSync(".tall{height:50vh}");document.adoptedStyleSheets=[sheet]</script>`),
+ // Another host name is another site, whose frame runs in a process of its own.
+ '/frames':page('Frames','<script>document.write(`<iframe src="${location.origin.replace("127.0.0.1","localhost")}/comments"></iframe>`)</script>END'),
+ '/comments':page('Comments','COMMENTS'),
+ '/manager':page('Manager','<p id="first">FIRST</p><p id="second">SECOND</p><div style="height:2500px"></div>END')
+};
+// Another extension that puts frames of its own into the last page: between its
+// elements, into a closed shadow tree, again as soon as it is gone, and whenever
+// the page is scrolled.
+const manager={
+ 'manifest.json':JSON.stringify({manifest_version:3,name:'Manager',version:'1',content_scripts:[{matches:['http://127.0.0.1/manager'],js:['content.js']}],web_accessible_resources:[{resources:['frame.html'],matches:['http://127.0.0.1/*']}]}),
+ 'frame.html':'MANAGER',
+ 'content.js':`const add=(parent,name,next=null)=>{const frame=document.createElement('iframe');frame.id=name;frame.src=chrome.runtime.getURL('frame.html')+'?'+name;parent.insertBefore(frame,next)};
+  const keep=name=>{if(!document.getElementById(name))add(document.body,name)};
+  add(document.body,'menu',document.getElementById('second'));
+  add(document.body.appendChild(document.createElement('div')).attachShadow({mode:'closed'}),'closed');
+  keep('bar');new MutationObserver(()=>keep('bar')).observe(document.body,{childList:true});addEventListener('scroll',()=>keep('late'));`
 };
 const server=createServer((request,response)=>{response.setHeader('content-type','text/html; charset=utf-8');response.end(pages[request.url]??'<!doctype html><meta charset="utf-8"><title>Controlled 中文</title><style>html,body{margin:0;width:960px;height:100%}main{height:19500px;display:flex;flex-direction:column;justify-content:space-between}</style><main><p>START 中文</p><a href="https://example.com/end">END 最后一行</a></main>');});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -319,15 +335,20 @@ try{
      await until('source page after the export', async () => await markup() === original);
      console.log('Editor removes every kind of element and keeps its work after a cancel or a failure OK');
    }
-   {
+   // Exports a page. The preview writes figures about the export to its console.
+   const exportPage = async page => {
      const before = await previews();
-     await (await openPopup(await openPage('/closed'))).click('save');
-     const sessionId = await attach(await newPreview(before, 'export of a page with a closed shadow tree'));
+     await (await openPopup(page)).click('save');
+     const sessionId = await attach(await newPreview(before, 'export'));
      await send('Runtime.enable', {}, sessionId);
      const report = await until('print diagnostics', () => events.find(event => event.sessionId === sessionId && event.method === 'Runtime.consoleAPICalled' && event.params.args[0]?.value === 'PDF print diagnostics:'));
-     const { result } = await send('Runtime.callFunctionOn', { objectId: report.params.args[1].objectId, functionDeclaration: 'function(){ return { prints: this.attempts.length, pinned: this.pinnedViewportSizes, frozen: this.preparation.viewportRulesFrozen }; }', returnByValue: true }, sessionId);
-     expect(result.value.prints === 1 && result.value.pinned === 0 && result.value.frozen === 2, 'Viewport lengths in closed trees and constructed sheets must be known before printing', result.value);
-     console.log('Closed shadow trees and constructed sheets are readable OK', result.value);
+     const { result } = await send('Runtime.callFunctionOn', { objectId: report.params.args[1].objectId, functionDeclaration: 'function(){ return { prints: this.attempts.length, pinned: this.pinnedViewportSizes, frozen: this.preparation.viewportRulesFrozen, frames: this.preparedFrames }; }', returnByValue: true }, sessionId);
+     return { sessionId, figures: result.value };
+   };
+   {
+     const { sessionId, figures } = await exportPage(await openPage('/closed'));
+     expect(figures.prints === 1 && figures.pinned === 0 && figures.frozen === 2, 'Viewport lengths in closed trees and constructed sheets must be known before printing', figures);
+     console.log('Closed shadow trees and constructed sheets are readable OK', figures);
 
      // Saving again after a failure clears the old message.
      const save = async writable => {
@@ -341,6 +362,43 @@ try{
      const saved = await evaluateIn(sessionId, 'saved.slice(0, 5).text().then(start => ({ start, type: saved.type }))');
      expect(message === '' && saved.start === '%PDF-' && saved.type === 'application/pdf', 'A successful save must clear the message', { message, saved });
      console.log('Preview saves again after a failure OK');
+   }
+   {
+     const page = await openPage('/frames');
+     const { figures } = await exportPage(page);
+     const [comments] = await targetsWith('/comments');
+     const left = await evaluateIn(await attach(comments.targetId), 'document.adoptedStyleSheets.length');
+     expect(figures.frames === 1 && left === 0, 'A frame of another site must be prepared, and nothing may be left in it', { figures, left });
+     console.log('Frames of other sites are prepared through the debugger OK', figures);
+   }
+   {
+     const directory = await mkdtemp(path.join(os.tmpdir(), 'swp-manager-'));
+     try {
+       for (const [name, content] of Object.entries(manager)) await writeFile(path.join(directory, name), content);
+       await send('Extensions.loadUnpacked', { path: directory });
+       const page = await openPage('/manager');
+       // Every frame with what comes before it, also in closed trees.
+       const frames = async () => {
+         const { root } = await send('DOM.getDocument', { depth: -1, pierce: true }, page.sessionId);
+         const found = [];
+         const visit = (node, previous) => {
+           const attributes = node.attributes ?? [];
+           if (node.nodeName === 'IFRAME') found.push(`${attributes[attributes.indexOf('id') + 1]} after ${previous?.nodeName}`);
+           for (const children of [node.children ?? [], node.shadowRoots ?? []]) children.forEach((child, index) => visit(child, children[index - 1]));
+         };
+         visit(root);
+         return found.join();
+       };
+       const loaded = async () => (await targetsWith('/frame.html?')).map(({ url }) => url.split('?')[1]).sort().join();
+       await until('frames of the other extension', async () => await loaded() === 'bar,closed,menu');
+       expect(await frames() === 'menu after P,closed after undefined,bar after DIV', 'The other extension must have its frames in the page', await frames());
+       const steps = await evaluateIn(page.sessionId, 'history.length');
+       await exportPage(page);
+       await until('frames after the export', async () => await loaded() === 'bar,closed,late,menu');
+       expect(await frames() === 'menu after P,closed after undefined,bar after DIV,late after IFRAME', 'Every frame must be back at its place, once', await frames());
+       expect(await evaluateIn(page.sessionId, 'history.length') === steps, 'The history of the tab must stay as it was', steps);
+       console.log('Pages with frames of another extension can be saved OK', await frames());
+     } finally { await rm(directory, { recursive: true, force: true }); }
    }
  }
 }finally{processChrome.kill('SIGTERM');await wait(1000);server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});}

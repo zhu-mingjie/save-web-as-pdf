@@ -100,8 +100,34 @@ async function sendToTab<T>(tabId: number, message: RuntimeRequest): Promise<T> 
   return (await chrome.tabs.sendMessage(tabId, message)) as T;
 }
 
+const PAGE_AGENT = "page/page-agent.js";
+
+// Chrome refuses a page that holds a frame of another extension, such as the menu
+// of a password manager. The page agent takes these frames out for the export.
+async function attachDebugger(tabId: number, session: DebuggerSession): Promise<void> {
+  try {
+    await session.attach();
+    return;
+  } catch (error) {
+    const response = await injectFile(tabId, PAGE_AGENT)
+      .then(() => sendToTab<MessageResponse<number>>(tabId, { type: "TAKE_OUT_FOREIGN_FRAMES" }))
+      .catch(() => undefined);
+    if (!response?.ok || !response.data) throw error;
+  }
+  // The browser learns a moment after the page that they are gone.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await session.attach();
+      return;
+    } catch (error) {
+      if (attempt >= 10) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+}
+
 async function prepareTab(tabId: number, decorations: ExportDecorations): Promise<PrepareResult> {
-  await injectFile(tabId, "page/page-agent.js");
+  await injectFile(tabId, PAGE_AGENT);
   const response = await sendToTab<PrepareResponse>(tabId, { type: "PREPARE_PAGE", decorations });
   if (!response.ok || !response.data) {
     throw response.ok ? userError("errorMissingDimensions") : new UserFacingError(response.error);
@@ -146,7 +172,7 @@ async function cancelExport(tabId: number): Promise<boolean> {
 async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: SourcePageMetadata): Promise<void> {
   const startedAt = Date.now();
   const operationId = await beginExportSession(tabId);
-  let prepared = false;
+  let touchesPage = false;
   let pendingPdfId: string | undefined;
   let previewTabId: number | undefined;
   const debuggerSession = new DebuggerSession(tabId, () => void cancelExport(tabId).catch(() => undefined));
@@ -165,11 +191,11 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     await assertExportActive(tabId, operationId);
     // A tab in the background paints no frames and slows its timers down, so
     // preparation would stall as soon as the user switches tabs.
-    await debuggerSession.attach();
+    touchesPage = true;
+    await attachDebugger(tabId, debuggerSession);
     await debuggerSession.send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => undefined);
     await assertExportActive(tabId, operationId);
     const page = await prepareTab(tabId, decorations);
-    prepared = true;
     await assertExportActive(tabId, operationId);
     const metadata = createLiveSourcePageMetadata(capturedMetadata, page.title, page.url);
     if (mode === "edit") await hideEditorForExport(tabId);
@@ -214,7 +240,7 @@ async function exportTab(tabId: number, mode: ExportMode, capturedMetadata: Sour
     try {
       await debuggerSession.detach();
       if (pendingPdfId) await deletePdf(pendingPdfId).catch(() => undefined);
-      if (prepared) await cleanupTab(tabId);
+      if (touchesPage) await cleanupTab(tabId);
       // A cancel arriving during source cleanup must also stop a preview that
       // was just opened; closing its document aborts its worker and revokes URLs.
       if (previewTabId !== undefined && await exportWasCanceled(tabId, operationId)) {
