@@ -29,6 +29,9 @@ document.write({
 <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='20'%3E%3Cstyle%3Erect{fill:%23115511}@media (prefers-color-scheme:dark){rect{fill:%23cc99ff}}%3C/style%3E%3Crect width='90' height='20'/%3E%3C/svg%3E">
 <div class="light">LIGHT_SECTION <div class="own">OWN_SECTION</div></div>
 <iframe srcdoc="<style>body { margin: 0; background: rgb(0 0 255 / 50%); }</style>LIGHT_FRAME"></iframe>
+<iframe src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' style='background: rgb(255 0 0 / 50%25)'/%3E"></iframe>
+<iframe id="unused"></iframe>
+<script>document.querySelector('#unused').contentDocument.body.style.background = 'rgb(0 255 0 / 50%)';</script>
 <footer>FOOTER_END</footer>
 </body>
 </html>

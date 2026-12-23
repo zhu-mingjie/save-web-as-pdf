@@ -50,7 +50,7 @@ const framesIn = ({ childFrames = [] }: FrameTree): string[] =>
 
 // Runs inside a frame. Keep it self-contained: it gets what it needs as arguments.
 function dressFrame(
-  colorsOf: typeof documentColors, isOwnerDark: boolean, isPrintedPlain: boolean, keptMs: number
+  colorsOf: typeof documentColors, isOwnerDark: boolean, isPrintedPlain: boolean, isPrintedApart: boolean, keptMs: number
 ): void {
   const { prefersDark, isDark, isAutomatic, background, canvas } = colorsOf();
   const root = document.documentElement;
@@ -64,25 +64,62 @@ function dressFrame(
   // What lies behind everything belongs to no element. To have it printed, there
   // is no other way than to draw it once more. A frame shows the page around it
   // where it has no background, unless only one of the two is drawn in dark colors.
-  const isOpaque = isDark(root) !== isOwnerDark;
+  // A frame that nothing was ever loaded into always does.
+  const isUnused = document.URL.startsWith("about:blank") && !navigation.currentEntry;
+  const isOpaque = isDark(root) !== isOwnerDark && !isUnused;
   if (isOpaque || (isPrintedPlain && background)) {
-    const layers = ["image", "position", "size", "repeat"].map((name) => `background-${name}`)
-      .map((name) => `${name}: ${background?.getPropertyValue(name) || "initial"} !important;`).join(" ");
-    const box = getComputedStyle(root, "::before").content === "none" ? "::before" : "::after";
-    rules.push(`:root${box} {
-      all: initial !important; content: "" !important; position: fixed !important; inset: 0 !important;
-      z-index: -2147483648 !important; pointer-events: none !important; ${printed}
-      background-color: ${isOpaque ? `rgb(${canvas})` : background!.backgroundColor} !important; ${layers}
-    }`);
+    const color = isOpaque ? `rgb(${canvas})` : background!.backgroundColor;
+    if (root instanceof SVGElement) {
+      // A drawing cannot hold the box, but its root can have shadows around and inside.
+      rules.push(`:root { box-shadow: 0 0 0 100vmax ${color}, inset 0 0 0 100vmax ${color} !important; }`);
+    } else {
+      // Pictures are placed by the box of the root, or by the window of the frame,
+      // and are repeated from there in all directions.
+      const { left, top, width, height } = background?.backgroundAttachment === "fixed"
+        ? new DOMRect(0, 0, innerWidth, innerHeight) : root.getBoundingClientRect();
+      const layers = ["image", "position", "size", "repeat"].map((name) => `background-${name}`)
+        .map((name) => `${name}: ${background?.getPropertyValue(name) || "initial"} !important;`).join(" ");
+      const box = getComputedStyle(root, "::before").content === "none" ? "::before" : "::after";
+      rules.push(`:root${box} {
+        all: initial !important; content: "" !important; position: fixed !important; padding: 100vmax !important;
+        left: calc(${left}px - 100vmax) !important; top: calc(${top}px - 100vmax) !important;
+        width: ${width}px !important; height: ${height}px !important; background-origin: content-box !important;
+        z-index: -2147483648 !important; pointer-events: none !important; ${printed}
+        background-color: ${color} !important; ${layers}
+      }`);
+    }
   }
+  // Chrome prints a scrolled frame lower than it is, by as much as it is scrolled,
+  // over the page. So it goes to its top, and its content moves up instead. Nobody
+  // can see that, and the scripts of the frame are not told.
+  const { scrollX, scrollY } = window;
+  const isMoved = isPrintedApart && (scrollX !== 0 || scrollY !== 0);
+  if (isMoved) rules.push(`:root { position: relative !important; inset: ${-scrollY}px auto auto ${-scrollX}px !important; }`);
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(rules.join("\n"));
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  const dressed = new AbortController(), quiet = new AbortController();
   const undress = () => {
-    clearTimeout(timer);
+    if (dressed.signal.aborted) return;
+    dressed.abort();
+    // Its scripts can have scrolled the frame meanwhile.
+    const { scrollX: moreX, scrollY: moreY } = window;
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((other) => other !== sheet);
+    if (!isMoved) return;
+    scrollTo({ left: scrollX + moreX, top: scrollY + moreY, behavior: "instant" });
+    requestAnimationFrame(() => setTimeout(() => quiet.abort(), 100));
   };
-  const timer = setTimeout(undress, keptMs);
+  if (isMoved) {
+    for (const type of ["scroll", "scrollend"]) {
+      addEventListener(type, (event) => event.stopImmediatePropagation(), { capture: true, signal: quiet.signal });
+    }
+    // Whoever uses the frame meanwhile gets it back at once.
+    for (const type of ["wheel", "pointerdown", "keydown"]) {
+      addEventListener(type, undress, { capture: true, passive: true, signal: dressed.signal });
+    }
+    scrollTo({ left: 0, top: 0, behavior: "instant" });
+  }
+  setTimeout(undress, keptMs);
   Object.assign(globalThis, { undress });
 }
 
@@ -190,7 +227,8 @@ export class EmbeddedFrames {
     if (this.isOver) return;
     this.dressed.push({ sessionId, contextId });
     await this.session.send("Runtime.evaluate", {
-      expression: `(${dressFrame})(${documentColors}, ${isOwnerDark}, ${sessionId !== undefined}, ${STYLES_KEPT_MS})`, contextId
+      expression: `(${dressFrame})(${documentColors}, ${isOwnerDark}, ${sessionId !== undefined}, ${sessionId !== ownerSessionId}, ${STYLES_KEPT_MS})`,
+      contextId
     }, sessionId);
   }
 

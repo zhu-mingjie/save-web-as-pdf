@@ -13,9 +13,14 @@ iframe { display: block; width: 200px; height: 40px; border: 0; }
 </head>
 <body>
 <script>
-const [name, inner] = location.search.slice(1).split('&');
+const [name, inner, scrolled] = location.search.slice(1).split('&'), seen = [];
 document.write(`<div class="screen">SCREEN ${name}</div><div class="paper">PAPER ${name}</div><div class="box"></div>`);
 if (inner) document.write(`<iframe src="${inner}"></iframe>`);
+if (scrolled) {
+  document.body.style.padding = `${scrolled}px 0 1000px`;
+  scrollTo(0, scrolled);
+  addEventListener('scroll', () => seen.push(scrollY));
+}
 </script>
 </body>
 </html>

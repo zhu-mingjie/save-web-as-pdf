@@ -15,7 +15,8 @@ iframe { display: block; width: 400px; height: 100px; margin: 10px; border: 0; }
 <script>
 const frame = location.href.replace('frames.html', 'frame.html'), other = frame.replace('127.0.0.1', 'localhost');
 document.write(`<iframe src="${frame}?SAME"></iframe><iframe src="${other}?OTHER"></iframe>
-<iframe src="${other}?OUTER&${frame}?NESTED"></iframe><iframe src="${frame}?SANDBOXED" sandbox="allow-scripts"></iframe>`);
+<iframe src="${other}?OUTER&${frame}?NESTED"></iframe><iframe src="${frame}?SANDBOXED" sandbox="allow-scripts"></iframe>
+<iframe id="scrolled" src="${other}?SCROLLED&&300"></iframe>`);
 </script>
 <footer>FOOTER_END</footer>
 </body>

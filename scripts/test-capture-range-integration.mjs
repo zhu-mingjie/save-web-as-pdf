@@ -537,17 +537,20 @@ try {
     const { pdf, result } = await run('embedded-frames.html');
     const count = color => pdf.fills.filter(fill => fill === color).length;
     if (version >= 125) {
-      const names = ['SAME', 'OTHER', 'OUTER', 'NESTED', 'SANDBOXED'];
+      const names = ['SAME', 'OTHER', 'OUTER', 'NESTED', 'SANDBOXED', 'SCROLLED'];
       assert.deepEqual(names.filter(name => !pdf.text.includes(`SCREEN ${name}`)), [], 'frames: rules for the screen');
       assert.ok(!pdf.text.includes('PAPER'));
-      assert.deepEqual(['#004400', '#ffcc00', '#ffffff'].map(count), [5, 5, 5], 'frames: the backgrounds of page and box, and the text');
+      assert.deepEqual(['#004400', '#ffcc00', '#ffffff'].map(count), [6, 6, 6], 'frames: the backgrounds of page and box, and the text');
       const { targetInfos } = await send('Target.getTargets', { filter: [{ type: 'iframe' }] }, null);
       const apart = targetInfos.filter(({ url }) => url.includes('/embedded-frame.html'));
-      assert.deepEqual([apart.length, result.diagnostics.preparedFrames], [4, 4], 'frames: the one of the same site needs nothing');
-      for (const { targetId } of apart) {
+      assert.deepEqual([apart.length, result.diagnostics.preparedFrames], [5, 5], 'frames: the one of the same site needs nothing');
+      const top = await evaluate("document.querySelector('#scrolled').getBoundingClientRect().top");
+      const { baseline } = pdf.items.find(({ text }) => text === 'SCREEN SCROLLED');
+      assert.ok(baseline > top && baseline < top + 20, `frames: one that is scrolled stays at its place (${baseline}, frame at ${top})`);
+      for (const { targetId, url } of apart) {
         const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }, null);
-        const { result: left } = await send('Runtime.evaluate', { expression: 'document.adoptedStyleSheets.length' }, sessionId);
-        assert.equal(left.value, 0, 'frames: their styles must be removed');
+        const { result: left } = await send('Runtime.evaluate', { expression: '[document.adoptedStyleSheets.length, scrollY, ...seen]', returnByValue: true }, sessionId);
+        assert.deepEqual(left.value, url.includes('SCROLLED') ? [0, 300, 300] : [0, 0], 'frames: their styles must be removed, and they must be scrolled as before, without being told');
       }
     }
     assert.ok(pdf.text.includes('HEADER_TOP') && pdf.text.includes('SCREEN SAME') && pdf.text.includes('FOOTER_END'));
@@ -614,8 +617,10 @@ try {
     assert.ok(colors.has('#cc99ff') && !colors.has('#115511'), `dark computer: a vector image with rules of its own on the ${kind} page (${[...colors]})`);
     assert.equal(colors.has(kind === 'none' ? '#555555' : '#aaaaaa'), true, 'dark computer: header and footer lines that can be read');
     // Half of a blue background lets the browser's light canvas through, but only
-    // where the page around the frame is drawn in dark colors.
-    assert.equal(colors.has('#7f7fff') || colors.has('#8080ff'), result.prepared.isDark, `dark computer: the frame on the ${kind} page (${[...colors]})`);
+    // where the page around the frame is drawn in dark colors. So does the red one
+    // of a drawing, but not the green one of a frame that nothing was loaded into.
+    const shinesThrough = [['#7f7fff', '#8080ff'], ['#ff7f7f', '#ff8080'], ['#7fff7f', '#80ff80']].map(half => half.some(color => colors.has(color)));
+    assert.deepEqual(shinesThrough, [result.prepared.isDark, result.prepared.isDark, false], `dark computer: the frames on the ${kind} page (${[...colors]})`);
     assert.ok(pdf.text.includes('LIGHT_SECTION') && pdf.text.includes('OWN_SECTION') && pdf.text.includes('LIGHT_FRAME') && pdf.text.includes('FOOTER_END'));
     console.log(`dark-computer.html?${kind} OK`, { colors: [...colors].join(' ') });
   }
