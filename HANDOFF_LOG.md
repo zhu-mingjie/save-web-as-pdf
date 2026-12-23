@@ -2,7 +2,15 @@
 
 Dated history of development sessions, newest first. An entry describes the state at its own time and is not corrected later; the current state is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Add an entry when it will help the next session: what changed and why, what was checked, what was not, and what is open.
 
-### 2026-12-23 — Claude (0.6.0 test candidate: colors of the screen, embedded frames, frames of other extensions)
+### 2026-12-22 — Claude (0.6.0 test candidate: icon for dark toolbars)
+
+- **Request:** the maintainer found no problem with the functions of the third test ZIP, but could not see the icon on Chrome's dark toolbar. He asked for a very thin white line around it, like the one of Tampermonkey, in the color of the light toolbar.
+- **What changed:** the four PNG icons (section 5 of `PROJECT_CONTEXT.md`, "The icon can be seen on dark toolbars"). In his screenshots the light toolbar is `#ffffff` and the dark one `#3c3c3c`. The line was drawn as a stroke of twice its width behind the shape of `icons/popup-brand.svg`, which matches `assets/icon-source.png` within 2 of 1024 units, and rendered with Chrome at each size.
+- **Worth knowing:** at 175 % Chrome shows the 32 px file scaled down to 28 px. The toolbar can be photographed with the icon pinned (Xvfb) by writing its ID to `extensions.pinned_extensions` in the profile's `Preferences` before the start.
+- **Validation:** `npm run check`, `npm run package`, `npm run verify:release` and `test:extension-runtime` pass from a fresh clone. Except for the icons, the package holds the same files as the third one.
+- **State:** commits are local. The fourth test ZIP (sent as `save-web-as-pdf-v0.6.0-test4.zip`, 940,430 bytes, built from `186e067`; SHA-256 in the test plan) replaces the third. A picture sent with it shows a somewhat stronger line as an alternative (1.1 px at 32 px). After the maintainer's word: push `main`, publish `v0.6.0`, update README features, store text, store screenshot, store icon and the website's privacy policy.
+
+### 2026-12-22 — Claude (0.6.0 test candidate: colors of the screen, embedded frames, frames of other extensions)
 
 - **Request:** the maintainer found the second test ZIP (`8429996`) basically fine and asked for two changes before anything is pushed, with the version number unchanged: pages that follow a computer set to dark are to be exported as the reader sees them, and embedded content of other sites (comment boxes, video players) is to keep its background colors, with a small change that touches nothing else. He approved the proposal for the second point and a third one that came up while it was tried out: pages in which another extension shows a frame could not be saved at all, neither with 0.5.9.
 - **What changed:** section 5 of `PROJECT_CONTEXT.md` ("Colors as on screen", "Frames of other sites look as on screen", "Frames of other extensions are taken out"). Four new files hold most of it (`color-scheme.ts` in `shared` and `page`, `embedded-frames.ts`, `foreign-frames.ts`); the choice of the sheet, the editor, the preview and the last-page optimizer are unchanged. No new permission.
@@ -24,7 +32,7 @@ Dated history of development sessions, newest first. An entry describes the stat
   - Small pages with one frame each, of many kinds, were compared with screenshots of the window in light and in dark. That showed three mistakes the real pages had not: a light box in place of an unused frame, no canvas behind a drawing, and scrolled frames printed over the page.
   - Frames of a second extension were tried in twelve ways, also in a visible window, and Cancel in the debugging bar at fifteen moments.
 - **Not tested:** live websites with real comment boxes and video players, real password managers, Windows, macOS.
-- **State:** commits are local and wait for the maintainer's acceptance of the third test ZIP (sent as `save-web-as-pdf-v0.6.0-test3.zip`, 938,809 bytes, built from `4649239`; SHA-256 in the test plan). It replaces the ones built from `74469cd` and `8429996`. Then: push `main`, publish `v0.6.0`, update README features, store text, store screenshot and the website's privacy policy.
+- **State** then: commits are local and wait for the maintainer's acceptance of the third test ZIP (sent as `save-web-as-pdf-v0.6.0-test3.zip`, 938,809 bytes, built from `4649239`; SHA-256 in the test plan). It replaces the ones built from `74469cd` and `8429996`. Then: push `main`, publish `v0.6.0`, update README features, store text, store screenshot and the website's privacy policy.
 
 ### 2026-12-22 — Claude (0.6.0 test candidate: review of the whole project, complete exports)
 

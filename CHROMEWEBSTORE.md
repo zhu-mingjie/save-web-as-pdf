@@ -87,7 +87,7 @@ The page is public and dated December 7, 2026. It matches version 0.5.9 except t
 
 ## Graphic Assets
 
-- Extension icons: `icons/icon-16.png`, `icon-32.png`, `icon-48.png`, `icon-128.png`
+- Extension icons: `icons/icon-16.png`, `icon-32.png`, `icon-48.png`, `icon-128.png`; since 0.6.0 with a thin white line for dark backgrounds
 - Store icon: `icons/icon-128.png`
 - Small promotional image: `store-assets/small-promo-440x280.png`
 - Popup screenshot: `store-assets/screenshot-popup-640x400.png`
@@ -112,7 +112,7 @@ For 0.6.0:
 - [ ] Maintainer accepts the test ZIP on Windows
 - [ ] Maintainer approves the release
 - [ ] Website privacy policy updated from `PRIVACY.md`
-- [ ] New ZIP and screenshot uploaded to the Developer Dashboard; `debugger` justification updated from the table above
+- [ ] New ZIP, screenshot and store icon uploaded to the Developer Dashboard; `debugger` justification updated from the table above
 
 ## Version History
 
@@ -128,6 +128,7 @@ For 0.6.0:
 - If your computer is set to dark colors, pages that follow it are saved in their dark design, as on screen
 - Comment boxes, video players and other content from other sites keep their colors and backgrounds (Chrome 125 or later)
 - Pages can be saved while another extension, such as a password manager, shows its own menu or box in them
+- The toolbar icon can be seen in Chrome's dark mode
 - An export goes on when you switch tabs or close the popup, and the popup shows it again when reopened; Cancel in Chrome's debugging bar stops it
 - The editor can remove embedded frames, and keeps your edits when an export fails or is canceled
 - Fixed titles with quotation marks after capital letters, hard-to-read errors in the dark theme and an error message that stayed after saving had worked

@@ -6,6 +6,8 @@ What a release candidate has to pass, and what was actually checked for each ver
 
 Install the test ZIP over the previous unpacked folder and reload the extension in `chrome://extensions`. The changes affect how pages are prepared, so ordinary pages matter as much as the new cases.
 
+On 2026-12-22 the maintainer reported no problem with the functions of the third test ZIP, built from `4649239`. Which of the points below that covered was not recorded. The fourth ZIP differs from it by the four icons only.
+
 - [ ] Pages with entrance animations (product and landing pages): nothing is blank, nothing is shifted or doubled
 - [ ] Web apps that scroll inside a pane (documents, chats, mail): the whole pane is saved, bars stay above and below it; a chat ends with its newest message
 - [ ] Scroll to the middle of a page whose header stays at the top of the window, then export: the header is at the top of the PDF and covers nothing
@@ -19,11 +21,14 @@ Install the test ZIP over the previous unpacked folder and reload the extension 
 - [ ] With a password manager or an assistant that opens a menu or box in the page: open it, then export; the PDF does not contain it, and it is back afterwards
 - [ ] Edit Before Saving: remove an embedded frame, cancel an export, press Escape; the removed parts stay removed
 - [ ] Header and footer with URL and time; dark theme; one other interface language
+- [ ] The toolbar icon in Chrome's dark mode: it can be seen, and in light mode it looks as before
 - [ ] Chrome's debugging bar now appears when the export starts; its Cancel button stops the export
 
-## 0.6.0 — automated verification, 2026-12-22 and 23
+## 0.6.0 — automated verification, 2026-12-22
 
-Package `save-web-as-pdf-v0.6.0.zip`: 938,809 bytes, 78 files, built from commit `4649239`, SHA-256 `b3403440efc3b6bb0ffc815c80cb7c1c60a829bdcac5667c1a3ba1536e8af61b`. Later commits change documents only. It replaces the test packages built from `74469cd` and `8429996`.
+Package `save-web-as-pdf-v0.6.0.zip`: 940,430 bytes, 78 files, built from commit `186e067`, SHA-256 `bcff6b0ffdf22ad9b282720828c9a973de50b76e5c3abecb96926cf947d247b6`. Later commits change documents only. It replaces the test packages built from `74469cd`, `8429996` and `4649239`.
+
+The results below were obtained with the package from `4649239` (938,809 bytes, SHA-256 `b3403440efc3b6bb0ffc815c80cb7c1c60a829bdcac5667c1a3ba1536e8af61b`). The new one has the same files except for the four icons. For it, `npm run check`, `npm run package`, `npm run verify:release` and `test:extension-runtime` were run again and pass, and the pinned icon was looked at in the toolbar of Chrome, dark and light, at 100, 125, 150 and 175 %.
 
 | Check | Chrome 159.0.8154.112 | Chromium 121 (old headless mode) |
 | --- | --- | --- |
