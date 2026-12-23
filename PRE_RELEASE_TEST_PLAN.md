@@ -14,13 +14,16 @@ Install the test ZIP over the previous unpacked folder and reload the extension 
 - [ ] Wikipedia and CSDN articles: complete, not only the first screen or the top bar
 - [ ] Michelin Guide Japan, a long article with many images, a feed, a WeChat article, a Zhihu answer: as good as in 0.5.9
 - [ ] Switch to another tab during an export; close the popup during an export and open it again; cancel from the reopened popup
+- [ ] Set the computer to dark colors and export a page that follows it (a WeChat article, GitHub without signing in): the PDF is dark as in the window, all text can be read, also in the header and footer lines; after the export the page looks as before
+- [ ] An article with a comment box, a share button or an embedded video or code box: colors and backgrounds as in the window
+- [ ] With a password manager or an assistant that opens a menu or box in the page: open it, then export; the PDF does not contain it, and it is back afterwards
 - [ ] Edit Before Saving: remove an embedded frame, cancel an export, press Escape; the removed parts stay removed
 - [ ] Header and footer with URL and time; dark theme; one other interface language
 - [ ] Chrome's debugging bar now appears when the export starts; its Cancel button stops the export
 
-## 0.6.0 — automated verification, 2026-12-22
+## 0.6.0 — automated verification, 2026-12-22 and 23
 
-Package `save-web-as-pdf-v0.6.0.zip`: 934,880 bytes, 78 files, built from commit `8429996`, SHA-256 `0325c9f5aaf1c2675581d41430b85ac92b459859e3c00e8dc6be1b18ef0011f1`. Later commits change documents only.
+Package `save-web-as-pdf-v0.6.0.zip`: 938,809 bytes, 78 files, built from commit `4649239`, SHA-256 `b3403440efc3b6bb0ffc815c80cb7c1c60a829bdcac5667c1a3ba1536e8af61b`. Later commits change documents only. It replaces the test packages built from `74469cd` and `8429996`.
 
 | Check | Chrome 159.0.8154.112 | Chromium 121 (old headless mode) |
 | --- | --- | --- |
@@ -32,11 +35,29 @@ Package `save-web-as-pdf-v0.6.0.zip`: 934,880 bytes, 78 files, built from commit
 | `test:pdf-integration` | pass | pass |
 | `test:extension-runtime` | pass | not possible (needs the Extensions debugging API) |
 
-- New cases were run against the code before each fix and failed there.
+New cases were run against the code before each fix and failed there.
+
+### Colors, embedded frames, frames of other extensions
+
+- 307 copies of real pages (described below), exported on a computer set to light colors: no page fails. Text and size are the same as with the package from `8429996`, except for a CSDN page that changes by itself and one character on another page. As pictures, 275 are the same and 25 differ in their frames only, which have their colors and backgrounds now (Disqus comments, share buttons, code boxes). The other 7 change by themselves: a random number, a few pixels.
+- The same pages on a computer set to dark colors: no page fails, heights and numbers of prints are the same as in light. 26 pages follow the computer (WeChat articles, GitHub, blogs) and come out dark as in the window; before, they came out in their light design. The 61 pages that follow the computer or hold visible frames were exported again with the final code.
+- 44 visible frames of these pages compared with the window: the mean difference per color value went from 37 to 16 of 255. What is left are mostly boxes that lie over the frame in the window.
+- About 45 small pages with one frame each, side by side with screenshots, most of them in light and in dark: frames of the same and of another site, sandboxed, refused, failed, never answering, with a PDF, a vector drawing, a picture, plain text, XML, `data:`, `blob:` and `javascript:` addresses, strict security policies, gradients and patterns of every kind, scaled, turned, rounded, and scrolled ones with fixed, sticky and snapping parts; the main ones also at 175 % and in a page zoomed to 150 %. What differs from the window: the missing scroll bar of a frame that only scrolls down. A page with an open message box in a frame and one with a frame of the Chrome Web Store cannot be saved, as before.
+- Frames of another extension in twelve ways (between elements, in closed shadow trees, added again at once or by a timer, on scroll, late, during the print, and with attributes that the extension resets), in headless mode and in a visible window: every page is saved, and every frame is back at its place once, loaded, with no new step in the history. The package from `8429996` saved none of the pages that hold such a frame at the start.
+- Cancel in Chrome's debugging bar, pressed at fifteen moments between preparation and print in a visible window: the export stops, no preview opens and nothing is left in the page.
+- The unpacked package in a visible window (Xvfb), with the debugging bar: the frames of another extension, embedded frames in light and dark, the editor, and 25 fixture pages.
+- Restoration: 31 pages on a dark computer, no style changed. Frames keep no style sheet, see no change of the color setting and no scroll event, and are scrolled as before; after a canceled export they get rid of the styles themselves.
+- Time: about 50 ms more with one frame, about 1 s more with 60 frames on the busy test machine. The search for dark colors takes 0.1 to 0.5 s in a page with 60,000 elements.
+- Chromium 126 and 141 (`headless_shell` builds, which do not print frames of other processes at all): all steps through the debugger work. Not checked with these versions: the look.
+
+### Complete exports, compared with 0.5.9
+
+Done with the package from `8429996`. The first comparison above shows that the final one exports these pages in the same way, apart from the frames.
+
 - 112 page templates from npm packages, exported with 0.5.9 and 0.6.0: the text of three differs. The last line of AdminLTE's `pages/tables/simple.html` is no longer cut off, and two demos of AOS (entrance animations) show their boxes, of which 0.5.9 left most blank. As pictures, the others look the same. `invoice-print.html` fails with both versions in the test setup, because the page calls `window.print()` itself. Exports from the top, the middle and the end of the pages are the same, except for two pages that change by themselves (a random text, a layout script).
 - 307 copies of real pages that people saved with SingleFile (108 home pages, articles from WeChat, CSDN, cnblogs, Zhihu, Juejin, Jianshu, Wikipedia, GitHub, blogs and news sites; most without scripts), exported with both versions at 1280 × 900. No page fails. 21 pages came out of 0.5.9 with their first screen only or nearly without text and are complete now. Where 0.6.0 has less text, it is a closed dialog or menu outside the window, or a blank last sheet. Mean time per page 4.8 → 3.8 s, at most four prints.
 - 149 of these pages also at 2194 × 1250 and 175 % (4K display): in 0.5.9, 12 with their first screen only or nearly without text and 24 without their last lines; all complete in 0.6.0. Mean time 4.4 → 4.2 s; 147 pages take at most four prints, the others five and six.
-- These PDFs were also compared with screenshots of the window, the last 420 px once more by themselves. What still differs: boxes that are fixed to the window (bars at its lower edge stand at the end of the PDF, centered dialogs in its middle), backgrounds that are fixed to the window (stretched over the whole page), and frames of other sites (without background colors).
+- These PDFs were also compared with screenshots of the window, the last 420 px once more by themselves. What still differs: boxes that are fixed to the window (bars at its lower edge stand at the end of the PDF, centered dialogs in its middle), backgrounds that are fixed to the window (stretched over the whole page), and, at that time, frames of other sites (without background colors).
 - Restoration: after 140 exports at 175 % scaling, from the top, the middle and the end, markup and the scroll positions of all boxes were as before, except for whitespace that Chrome rewrites in existing `style` attributes (9 pages).
 - Rows of numbered test lists that reached the PDF, 0.5.9 → 0.6.0: Clusterize.js table 7 → 100 of 100; keyed table with a wrong height guess 11 → 60 of 60; rows reused in place 8 → 60 of 60; block of rows that is moved 9 → 60 of 60; posts emptied outside the view 2 → 15 of 15.
 - Time: a page with 17,400 elements is prepared in about 5 s, one with 54,000 in about 18 s. A page with 12,000 elements sized in `vh` and a virtualized grid of 13,500 cells ran into the 20-second limit in 0.5.9; they are now prepared in 2.5 s and 5.4 s.

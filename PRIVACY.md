@@ -28,7 +28,7 @@ You can add the source address, the local export start time with its time-zone o
 | --- | --- |
 | `activeTab` | Access the tab you select from the toolbar. The extension requests no standing access to all websites. |
 | `scripting` | Run the editor and print preparation in that tab, then restore the page after use. |
-| `debugger` | Measure the page and ask Chrome to print it to PDF. The extension attaches to the selected tab during export and detaches during cleanup. |
+| `debugger` | Measure the page and ask Chrome to print it to PDF. The extension attaches to the selected tab, including content from other sites embedded in the page, during export and detaches during cleanup. In embedded content it only sets how that content is printed. |
 | `storage` | Remember your settings and keep track of an export in progress. |
 | `downloads` | Save the PDF through Chrome’s download dialog if the system file picker is unavailable. |
 

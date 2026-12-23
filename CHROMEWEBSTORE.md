@@ -50,7 +50,7 @@ Save a webpage selected by the user as a searchable PDF with the fewest practica
 |---|---|
 | `activeTab` | Gives temporary access only to the active webpage after the user opens the extension, so the extension can prepare that page for the requested export. |
 | `scripting` | Injects the locally bundled page-preparation and optional editing controls into the active webpage after the user requests them. |
-| `debugger` | Temporarily connects to the selected tab so Chrome can render that webpage as a searchable PDF. It is attached only while an export runs, which also keeps the page loading its content when the user switches to another tab, and detached during cleanup or cancellation. |
+| `debugger` | Temporarily connects to the selected tab, including the frames embedded in it, so Chrome can render that webpage as a searchable PDF. It is attached only while an export runs, which also keeps the page loading its content when the user switches to another tab, and detached during cleanup or cancellation. |
 | `downloads` | Fallback Save As flow when the user clicks Download PDF in the preview and the browser's native save dialog is unavailable. |
 | `storage` | Stores ephemeral per-tab export coordination in session storage and three persistent preferences (language, header, footer) in local storage. No website content is stored in these preferences. |
 
@@ -125,6 +125,9 @@ For 0.6.0:
 - Very long pages and long articles with late images are saved completely
 - Fixed pages that lost most of their text or their last lines, such as Wikipedia and CSDN articles, and long pages with picture carousels that could not be saved at all
 - Text and boxes sized by the window height keep their size in the PDF; content hidden beside the page no longer shrinks it, and the PDF has the same layout as the window also at common window widths, on pages with paper settings of their own and in centered columns with late pictures
+- If your computer is set to dark colors, pages that follow it are saved in their dark design, as on screen
+- Comment boxes, video players and other content from other sites keep their colors and backgrounds (Chrome 125 or later)
+- Pages can be saved while another extension, such as a password manager, shows its own menu or box in them
 - An export goes on when you switch tabs or close the popup, and the popup shows it again when reopened; Cancel in Chrome's debugging bar stops it
 - The editor can remove embedded frames, and keeps your edits when an export fails or is canceled
 - Fixed titles with quotation marks after capital letters, hard-to-read errors in the dark theme and an error message that stayed after saving had worked
