@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "Weboldal mentése PDF-ként"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

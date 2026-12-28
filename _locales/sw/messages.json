@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "Hifadhi ukurasa wa wavuti kama PDF"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

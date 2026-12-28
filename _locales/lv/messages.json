@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "Saglabāt tīmekļa lapu kā PDF"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "Išsaugoti tinklalapį kaip PDF"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

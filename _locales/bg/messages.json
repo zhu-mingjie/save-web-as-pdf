@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "Запазване на уеб страница като PDF"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

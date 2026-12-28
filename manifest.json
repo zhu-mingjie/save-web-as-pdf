@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "__MSG_extensionName__",
-  "version": "0.6.0",
+  "name": "__MSG_storeName__",
+  "version": "0.6.1",
   "default_locale": "en",
   "minimum_chrome_version": "120",
   "description": "__MSG_extensionDescription__",
@@ -26,10 +26,10 @@
     "default_title": "__MSG_extensionName__",
     "default_popup": "popup/popup.html",
     "default_icon": {
-      "16": "icons/icon-16.png",
-      "32": "icons/icon-32.png",
-      "48": "icons/icon-48.png",
-      "128": "icons/icon-128.png"
+      "16": "icons/toolbar-16.png",
+      "32": "icons/toolbar-32.png",
+      "48": "icons/toolbar-48.png",
+      "128": "icons/toolbar-128.png"
     }
   }
 }

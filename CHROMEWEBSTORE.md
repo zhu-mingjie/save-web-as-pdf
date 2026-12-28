@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Save Web as PDF
 
-> Last updated: 2026-12-22. Published version: 0.5.9 (GitHub and [Chrome Web Store](https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp), both 2026-12-14). The texts below are those for 0.6.0. The store shows the ones of 0.5.9 until the maintainer has submitted the new version and it has passed the review.
+> Last updated: 2026-12-28. Version 0.6.0 was published on GitHub and in the [Chrome Web Store](https://chromewebstore.google.com/detail/save-web-as-pdf/neaeibjfjpefgmibldnnalpnlhmbmamp) on 2026-12-23. The listing below describes that release.
 
 ## Store Listing
 
@@ -85,7 +85,7 @@ The use of information received from Google APIs will adhere to the Chrome Web S
 
 [https://miengieh.com/save-web-as-pdf/privacy/](https://miengieh.com/save-web-as-pdf/privacy/)
 
-The page is public and dated December 7, 2026. It matches version 0.5.9 except that it does not mention the Chrome Web Store review link, which the popup has had since 0.5.8. `PRIVACY.md` has the text for version 0.6.0; the maintainer updates the website before publishing that version. Support contact: [support@miengieh.com](mailto:support@miengieh.com).
+The public policy was updated on December 23, 2026 for version 0.6.0. Support contact: [support@miengieh.com](mailto:support@miengieh.com).
 
 ## Graphic Assets
 
@@ -113,13 +113,18 @@ For 0.6.0:
 - [x] New popup screenshot prepared
 - [x] Maintainer accepted the fifth test ZIP on 2026-12-22 (functions with the third, the icon with the fourth and fifth)
 - [x] Maintainer approved pushing `main` and asked for the release texts
-- [ ] GitHub Release `v0.6.0` created by the maintainer
-- [ ] Website privacy policy updated from `PRIVACY.md`, before the store submission
-- [ ] New ZIP, screenshot and store icon uploaded to the Developer Dashboard; `debugger` justification updated from the table above
+- [x] GitHub Release `v0.6.0` created by the maintainer
+- [x] Website privacy policy updated from `PRIVACY.md`, before the store submission
+- [x] The maintainer submitted 0.6.0 and the Chrome Web Store approved it.
 
 ## Version History
 
-### 0.6.0 — 2026-12-22 (accepted by the maintainer; not published yet)
+### 0.6.1 — test build (unpublished)
+
+- The manifest name uses `storeName` in all 52 catalogs. The English name, in-product branding, toolbar title and existing summaries are unchanged.
+- Only `action.default_icon` uses the new white-backed artwork. Keep `icons/icon-128.png` as the store icon.
+
+### 0.6.0 — 2026-12-23 (published on GitHub and in the Chrome Web Store by the maintainer)
 
 - Content that appears only while scrolling (entrance animations) is saved instead of left blank
 - Pages that scroll inside a pane, such as web apps, chats and mail, are saved in full instead of only their first screen; chats that load older messages are saved with the newest ones

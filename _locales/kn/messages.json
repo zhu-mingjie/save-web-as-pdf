@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "ವೆಬ್‌ಪುಟವನ್ನು PDF ಆಗಿ ಉಳಿಸಿ"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

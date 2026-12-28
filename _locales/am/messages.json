@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "ድረ ገጽን በPDF ቅርጸት አስቀምጥ"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

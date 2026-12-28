@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "വെബ്‌പേജ് PDF ആയി സേവ് ചെയ്യുക"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

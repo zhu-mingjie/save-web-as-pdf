@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "ওয়েবপেজ PDF হিসেবে সংরক্ষণ করুন"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

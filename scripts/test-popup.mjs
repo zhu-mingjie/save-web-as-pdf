@@ -41,6 +41,19 @@ for (const asset of ["icons/popup-brand.svg", "icons/globe.svg"]) {
   assert.match(await readFile(asset, "utf8"), /<svg\b/);
 }
 
+// The toolbar gets its own white-backed artwork. Store and management icons stay separate.
+const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
+for (const size of [16, 32, 48, 128]) {
+  const toolbar = manifest.action.default_icon[size];
+  assert.equal(manifest.icons[size], `icons/icon-${size}.png`);
+  assert.ok(!Object.values(manifest.icons).includes(toolbar), `Shared toolbar icon: ${toolbar}`);
+  const png = await readFile(toolbar);
+  assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a");
+  assert.equal(png.readUInt32BE(16), size, toolbar);
+  assert.equal(png.readUInt32BE(20), size, toolbar);
+  assert.equal(png[25], 6, `${toolbar} must be an RGBA PNG`);
+}
+
 assert.match(css, /html, body\s*\{[^}]*width:\s*320px;[^}]*min-width:\s*320px;/s);
 assert.match(css, /:root\s*\{[^}]*--surface-muted:\s*#f9f9f9;/s);
 assert.match(css, /\.brand-header\s*\{[^}]*min-height:\s*48px;[^}]*padding:\s*10px 16px;/s);

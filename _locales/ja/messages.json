@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "WebページをPDFで保存"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

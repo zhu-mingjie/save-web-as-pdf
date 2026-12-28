@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "Spremi web-stranicu kao PDF"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

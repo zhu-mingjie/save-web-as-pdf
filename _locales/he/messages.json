@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "שמירת דף אינטרנט כ־PDF"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

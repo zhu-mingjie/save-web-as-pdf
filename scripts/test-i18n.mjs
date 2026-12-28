@@ -23,6 +23,9 @@ for (const locale of expectedLocales) {
 }
 
 const english = catalogs.get("en");
+const brand = "Save Web as PDF";
+assert.equal(english.storeName.message, brand);
+assert.equal(catalogs.get("zh_CN").storeName.message, "网页保存为 PDF");
 const englishKeys = Object.keys(english).sort();
 assert.ok(englishKeys.length > 0);
 
@@ -42,6 +45,15 @@ for (const [locale, catalog] of catalogs) {
       Object.keys(english[key].placeholders ?? {}).sort(),
       `${locale}.${key} placeholder definitions`
     );
+  }
+  const name = catalog.storeName.message;
+  assert.ok(name.length <= 75 && name === name.trim(), `${locale}.storeName length or whitespace`);
+  assert.doesNotMatch(name, /[<>\r\n]/, `${locale}.storeName must be plain text`);
+  assert.match(name, /PDF/, `${locale}.storeName`);
+  if (locale !== "en") assert.notEqual(name, brand, `${locale}.storeName must be localized`);
+  assert.equal(catalog.extensionName.message, brand, `${locale} interface brand`);
+  for (const key of ["previewTitle", "openWebsite"]) {
+    assert.ok(catalog[key].message.includes(brand), `${locale}.${key} must keep the brand`);
   }
   // Chrome and the Chrome Web Store accept at most 132 characters for the manifest description.
   const description = catalog.extensionDescription.message;
@@ -63,8 +75,12 @@ for (const key of englishKeys) {
   assert.ok(new RegExp(`["']${key}["']`).test(sourceText) || manifestText.includes(`__MSG_${key}__`), `Unused message: ${key}`);
 }
 
-const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
+const manifest = JSON.parse(manifestText);
 assert.equal(manifest.default_locale, "en");
+assert.equal(manifest.name, "__MSG_storeName__");
+assert.equal(manifest.description, "__MSG_extensionDescription__");
+assert.equal(manifest.action.default_title, "__MSG_extensionName__");
+assert.doesNotMatch(sourceText, /["']storeName["']/, "The localized manifest name is not a UI label");
 for (const value of [manifest.name, manifest.description, manifest.action.default_title]) {
   const match = /^__MSG_([A-Za-z0-9_]+)__$/.exec(value);
   assert.ok(match, `Manifest value is not localized: ${value}`);

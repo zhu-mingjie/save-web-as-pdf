@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "Lưu trang web dưới dạng PDF"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

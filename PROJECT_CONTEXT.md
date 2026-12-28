@@ -2,7 +2,7 @@
 
 > Primary source of truth for project context across AI tools and development sessions.
 >
-> Last reviewed: 2026-12-22 for version 0.6.0. The latest published version is 0.5.9 (GitHub Release `v0.5.9` and Chrome Web Store). Section 12 has the current state; [HANDOFF_LOG.md](HANDOFF_LOG.md) keeps the dated history, whose entries describe their own time.
+> Last reviewed: 2026-12-28. Version 0.6.1 is a test build. The latest published version is 0.6.0 (GitHub and Chrome Web Store). Section 12 has the current state; [HANDOFF_LOG.md](HANDOFF_LOG.md) keeps the dated history, whose entries describe their own time.
 
 ## 1. Project Overview
 
@@ -10,7 +10,7 @@ Save Web as PDF is a local-first Chrome extension for saving the current webpage
 
 - Primary users: desktop Google Chrome users who want a clean archival PDF of a webpage.
 - Product goals: remain free and open source under MIT, preserve readable page content, avoid screenshot-only output, require no backend or account, and work without Node.js or build tools on the end user's computer.
-- Current maturity: published on GitHub and in the Chrome Web Store (latest version 0.5.9). GitHub Releases and store submissions are made by the maintainer.
+- Current maturity: published on GitHub and in the Chrome Web Store (latest version 0.6.0). GitHub Releases and store submissions are made by the maintainer.
 - Repository: `https://github.com/zhu-mingjie/save-web-as-pdf`
 - Default branch: `main`
 
@@ -46,7 +46,7 @@ Node.js, npm, TypeScript, and esbuild are development/build tools only. A built 
 │   ├── preview/                  # Local PDF preview and final download
 │   └── shared/                   # Messages, types, capture rules, filename/i18n/storage helpers
 ├── _locales/                     # Chrome i18n catalogs for 52 locales (list in src/shared/locales.ts)
-├── icons/                        # Extension icon sizes referenced by the manifest
+├── icons/                        # Shared icons and separate toolbar PNGs
 ├── scripts/                      # Build, test, package, and release verification scripts
 ├── assets/ and store-assets/     # Bundled font and license texts; Chrome Web Store images
 ├── README.md                     # Concise user overview
@@ -144,7 +144,9 @@ An export belongs to its tab, not to the popup, and continues when the popup clo
 - **No runtime UI framework; two scoped PDF dependencies.** Plain DOM/CSS and bundled TypeScript remain in use. PDF.js is bundled only for local PDF parsing/rendering and pdf-lib only for last-page box updates. Their license texts ship in `dist/licenses/`; no remote code, Node runtime, optional native canvas package, or additional Chrome permission is included.
 - **Conservative final-page shortening (rarely used since 0.5.9).** It runs only when a multi-page print gains an extra page from page breaks (`optimizeLastPage: true`); single-page PDFs and pages that end at the captured range are left unchanged. All eligible inputs are limited to 64 MiB, four million render pixels, a 12-second render timeout within one hard 20-second total budget. The outer worker is terminated on every result/error/timeout/cancel, including synchronous parsing/rewrite work. Empty space is judged per pixel column against that column's colour just above the partly covered bottom edge, so solid page colours (Wikipedia's `#f8f9fa`) and columns stretched to the sheet height in print are trimmable; content touching the bottom strip, gradients (the trimmed band must be flat within 1 level), rotations, nonmatching MediaBox/CropBox values, small savings, and all failed validations preserve the original page.
 - **Persistent settings and document metadata.** The supplied gear opens a three-row native-select view, with automatic/manual language and independently optional header/footer. Both default to none. Storage change events update runtime popup/editor/preview localization; native manifest localization still follows Chrome. Export snapshots choices and one local timestamp with UTC offset. Isolated metadata hosts occupy normal document flow before/after the prepared body and enter the common measurement/pagination and final-boundary pipeline. Bars and app frames that are positioned from the top of the window are moved down together with the page (0.6.0); before, a fixed navigation bar covered the header line. Canonical URL encoding preserves Unicode paths without requiring metadata CJK fonts, strips only query/fragment, and remains clickable. The metadata font is Noto Sans reduced to printable ASCII and the Latin ligatures, all that an encoded URL and a timestamp contain (24 KB instead of 556 KB, since 0.6.0); its hinting is kept, because without it older Chrome versions (seen in Chromium 121) space the text differently. The font and the PDF resources are local and licensed.
-- **The icon can be seen on dark toolbars (0.6.0).** The PNG icons are the shape of `icons/popup-brand.svg` in `#323333` with a white line around everything dark. The line is 0.45, 0.45, 0.65 and 1.3 px wide at 16, 32, 48 and 128 px, because the maintainer asked for a very thin one; the shape is smaller by twice as much, so that nothing is cut off. Chrome's light toolbar is white (`#ffffff`), so the line cannot be seen there. On the dark one (`#3c3c3c`) the icon had a contrast of 1.15 to 1 without it. Above 100 % Chrome always shows the 32 px file, scaled to the display; files of other sizes in the manifest are ignored. The popup inverts its own copy of the icon in the dark theme and needs no line.
+- **Localized names (0.6.1).** Chrome resolves the manifest name from `storeName`, including on the extensions management page. The default catalog is English. The UI language preference only changes the interface. Keep `extensionName` in English for the popup, settings, preview, editor and action title. Each of the 52 catalogs now has 68 messages.
+- **Toolbar artwork (0.6.1).** Only `action.default_icon` uses `icons/toolbar-*.png`. The three dark paths from `icons/popup-brand.svg` keep their proportions and color. A solid white silhouette follows the outer paper contour, closing its open corner around the arrow. The arrow has the same white outline with round joins. The exposed outline is 1.08 px at 16 px, 1.875 px at 32 px and proportional to the 32 px version at 48 and 128 px. Keep `manifest.icons`, the store icon and the popup artwork separate.
+- **Shared artwork (0.6.0).** The original PNG icons are the shape of `icons/popup-brand.svg` in `#323333` with a white line around everything dark. The line is 0.45, 0.45, 0.65 and 1.3 px wide at 16, 32, 48 and 128 px, because the maintainer asked for a very thin one; the shape is smaller by twice as much, so that nothing is cut off. Chrome's light toolbar is white (`#ffffff`), so the line cannot be seen there. On the dark one (`#3c3c3c`) the icon had a contrast of 1.15 to 1 without it. Above 100 % Chrome always shows the 32 px file, scaled to the display; files of other sizes in the manifest are ignored. The popup inverts its own copy of the icon in the dark theme and needs no line.
 - **Popup resource links are explicit and local-first.** Website, support, and GitHub destinations are configured in `src/popup/links.ts` and open only after a user click. `CHROME_WEB_STORE_REVIEW_URL` opens the extension's review page in the Chrome Web Store (since 0.5.8). While an export runs, the links are disabled.
 
 ### Compatibility and settings reference retained from the former README
@@ -256,11 +258,15 @@ npm run verify:release  # Validate an existing release artifact
 
 ### Published
 
-- Latest version: `0.5.9`, as GitHub Release `v0.5.9` and in the Chrome Web Store (both 2026-12-14).
+- Latest version: `0.6.0`, as GitHub Release `v0.6.0` and in the Chrome Web Store (both 2026-12-23). The public privacy policy was updated the same day.
 - GitHub Releases and store submissions are created by the maintainer; coding sessions are refused tag pushes and Release creation (HTTP 403) and hand those steps over with exact text.
 - `main` is the only branch.
 
-### 0.6.0 (accepted by the maintainer, on `main`, not published yet)
+### 0.6.1 (test build, unpublished)
+
+The manifest name is localized and the action has its own high-contrast icons (section 5). The popup, settings, editor, preview, permissions and export pipeline are unchanged.
+
+### 0.6.0 (published)
 
 A review of the whole project on 2026-12-22 listed 44 points; the maintainer approved all but two of them (14: reloading the preview page still ends it, by decision; 31: the duplicated test harness stays) and kept the last-page optimizer unchanged. The version contains:
 
@@ -279,9 +285,9 @@ A review of the whole project on 2026-12-22 listed 44 points; the maintainer app
 
 ### Next recommended steps
 
-1. The maintainer accepted 0.6.0 on 2026-12-22 and publishes it himself, in this order: the GitHub Release `v0.6.0` with the accepted ZIP (SHA-256 in [PRE_RELEASE_TEST_PLAN.md](PRE_RELEASE_TEST_PLAN.md)), the changes of `PRIVACY.md` on the website, and the submission to the Chrome Web Store (ZIP, description, `debugger` justification, popup screenshot and store icon, all in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md)). He has the texts for all three.
-2. Once it is published, record the dates here and in `CHROMEWEBSTORE.md`, where 0.5.9 is still named as the published version.
-3. Reports from users about 0.6.0 come first: live websites, real password managers, Windows and macOS were not part of the automated checks.
+1. Review the 0.6.1 toolbar comparison and test package with the maintainer. Wait for explicit publication approval.
+2. Keep the public listing and README on 0.6.0 until the maintainer confirms publication.
+3. Follow up on user reports about 0.6.0: live websites, real password managers, Windows and macOS were not part of the automated checks.
 4. Open, no decision needed now: moving popup tests out of `scripts/test-last-page-integration.mjs`; sharing the Chrome test harness between the four browser suites.
 
 ## 13. Known Issues and Technical Debt
@@ -295,7 +301,6 @@ A review of the whole project on 2026-12-22 listed 44 points; the maintainer app
 - **Conservative limitations:** gradients/full-page backgrounds, unusual boxes/rotation, unsupported nonidentity transfer filters, resource limits and failed validation keep the complete original with diagnostics. Worker raster detection does not rewrite body text/images. Full image extents and annotations are included even for soft masks.
 - There is now a controlled real-Chrome PDF/settings/lifecycle suite, but it does not replace installed full-flow, manual website and OS acceptance.
 - CI runs no secret scanning.
-- The website's privacy policy does not mention the review link that the popup has had since 0.5.8. `PRIVACY.md` does since 0.6.0; the website is updated by the maintainer.
 - The 640×400 store screenshot shows the installed 0.6.0 popup. Future UI changes must refresh it before a store submission.
 - Actual VoiceOver announcement and a reliable navigation/tab-close interruption test were not completed in the current automation environment. Docked DevTools did not reproduce a debugger conflict because the tested Chrome build allowed the export to complete.
 - Chrome printing remains sensitive to cross-origin stylesheet access, canvas/media content, virtualized lists, viewport-dependent layouts, lazy resources, and site DOM changes.

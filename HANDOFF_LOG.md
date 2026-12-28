@@ -2,6 +2,13 @@
 
 Dated history of development sessions, newest first. An entry describes the state at its own time and is not corrected later; the current state is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Add an entry when it will help the next session: what changed and why, what was checked, what was not, and what is open.
 
+### 2026-12-28 — 0.6.1 test build, localized manifest name and separate toolbar icons
+
+- The maintainer confirmed store approval of 0.6.0. Both public releases and the website policy update are dated 2026-12-23.
+- Added one storeName entry per catalog and changed the action icon paths. Only the manifest, catalogs and four additional toolbar PNGs differ in the test ZIP. The popup and preview still use the English brand.
+- Local checks passed: npm run check, npm run package and npm run verify:release (82 files). Compared with the published 0.6.0 ZIP, including every existing message and all shared artwork. Exercised the packaged UI with simulated Chrome APIs in 52 languages and inspected light and dark renders from 16 to 32 px. The local environment could not start desktop Chrome. Installed-extension checks run in CI.
+- Awaiting maintainer review of test package 1. No tag, Release or store submission for 0.6.1.
+
 ### 2026-12-22 — Claude (0.6.0 accepted and pushed, texts for its publication, handover)
 
 - **Request:** the maintainer accepted the fifth test ZIP and asked to push `main` and update the descriptions on GitHub. He publishes the Release and the store version himself and continues the project with GPT-based tools for a while.

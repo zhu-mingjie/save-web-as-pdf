@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "웹페이지를 PDF로 저장"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

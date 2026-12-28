@@ -1,4 +1,7 @@
 {
+  "storeName": {
+    "message": "வலைப்பக்கத்தை PDF ஆகச் சேமி"
+  },
   "extensionName": {
     "message": "Save Web as PDF"
   },

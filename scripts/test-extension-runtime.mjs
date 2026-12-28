@@ -58,6 +58,58 @@ try{
  await wait(500);
  const evaluate=async expression=>{const value=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},session);if(value.exceptionDetails)throw Error(value.exceptionDetails.exception?.description);return value.result.value;};
  console.log('Popup',await evaluate("({version:chrome.runtime.getManifest().version,storage:!!chrome.storage.local,title:document.title})"));
+ // Chrome chooses the manifest name. Changing the extension's UI language must
+ // leave both that name and the English brand in the toolbar and popup alone.
+ const verifyNames = async () => {
+   const brand = 'Save Web as PDF';
+   const name = chrome.i18n.getMessage('storeName');
+   const check = async () => {
+     if (!name || chrome.runtime.getManifest().name !== name || await chrome.action.getTitle({}) !== brand ||
+         document.title !== brand || document.querySelector('h1').textContent !== brand) {
+       throw Error('Incorrect extension name or brand for ' + document.documentElement.lang);
+     }
+   };
+   await check();
+   document.getElementById('settings-open').click();
+   const select = document.getElementById('language');
+   const locales = Array.from(select.options, option => option.value).filter(code => code !== 'auto');
+   if (locales.length !== 52) throw Error('Missing languages');
+   for (const locale of locales) {
+     select.value = locale;
+     select.dispatchEvent(new Event('change'));
+     const ready = () => !select.disabled && document.documentElement.lang === locale.replace('_', '-');
+     for (let i = 0; !ready() && i < 100; i++) await new Promise(resolve => setTimeout(resolve, 20));
+     if (!ready() || select.value !== locale) throw Error('Could not switch to ' + locale);
+     await check();
+   }
+   document.getElementById('settings-back').click();
+   await check();
+   return locales.length;
+ };
+ console.log('Manifest name, toolbar title and popup brand OK, locales:',await evaluate('('+verifyNames+')()'));
+ // Decode the installed action assets in Chrome and check the paper, ink and
+ // transparent corners after rasterization at common toolbar display scales.
+ const verifyToolbar = async () => {
+   const icons = chrome.runtime.getManifest().action.default_icon;
+   for (const size of [16, 20, 24, 28, 32]) {
+     const image = new Image();
+     image.src = chrome.runtime.getURL(icons[size === 16 ? 16 : 32]);
+     await image.decode();
+     const context = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true });
+     for (const background of ['#ffffff', '#3c3c3c']) {
+       context.fillStyle = background;
+       context.fillRect(0, 0, size, size);
+       context.drawImage(image, 0, 0, size, size);
+       const pixels = context.getImageData(0, 0, size, size).data;
+       const red = (x, y) => pixels[4 * (Math.floor(y * size) * size + Math.floor(x * size))];
+       if (red(0, 0) !== (background === '#ffffff' ? 255 : 60) || red(0.56, 0.32) < 250 || red(0.28, 0.20) > 90) {
+         throw Error('Toolbar icon lost its contrast at ' + size + 'px on ' + background);
+       }
+     }
+   }
+ };
+ await evaluate('('+verifyToolbar+')()');
+ console.log('Toolbar artwork on light and dark backgrounds at 100%, 125%, 150%, 175% and 200% OK');
  console.log('Resources',await evaluate("Promise.all(['fonts/NotoSans-Regular.ttf','preview/optimizer-worker.js'].map(async p=>{const r=await fetch(chrome.runtime.getURL(p));return {path:p,ok:r.ok,bytes:(await r.arrayBuffer()).byteLength}}))"));
  // Chrome's own protocol produces a fixture PDF. Seed only the local handoff DB,
  // then open the unmodified production preview under real extension CSP.
@@ -75,6 +127,7 @@ try{
  let result;
  for(let attempt=0;attempt<100;attempt++){await wait(250);result=await evaluate("({ready:!document.getElementById('download')?.disabled,status:document.getElementById('status')?.textContent,src:document.getElementById('preview')?.src,label:document.getElementById('download')?.textContent})");if(result.ready&&result.src?.startsWith('blob:'))break;}
  if(!result.ready||!result.src?.startsWith('blob:chrome-extension:'))throw Error(JSON.stringify(result));
+ if (!await evaluate("document.querySelector('h1').textContent === 'Save Web as PDF' && document.title.includes('Save Web as PDF')")) throw Error('Preview brand changed');
  console.log('Native extension CSP/preview worker OK',result);
  const output=await evaluate("(async()=>{const bytes=new Uint8Array(await(await fetch(document.getElementById('preview').src)).arrayBuffer());let str='';for(let n=0;n<bytes.length;n+=8192)str+=String.fromCharCode(...bytes.subarray(n,n+8192));return btoa(str)})()");
  if(process.env.PDF_TEST_OUTPUT_DIRECTORY)await writeFile(path.join(process.env.PDF_TEST_OUTPUT_DIRECTORY,'native-preview.pdf'),Buffer.from(output,'base64'));
